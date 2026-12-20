@@ -2,7 +2,8 @@
 import { getAllProgress } from "./progress.js";
 
 export function dateKey(value = new Date()) {
-    const date = new Date(value);
+    const date = new Date(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value);
+    if (!Number.isFinite(date.getTime())) throw new Error('Неверная календарная дата');
 
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1)
@@ -14,7 +15,8 @@ export function dateKey(value = new Date()) {
 }
 
 export function shiftDays(value, days) {
-    const date = new Date(value);
+    const date = new Date(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value);
+    if (!Number.isFinite(date.getTime())) throw new Error('Неверная календарная дата');
 
     date.setDate(date.getDate() + days);
 

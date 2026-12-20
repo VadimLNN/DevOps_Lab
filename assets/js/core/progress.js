@@ -1,3 +1,4 @@
+import { validId } from './validation.js';
 
 import {
     loadState,
@@ -23,6 +24,7 @@ export function getTaskProgress(taskId) {
 }
 
 function updateTask(taskId, updater) {
+    if (!validId(taskId)) throw new Error("Неверный ID задания");
     const state = updateState(state => {
         const progress = state.tasks[taskId]
             ?? createTaskProgress();
@@ -43,6 +45,7 @@ function startTask(progress) {
 }
 
 export function setCriterion(taskId, index, checked) {
+    if (!Number.isInteger(index) || index < 0 || index >= 200 || typeof checked !== "boolean") throw new Error("Неверный критерий");
     return updateTask(taskId, progress => {
         if (progress.status === "completed") {
             return;
@@ -72,9 +75,10 @@ export function markSolutionUsed(taskId) {
 }
 
 export function completeTask(task, rating) {
+    if (!Array.isArray(task.criteria) || !task.criteria.length) throw new Error("У задания нет критериев выполнения");
     if (!Number.isInteger(rating) ||
         rating < 1 || rating > 5) {
-        throw new Error("Invalid rating");
+        throw new Error("Самооценка должна быть целым числом от 1 до 5");
     }
 
     return updateTask(task.id, progress => {
@@ -88,7 +92,7 @@ export function completeTask(task, rating) {
             );
 
         if (!criteriaCompleted) {
-            throw new Error("Incomplete criteria");
+            throw new Error("Отметьте все критерии выполнения");
         }
 
         startTask(progress);

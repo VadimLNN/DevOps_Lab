@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "linux",
+      "requires": [],
+      "group": "Основы"
+    },
+    {
+      "id": "shell",
+      "requires": [
+        "linux"
+      ],
+      "group": "Основы"
+    },
+    {
+      "id": "git",
+      "requires": [],
+      "group": "Основы"
+    },
+    {
+      "id": "networks",
+      "requires": [
+        "linux"
+      ],
+      "group": "Основы"
+    },
+    {
+      "id": "docker",
+      "requires": [
+        "linux",
+        "git"
+      ],
+      "group": "Доставка"
+    },
+    {
+      "id": "nginx",
+      "requires": [
+        "networks"
+      ],
+      "group": "Доставка"
+    },
+    {
+      "id": "cicd",
+      "requires": [
+        "git",
+        "docker"
+      ],
+      "group": "Доставка"
+    },
+    {
+      "id": "ansible",
+      "requires": [
+        "linux",
+        "networks"
+      ],
+      "group": "Инфраструктура"
+    },
+    {
+      "id": "terraform",
+      "requires": [
+        "git",
+        "networks"
+      ],
+      "group": "Инфраструктура"
+    },
+    {
+      "id": "clouds",
+      "requires": [
+        "networks",
+        "terraform"
+      ],
+      "group": "Инфраструктура"
+    },
+    {
+      "id": "kubernetes",
+      "requires": [
+        "docker",
+        "networks"
+      ],
+      "group": "Доставка"
+    },
+    {
+      "id": "helm",
+      "requires": [
+        "kubernetes"
+      ],
+      "group": "Доставка"
+    },
+    {
+      "id": "argocd",
+      "requires": [
+        "kubernetes",
+        "git",
+        "helm"
+      ],
+      "group": "Доставка"
+    },
+    {
+      "id": "monitoring",
+      "requires": [
+        "linux",
+        "networks"
+      ],
+      "group": "Инфраструктура"
+    },
+    {
+      "id": "security",
+      "requires": [
+        "linux",
+        "networks"
+      ],
+      "group": "Инфраструктура"
+    },
+    {
+      "id": "projects",
+      "requires": [
+        "cicd",
+        "ansible",
+        "monitoring"
+      ],
+      "group": "Инфраструктура"
+    }
+  ]
+}

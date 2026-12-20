@@ -1,11 +1,20 @@
+import { validateManifest, validateTasks } from './content-validation.js';
 
 const CONTENT_ROOT = new URL(
     "../../../content/",
     import.meta.url
 );
 
-async function loadJSON(path) {
+const cache = new Map();
+
+export function loadJSON(path) {
+    if (!cache.has(path)) cache.set(path, fetchJSON(path).catch(error => { cache.delete(path); throw error; }));
+    return cache.get(path);
+}
+
+async function fetchJSON(path) {
     const url = new URL(path, CONTENT_ROOT);
+    if (url.origin !== CONTENT_ROOT.origin || !url.pathname.startsWith(CONTENT_ROOT.pathname)) throw new Error('Внешний источник контента запрещён');
     const response = await fetch(url);
 
     if (!response.ok) {
@@ -21,7 +30,7 @@ async function loadJSON(path) {
 }
 
 export async function loadManifest() {
-    return loadJSON("manifest.json");
+    return validateManifest(await loadJSON("manifest.json"));
 }
 
 export async function loadTopic(topicId) {
@@ -43,23 +52,11 @@ export async function loadTasks(topicId) {
       return [];
     }
 
-    try {
-        const data = await loadJSON(
+    const data = await loadJSON(
             `${encodeURIComponent(topicId)}/tasks.json`
         );
 
-        if (!Array.isArray(data.tasks)) {
-            throw new Error("Invalid task collection");
-        }
-
-        return data.tasks;
-    } catch (error) {
-        if (error.status === 404) {
-            return [];
-        }
-
-        throw error;
-    }
+    return validateTasks(data,topicId);
 }
 
 export async function loadAllTasks() {

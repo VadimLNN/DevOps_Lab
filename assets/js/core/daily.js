@@ -1,3 +1,6 @@
+import { validateDaily } from './backup.js';
+import { loadPersonal } from './personal.js';
+import { repetition } from './repetition.js';
 
 import { loadManifest, loadTasks } from "./content.js";
 import { getAllProgress } from "./progress.js";
@@ -24,25 +27,13 @@ function loadDailyState() {
         };
     }
 
-    const state = JSON.parse(raw);
-
-    if (
-        state.version !== SCHEMA_VERSION ||
-        !state.days ||
-        typeof state.days !== "object" ||
-        Array.isArray(state.days)
-    ) {
-        throw new Error("Invalid daily tasks storage");
-    }
-
-    return state;
+    return validateDaily(JSON.parse(raw));
 }
 
 function saveDailyState(state) {
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(state)
-    );
+    validateDaily(state);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (error) { throw new Error('Не удалось сохранить подборку: хранилище недоступно или заполнено.', {cause:error}); }
 }
 
 export async function loadTaskCatalog() {
@@ -91,39 +82,15 @@ function getLastAttempt(progress, taskId) {
         ?? null;
 }
 
-function reviewPriority(task, progress, now) {
-    const attempt = getLastAttempt(
-        progress,
-        task.id
-    );
-
-    if (!attempt) return 0;
-
-    const elapsedDays = Math.max(
-        0,
-        (now.getTime() -
-            Date.parse(attempt.completedAt)) /
-            86400000
-    );
-
-    const ratingWeight = 6 - attempt.rating;
-
-    const helpWeight =
-        (attempt.hintsUsed ? 2 : 0) +
-        (attempt.solutionUsed ? 4 : 0);
-
-    return ratingWeight * 3 +
-        helpWeight +
-        Math.min(elapsedDays, 30);
-}
 
 export function generateDaily(
     tasks,
     progress,
     now = new Date(),
-    target = DAILY_TARGET
+    target = DAILY_TARGET,
+    shares = [50, 30, 20]
 ) {
-    if (!Number.isInteger(target) || target < 1) {
+    if (!Number.isInteger(target) || target < 1 || target > 100 || !Array.isArray(shares) || shares.length !== 3 || !shares.every(n => Number.isInteger(n) && n >= 0 && n <= 100) || shares.reduce((a,b) => a+b,0) !== 100) {
         throw new Error("Invalid daily target");
     }
 
@@ -133,8 +100,8 @@ export function generateDaily(
 
     const topicCounts = new Map();
 
-    const newLimit = Math.floor(target * 0.5);
-    const reviewLimit = Math.floor(target * 0.3);
+    const newLimit = Math.floor(target * shares[0] / 100);
+    const reviewLimit = Math.floor(target * shares[1] / 100);
     const challengeLimit =
         target - newLimit - reviewLimit;
 
@@ -145,13 +112,14 @@ export function generateDaily(
         !CHALLENGE_LEVELS.has(task.difficulty)
     );
 
+    const reviews = new Map(ordered.map(task => [task.id, repetition(progress[task.id]?.attempts, now)]));
     const reviewTasks = ordered
         .filter(task =>
-            getLastAttempt(progress, task.id)
+            ['overdue', 'today'].includes(reviews.get(task.id).status)
         )
         .sort((a, b) =>
-            reviewPriority(b, progress, now) -
-            reviewPriority(a, progress, now)
+            reviews.get(a.id).due.localeCompare(reviews.get(b.id).due) ||
+            reviews.get(a.id).level - reviews.get(b.id).level
         );
 
     const challengeTasks = ordered.filter(task =>
@@ -172,7 +140,7 @@ export function generateDaily(
             if (!available.length) break;
 
             // Приоритет менее представленных технологий.
-            available.sort((a, b) =>
+            if (category !== "review") available.sort((a, b) =>
                 (topicCounts.get(a.topicId) || 0) -
                 (topicCounts.get(b.topicId) || 0)
             );
@@ -198,10 +166,10 @@ export function generateDaily(
     take(reviewTasks, reviewLimit, "review");
     take(challengeTasks, challengeLimit, "challenge");
 
-    // Заполнение свободных мест.
+    // Сначала просроченные повторения, затем новые задания.
+    take(reviewTasks, target - items.length, "review");
     take(newTasks, target - items.length, "new");
     take(challengeTasks, target - items.length, "challenge");
-    take(reviewTasks, target - items.length, "review");
 
     return {
         date,
@@ -231,10 +199,14 @@ export async function getDaily(
         return latestState.days[date];
     }
 
+    const settings = loadPersonal().settings;
+    const eligible = tasks.filter(task => (!settings.topics.length || settings.topics.includes(task.topicId)) && (!settings.difficulties.length || settings.difficulties.includes(task.difficulty)));
     const daily = generateDaily(
-        tasks,
+        eligible,
         getAllProgress(),
-        now
+        now,
+        settings.dailyTarget,
+        settings.shares
     );
 
     latestState.days[date] = daily;

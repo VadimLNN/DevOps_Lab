@@ -9,13 +9,8 @@ import {
     getPeriodAttempts
 } from "./activity.js";
 
-export const DIFFICULTIES = [
-    "beginner",
-    "intermediate",
-    "advanced",
-    "expert",
-    "master"
-];
+import { DIFFICULTIES } from './content-validation.js';
+export { DIFFICULTIES };
 
 function percentage(value, total) {
     return total

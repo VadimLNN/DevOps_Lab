@@ -1,0 +1,368 @@
+{
+  "version": 1,
+  "achievements": [
+    {
+      "id": "first-steps",
+      "title": "First Steps",
+      "description": "Выполните 1 разных заданий.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "completed",
+        "target": 1
+      }
+    },
+    {
+      "id": "getting-started",
+      "title": "Getting Started",
+      "description": "Выполните 10 разных заданий.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "completed",
+        "target": 10
+      }
+    },
+    {
+      "id": "hundred-club",
+      "title": "Hundred Club",
+      "description": "Выполните 100 разных заданий.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "completed",
+        "target": 100
+      }
+    },
+    {
+      "id": "half-century",
+      "title": "50 заданий",
+      "description": "Выполните 50 разных заданий.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "completed",
+        "target": 50
+      }
+    },
+    {
+      "id": "consistency",
+      "title": "Consistency",
+      "description": "Занимайтесь 7 календарных дней подряд.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "streak",
+        "target": 7
+      }
+    },
+    {
+      "id": "on-fire",
+      "title": "On Fire",
+      "description": "Занимайтесь 30 календарных дней подряд.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "streak",
+        "target": 30
+      }
+    },
+    {
+      "id": "weekend",
+      "title": "Три дня подряд",
+      "description": "Занимайтесь 3 календарных дней подряд.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "streak",
+        "target": 3
+      }
+    },
+    {
+      "id": "month-active",
+      "title": "30 активных дней",
+      "description": "Практикуйтесь в течение 30 разных дней.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "activeDays",
+        "target": 30
+      }
+    },
+    {
+      "id": "year-active",
+      "title": "365 активных дней",
+      "description": "Практикуйтесь в течение 365 разных дней.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "activeDays",
+        "target": 365
+      }
+    },
+    {
+      "id": "no-cheats",
+      "title": "No Cheats",
+      "description": "Решите 20 разных заданий без подсказок и готового решения.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "independent",
+        "target": 20
+      }
+    },
+    {
+      "id": "independent-100",
+      "title": "Самостоятельная сотня",
+      "description": "Решите 100 разных заданий без подсказок и готового решения.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "independent",
+        "target": 100
+      }
+    },
+    {
+      "id": "daily-champion",
+      "title": "Daily Champion",
+      "description": "Полностью выполните 30 ежедневных подборок.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "daily",
+        "target": 30
+      }
+    },
+    {
+      "id": "daily-week",
+      "title": "Неделя целей",
+      "description": "Полностью выполните 7 ежедневных подборок.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "daily",
+        "target": 7
+      }
+    },
+    {
+      "id": "knowledge-keeper",
+      "title": "Knowledge Keeper",
+      "description": "Успешно повторите задания по наступившему сроку 50 раз без помощи (оценка 4–5).",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "reviews",
+        "target": 50
+      }
+    },
+    {
+      "id": "review-ten",
+      "title": "10 успешных повторений",
+      "description": "Успешно повторите задания по наступившему сроку 10 раз без помощи (оценка 4–5).",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "reviews",
+        "target": 10
+      }
+    },
+    {
+      "id": "terminal-native",
+      "title": "Terminal Native",
+      "description": "Пройдите 100 CLI-тренировок с самооценкой.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "command",
+        "target": 100
+      }
+    },
+    {
+      "id": "terminal-start",
+      "title": "Первые 10 CLI тренировок",
+      "description": "Пройдите 10 CLI-тренировок с самооценкой.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "command",
+        "target": 10
+      }
+    },
+    {
+      "id": "interview-ready",
+      "title": "Interview Ready",
+      "description": "Оцените свои ответы в 30 интервью-тренировках.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "interview",
+        "target": 30
+      }
+    },
+    {
+      "id": "interview-start",
+      "title": "Первые вопросы",
+      "description": "Оцените свои ответы в 5 интервью-тренировках.",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "interview",
+        "target": 5
+      }
+    },
+    {
+      "id": "bug-hunter",
+      "title": "Bug Hunter",
+      "description": "Разберите 25 разных задач диагностики.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "type-troubleshooting",
+        "target": 25
+      }
+    },
+    {
+      "id": "diagnostic-start",
+      "title": "Диагност",
+      "description": "Разберите 5 разных задач диагностики.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "type-troubleshooting",
+        "target": 5
+      }
+    },
+    {
+      "id": "architect",
+      "title": "Infrastructure Architect",
+      "description": "Завершите 10 самостоятельных проектов.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "type-project",
+        "target": 10
+      }
+    },
+    {
+      "id": "project-start",
+      "title": "Первый проект",
+      "description": "Завершите 1 самостоятельных проектов.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "type-project",
+        "target": 1
+      }
+    },
+    {
+      "id": "git-practice",
+      "title": "Git: 20 практик",
+      "description": "Выполните 20 разных заданий по Git.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "topic-git",
+        "target": 20
+      }
+    },
+    {
+      "id": "container-practice",
+      "title": "Docker: 30 практик",
+      "description": "Выполните 30 разных заданий по Docker.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "topic-docker",
+        "target": 30
+      }
+    },
+    {
+      "id": "linux-practice",
+      "title": "Linux: 40 практик",
+      "description": "Выполните 40 разных заданий по Linux.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "topic-linux",
+        "target": 40
+      }
+    },
+    {
+      "id": "automation",
+      "title": "Automation Engineer",
+      "description": "Выполните 20 разных заданий по Ansible.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "topic-ansible",
+        "target": 20
+      }
+    },
+    {
+      "id": "cloud-explorer",
+      "title": "Cloud Explorer",
+      "description": "Выполните 10 разных заданий по Cloud Technologies.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "topic-clouds",
+        "target": 10
+      }
+    },
+    {
+      "id": "kubernetes-operator",
+      "title": "Kubernetes Operator",
+      "description": "Выполните 30 разных заданий по Kubernetes.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "topic-kubernetes",
+        "target": 30
+      }
+    },
+    {
+      "id": "mastered-ten",
+      "title": "10 закреплённых заданий",
+      "description": "Закрепите 10 разных заданий до уровня «Освоено».",
+      "icon": "◆",
+      "category": "consistency",
+      "condition": {
+        "metric": "mastered",
+        "target": 10
+      }
+    },
+    {
+      "id": "advanced-ten",
+      "title": "Сложные задачи",
+      "description": "Выполните 10 разных заданий Advanced.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "difficulty-advanced",
+        "target": 10
+      }
+    },
+    {
+      "id": "expert-ten",
+      "title": "Экспертная практика",
+      "description": "Выполните 10 разных заданий Expert.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "difficulty-expert",
+        "target": 10
+      }
+    },
+    {
+      "id": "master-five",
+      "title": "Мастерская практика",
+      "description": "Выполните 5 разных заданий Master.",
+      "icon": "◆",
+      "category": "practice",
+      "condition": {
+        "metric": "difficulty-master",
+        "target": 5
+      }
+    }
+  ]
+}

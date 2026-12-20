@@ -158,3 +158,32 @@ h3 {
         padding: 16px;
     }
 }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+pre { max-width: 100%; overflow: auto; }
+.card, .workspace, .task-card { min-width: 0; overflow-wrap: anywhere; }
+textarea, input, select { font: inherit; max-width: 100%; }
+textarea { width: 100%; min-height: 7rem; }
+.control { display: grid; gap: 4px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.stack { display: grid; gap: 16px; }
+.notification { position: fixed; bottom: 12px; right: 12px; max-width: min(480px, 90vw); padding: 12px; background: var(--surface); border: 1px solid var(--warning); z-index: 20; }
+.nav-toggle { display: none; }
+[aria-current="page"] { background: var(--surface-active); }
+.review-overdue { border-left: 3px solid var(--danger); }
+.review-today { border-left: 3px solid var(--warning); }
+.stat-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.stat-row > * { flex: 1; min-width: 130px; }
+table { border-collapse: collapse; width: 100%; }
+td, th { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+.table-scroll { overflow: auto; }
+@media (max-width: 700px) { .nav-toggle { display: block; } .navigation.open { display: flex !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+.portfolio-calendar { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 3px; width: max-content; }
+.skip-link { position: fixed; top: -100px; left: 16px; z-index: 50; padding: 8px; background: var(--surface); }
+.skip-link:focus { top: 8px; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.topbar { flex-wrap: wrap; }
+.field { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+.roadmap-connections { width: 100%; min-height: 120px; max-height: 340px; }
+@media (max-width: 700px) { .roadmap-connections { display: none; } }

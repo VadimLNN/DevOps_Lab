@@ -1,0 +1,38 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local progress
+/progress/private/
+/progress/export/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+*.log
+
+# Editors
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated temporary files
+.cache/
+
+/imports/
+/backups/
+/site/
+/node_modules/
+/graphify-out/

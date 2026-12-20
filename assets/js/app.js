@@ -1,3 +1,7 @@
+import { reviewQueue } from './core/repetition.js';
+import { loadState } from './core/storage.js';
+import { el, safe, notify } from './core/dom.js';
+import { loadPersonal } from './core/personal.js';
 import { initTheme } from "./core/theme.js";
 
 import { loadManifest, loadTasks } from "./core/content.js";
@@ -78,40 +82,41 @@ async function init() {
         );
 
         function refresh() {
+            let widget = document.getElementById('review-widget');
+            if (!widget) { widget = el('a', 'card'); widget.id = 'review-widget'; widget.href = 'pages/review.html'; document.querySelector('.daily-widget').after(widget); }
+            const queue = reviewQueue(collections.flatMap(c => c.tasks), loadState().tasks);
+            widget.textContent = `Повторение: ${queue.filter(t => t.review.status === 'overdue').length} просрочено · ${queue.filter(t => t.review.status === 'today').length} сегодня`;
+            widget.hidden = !loadPersonal().settings.showReview;
             renderTopics(collections);
             renderDashboard(collections);
             renderDailyWidget(collections);
         }
 
         refresh();
+        setInterval(safe(refresh), 60000);
+        window.addEventListener("focus", safe(refresh));
 
         window.addEventListener("storage", (event) => {
-            if (event.key === "devops-lab:progress" || event.key === null) {
-                refresh();
+            if (event.key === "devops-lab:progress" || event.key === "devops-lab:daily" || event.key === "devops-lab:personal" || event.key === null) {
+                safe(refresh)();
             }
         });
 
         window.addEventListener("pageshow", (event) => {
             if (event.persisted) {
-                refresh();
+                safe(refresh)();
             }
         });
     } catch (error) {
-        console.error(error);
+        notify(error.message);
 
         document.querySelector("#topics-grid").textContent =
             "Не удалось загрузить каталог практикумов.";
     }
 
-    window.addEventListener("storage", (event) => {
-        if (
-            event.key === "devops-lab:progress" ||
-            event.key === "devops-lab:daily" ||
-            event.key === null
-        ) {
-            refresh();
-        }
-    });
+
 }
 
-init();
+if (location.hostname.endsWith('.github.io') && new URLSearchParams(location.search).get('mode') !== 'personal') {
+    location.replace(new URL('pages/portfolio.html', location.href));
+} else init();
