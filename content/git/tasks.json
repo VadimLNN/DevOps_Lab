@@ -1,87 +1,2804 @@
-
 {
   "version": 1,
   "topic": "git",
   "tasks": [
     {
       "id": "git-001",
-      "title": "Создание локального репозитория",
+      "title": "Первый репозиторий",
       "difficulty": "beginner",
       "type": "practice",
-      "tags": ["init", "commit", "status"],
+      "tags": [
+        "init",
+        "git"
+      ],
       "estimatedMinutes": 10,
-      "description": "Создай отдельный учебный репозиторий. Добавь README.md, выполни первоначальный коммит и проверь состояние рабочего дерева.",
+      "description": "В пустом каталоге создай репозиторий с веткой main и локальным автором Vadim <vadim@example.test>. Запиши Git lab в README.md и сделай первый коммит.",
       "requirements": [
-        "Установленный Git",
-        "Настроенные user.name и user.email"
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 01"
       ],
       "criteria": [
-        "Репозиторий успешно инициализирован",
-        "Создан файл README.md",
-        "В истории присутствует один коммит",
-        "Рабочее дерево чистое"
+        "В журнале один коммит с твоим учебным автором. Рабочее дерево чистое."
       ],
       "hints": [
-        "Используй git init для инициализации.",
-        "Перед коммитом добавь файл в staging area."
+        "У init есть параметр -b. Область --local относится только к этому проекту."
       ],
       "solution": [
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p /tmp/git-lab-001\ncd /tmp/git-lab-001\ngit init\nprintf '# Git Lab\\n' > README.md\ngit add README.md\ngit commit -m \"chore: initialize repository\"\ngit status\ngit log --oneline"
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-01-\"* ]] || exit 2\ngit init -b main\ngit config --local user.name Vadim\ngit config --local user.email vadim@example.test\necho 'Git lab' > README.md\ngit status -sb\ngit add README.md\ngit commit -m 'docs: start lab'\ngit log -1 --format='%an <%ae> %s'\n)"
         },
         {
           "type": "text",
-          "content": "git add помещает изменения в индекс. git commit сохраняет состояние индекса в истории репозитория."
+          "content": "До первого коммита HEAD уже указывает на имя ветки, но сама ветка ещё не указывает на коммит. После add в индексе появляется будущий снимок, а commit закрепляет его в истории."
         }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-01-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-01; fi' EXIT\ntest \"$(git branch --show-current)\" = main\ntest \"$(git rev-list --count HEAD)\" = 1\ntest \"$(git log -1 --format='%an <%ae>')\" = 'Vadim <vadim@example.test>'\ntest \"$(git show HEAD:README.md)\" = 'Git lab'\ntest -z \"$(git status --porcelain)\"\necho \"PASS 01\"\n)"
+      ],
+      "expected": [
+        "PASS 01 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
       ],
       "resources": [
         {
-          "title": "Git Basics",
-          "url": "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository"
+          "title": "Git: init",
+          "url": "https://git-scm.com/docs/git-init"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
         }
       ]
     },
     {
       "id": "git-002",
-      "title": "Восстановление потерянного коммита",
-      "difficulty": "advanced",
-      "type": "troubleshooting",
-      "tags": ["reflog", "reset", "recovery"],
-      "estimatedMinutes": 20,
-      "description": "В отдельном учебном репозитории создай несколько коммитов. Выполни git reset --hard HEAD~1, после чего восстанови потерянный коммит без использования удалённого репозитория.",
+      "title": "Три версии одного файла",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "index",
+        "git"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Измени порт на 9000 и подготовь файл к коммиту. Затем в том же файле смени режим на prod. Зафиксируй только порт. Оставь изменение режима на диске.",
       "requirements": [
-        "Понимание HEAD",
-        "Знание git reset",
-        "Отдельный учебный репозиторий"
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 02"
       ],
       "criteria": [
-        "Создано не менее трёх коммитов",
-        "Последний коммит удалён из текущей ветки",
-        "Найден хеш потерянного коммита",
-        "Создана ветка с восстановленным коммитом",
-        "Содержимое потерянного коммита восстановлено"
+        "Перед коммитом статус MM. В коммите mode=dev, в рабочей копии mode=prod."
       ],
       "hints": [
-        "Git хранит историю перемещений HEAD.",
-        "Изучи вывод git reflog."
+        "Сравни diff и diff --cached до коммита. Не передавай имя файла команде commit."
       ],
       "solution": [
         {
           "type": "code",
           "language": "bash",
-          "content": "git reflog\ngit branch recovered <commit-hash>\ngit switch recovered\ngit log --oneline"
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-02-\"* ]] || exit 2\nsed -i 's/8080/9000/' app.conf\ngit add app.conf\nsed -i 's/dev/prod/' app.conf\ngit status --short\ngit diff --cached\ngit diff\ngit commit -m 'config: use port 9000'\ngit show HEAD:app.conf\ncat app.conf\n)"
         },
         {
           "type": "text",
-          "content": "Reflog позволяет найти коммиты, которые больше не достижимы из текущей ветки. Восстановление через новую ветку сохраняет текущее состояние исходной ветки."
+          "content": "Первая колонка короткого статуса сравнивает индекс с HEAD, вторая сравнивает рабочие файлы с индексом. Обычный commit берёт подготовленный снимок. Повторный add включил бы и режим."
         }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-02-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-02; fi' EXIT\ntest \"$(git show HEAD:app.conf)\" = \"$(printf 'port=9000\\nmode=dev')\"\ngrep -qx mode=prod app.conf\ngit diff --cached --quiet\necho \"PASS 02\"\n)"
+      ],
+      "expected": [
+        "PASS 02 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
       ],
       "resources": [
         {
-          "title": "Git Reflog",
+          "title": "Git: add",
+          "url": "https://git-scm.com/docs/git-add"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-003",
+      "title": "Сними файл с индекса",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "restore",
+        "git"
+      ],
+      "estimatedMinutes": 10,
+      "description": "В индекс случайно попали notes.txt и README.md. Оставь в коммите только README.md. Сохрани заметки локально без отслеживания.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 03 && (\nset -eo pipefail\necho draft > notes.txt\necho intro > README.md\ngit add notes.txt README.md\n)"
+      ],
+      "criteria": [
+        "Заметки существуют со словом draft. status показывает ?? notes.txt."
+      ],
+      "hints": [
+        "У restore есть отдельная цель --staged."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-03-\"* ]] || exit 2\ngit restore --staged notes.txt\ngit diff --cached --stat\ngit commit -m 'docs: add introduction'\ngit status --short\n)"
+        },
+        {
+          "type": "text",
+          "content": "Снятие с индекса возвращает его запись к HEAD. Поскольку заметок в HEAD ещё не было, Git перестаёт считать их подготовленными. Содержимое на диске сохраняется."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-03-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-03; fi' EXIT\ntest \"$(git status --porcelain)\" = '?? notes.txt'\ngrep -qx draft notes.txt\ngit show HEAD:README.md | grep -qx intro\necho \"PASS 03\"\n)"
+      ],
+      "expected": [
+        "PASS 03 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: restore",
+          "url": "https://git-scm.com/docs/git-restore"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-004",
+      "title": "Локальные файлы и исключения",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "ignore",
+        "git"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Игнорируй .env, любые *.log и корневой каталог build. Сохрани .env.example под контролем версий. Узнай, какое правило скрыло каждый файл.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 04 && (\nset -eo pipefail\nmkdir build\necho dummy > .env\necho PORT= > .env.example\ntouch debug.log build/app\n)"
+      ],
+      "criteria": [
+        "В коммит попали .gitignore и шаблон. Сами учебные файлы остались на диске."
+      ],
+      "hints": [
+        "Используй check-ignore -v. Точное имя .env уже достаточно узкое."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-04-\"* ]] || exit 2\nprintf '.env\\n*.log\\n/build/\\n' > .gitignore\ngit check-ignore -v .env debug.log build/app\ngit add .gitignore .env.example\ngit commit -m 'chore: ignore local outputs'\ngit status --ignored -s\n)"
+        },
+        {
+          "type": "text",
+          "content": "Правила исключений применяются к неотслеживаемым путям. Начальный слеш привязывает правило к каталогу данного .gitignore. Игнорирование не удаляет файл из старых снимков."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-04-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-04; fi' EXIT\nfor f in .env debug.log build/app; do test -e \"$f\"; git check-ignore -q \"$f\"; done\ngit ls-files --error-unmatch .env.example .gitignore\ntest -z \"$(git status --porcelain)\"\necho \"PASS 04\"\n)"
+      ],
+      "expected": [
+        "PASS 04 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: gitignore",
+          "url": "https://git-scm.com/docs/gitignore"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-005",
+      "title": "Переезд конфигурации",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "mv",
+        "git"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Перенеси app.conf в config/app.conf отдельным коммитом. Найди исходную версию через историю нового пути.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 05"
+      ],
+      "criteria": [
+        "Журнал показывает переезд и первоначальный коммит. Содержимое совпадает побайтно."
+      ],
+      "hints": [
+        "Для истории одного пути попробуй log --follow."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-05-\"* ]] || exit 2\nmkdir config\ngit mv app.conf config/app.conf\ngit diff --cached --summary\ngit commit -m 'refactor: move app config'\ngit log --oneline --follow -- config/app.conf\ngit show HEAD^:app.conf\n)"
+        },
+        {
+          "type": "text",
+          "content": "Git хранит снимки. При сравнении снимков он распознаёт похожие файлы как переименования. Если одновременно переписать файл целиком, распознавание может не сработать."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-05-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-05; fi' EXIT\ntest ! -e app.conf\ntest \"$(git rev-parse HEAD^:app.conf)\" = \"$(git rev-parse HEAD:config/app.conf)\"\ntest -z \"$(git status --porcelain)\"\necho \"PASS 05\"\n)"
+      ],
+      "expected": [
+        "PASS 05 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: mv",
+          "url": "https://git-scm.com/docs/git-mv"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-006",
+      "title": "Найди изменение по истории",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "log",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Без переключения веток выясни, какой коммит заменил порт 8080 на 9000. Покажи его патч и автора. Поставь на найденный коммит локальный тег found.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 06 && (\nset -eo pipefail\nsed -i s/8080/9000/ app.conf\ngit commit -am 'config: update port'\necho docs > README.md\ngit add README.md\ngit commit -m 'docs: intro'\n)"
+      ],
+      "criteria": [
+        "Нашёл config: update port. Патч касается app.conf. Текущая версия проекта сохранилась."
+      ],
+      "hints": [
+        "Ограничь log путём после -- и ищи исчезновение конкретной строки через -S."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-06-\"* ]] || exit 2\ngit log --oneline -- app.conf\nhit=$(git log -1 --format=%h -S'port=8080' -- app.conf)\ngit show \"$hit\" -- app.conf\ngit show \"$hit^:app.conf\"\ngit tag found \"$hit\"\n)"
+        },
+        {
+          "type": "text",
+          "content": "Параметр -S отбирает изменения количества вхождений строки. Начальное добавление тоже подходит, поэтому здесь берём самое новое совпадение. Для поиска по изменённым строкам с регулярным выражением пригодится -G."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-06-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-06; fi' EXIT\ntest \"$(git rev-parse found)\" = \"$(git rev-parse HEAD^)\"\ntest \"$(git log -1 --format=%s found)\" = 'config: update port'\ntest -z \"$(git status --porcelain)\"\necho \"PASS 06\"\n)"
+      ],
+      "expected": [
+        "PASS 06 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: log",
+          "url": "https://git-scm.com/docs/git-log"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-007",
+      "title": "Ветка для эксперимента",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "branch",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Создай ветку try-port, поставь 7777 и закоммить. Переключись обратно на main. Сравни файлы в двух ветках, не сливая их.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 07"
+      ],
+      "criteria": [
+        "В main остался 8080, в try-port виден 7777. Активна main."
+      ],
+      "hints": [
+        "switch -c создаёт ветку и сразу выбирает её."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-07-\"* ]] || exit 2\ngit switch -c try-port\nsed -i s/8080/7777/ app.conf\ngit commit -am 'experiment: try 7777'\ngit switch main\ngit diff main try-port -- app.conf\ngit show try-port:app.conf\n)"
+        },
+        {
+          "type": "text",
+          "content": "Ветка хранит ссылку на коммит. Новый коммит двигает активную ветку. Чистое рабочее дерево при переключении получает файлы выбранной версии."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-07-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-07; fi' EXIT\ntest \"$(git branch --show-current)\" = main\ngrep -qx port=8080 app.conf\ngit show try-port:app.conf | grep -qx port=7777\ntest -z \"$(git status --porcelain)\"\necho \"PASS 07\"\n)"
+      ],
+      "expected": [
+        "PASS 07 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: branch",
+          "url": "https://git-scm.com/docs/git-branch"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-008",
+      "title": "Выбросить одну неудачную правку",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "restore",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "В двух файлах есть незакоммиченные правки. Отмени только случайную порчу app.conf. Сохрани новый текст README.md без коммита.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 08 && (\nset -eo pipefail\necho old > README.md\ngit add README.md\ngit commit -m 'docs: start'\necho broken > app.conf\necho new > README.md\n)"
+      ],
+      "criteria": [
+        "В статусе одно изменение README.md. Конфигурация соответствует HEAD."
+      ],
+      "hints": [
+        "Сначала посмотри diff. Укажи точный путь для restore."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-08-\"* ]] || exit 2\ngit diff\ngit restore -- app.conf\ngit status -s\n)"
+        },
+        {
+          "type": "text",
+          "content": "По умолчанию restore берёт файл из индекса. Здесь индекс совпадает с HEAD. У незакоммиченного изменения может не быть копии в Git, поэтому всегда проверь путь и патч заранее."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-08-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-08; fi' EXIT\ngit diff --exit-code HEAD -- app.conf\ntest \"$(cat README.md)\" = new\ntest \"$(git status --porcelain)\" = ' M README.md'\necho \"PASS 08\"\n)"
+      ],
+      "expected": [
+        "PASS 08 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: restore",
+          "url": "https://git-scm.com/docs/git-restore"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-009",
+      "title": "Исправь последний локальный коммит",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "commit",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Последний коммит с опечаткой в сообщении забыл README.md. Включи файл и задай сообщение feat: configure service. Сравни старый и новый ID.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 09 && (\nset -eo pipefail\necho ready > status.txt\ngit add status.txt\ngit commit -m 'faet: conf'\ngit tag before\necho run > README.md\n)"
+      ],
+      "criteria": [
+        "В истории main два коммита. У исправленного коммита другой ID и прежний родитель."
+      ],
+      "hints": [
+        "До amend сохрани старый ID. Работай с неопубликованным коммитом."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-09-\"* ]] || exit 2\ngit add README.md\ngit commit --amend -m 'feat: configure service'\ngit diff --stat before HEAD\ngit log -1 --oneline\n)"
+        },
+        {
+          "type": "text",
+          "content": "Amend создаёт замену вершины. Изменение дерева или сообщения меняет идентификатор. В опубликованной истории это потребовало бы согласованного переписывания."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-09-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-09; fi' EXIT\ntest \"$(git rev-parse HEAD)\" != \"$(git rev-parse before)\"\ntest \"$(git rev-parse HEAD^)\" = \"$(git rev-parse before^)\"\ntest \"$(git log -1 --format=%s)\" = 'feat: configure service'\ngit show HEAD:README.md | grep -qx run\ntest -z \"$(git status --porcelain)\"\necho \"PASS 09\"\n)"
+      ],
+      "expected": [
+        "PASS 09 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: commit",
+          "url": "https://git-scm.com/docs/git-commit"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-010",
+      "title": "Перестань отслеживать лог",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "rm",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "В истории уже есть app.log. Прекрати его отслеживание, оставь на диске и запрети повторное случайное добавление. Найди старую копию в истории.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 10 && (\nset -eo pipefail\necho trace > app.log\ngit add app.log\ngit commit -m 'oops: tracked log'\n)"
+      ],
+      "criteria": [
+        "Лог по-прежнему читается, check-ignore срабатывает. В HEAD он отсутствует, в родителе есть."
+      ],
+      "hints": [
+        "У rm есть режим --cached."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-10-\"* ]] || exit 2\necho app.log > .gitignore\ngit rm --cached app.log\ngit add .gitignore\ngit commit -m 'chore: untrack log'\ngit show HEAD^:app.log\ngit check-ignore -v app.log\n)"
+        },
+        {
+          "type": "text",
+          "content": "Удаление из индекса меняет будущий снимок. Ранее записанные коммиты сохраняют старое содержимое. Для случайно опубликованного секрета одной такой операции недостаточно."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-10-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-10; fi' EXIT\ntest -f app.log\ngit check-ignore -q app.log\ntest -z \"$(git ls-files app.log)\"\ngit show HEAD^:app.log | grep -qx trace\ntest -z \"$(git status --porcelain)\"\necho \"PASS 10\"\n)"
+      ],
+      "expected": [
+        "PASS 10 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: rm",
+          "url": "https://git-scm.com/docs/git-rm"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-011",
+      "title": "Раздели один файл на два коммита",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "add",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "В длинном файле изменены первая и последняя строки. Зафиксируй сначала 1 → one, затем 30 → thirty. Остальные строки сохрани.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 11 && (\nset -eo pipefail\nseq 30 > numbers\ngit add numbers\ngit commit -m 'data: add numbers'\nsed -i '1s/1/one/;30s/30/thirty/' numbers\n)"
+      ],
+      "criteria": [
+        "У первого коммита в конце ещё 30. У второго уже thirty. Оба патча меняют ровно одну строку."
+      ],
+      "hints": [
+        "В интерактивном git add -p ответь y на первый блок и n на второй."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-11-\"* ]] || exit 2\nprintf 'y\\nn\\n' | git add -p numbers\ngit diff --cached\ngit diff\ngit commit -m 'data: spell first number'\ngit add numbers\ngit commit -m 'data: spell last number'\ngit log -2 -p -- numbers\n)"
+        },
+        {
+          "type": "text",
+          "content": "Индекс позволяет собрать новый снимок из части изменений. В решении ответы поданы через printf для повторяемости. При ручной тренировке используй git add -p numbers вместо строки с printf и читай каждый блок."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-11-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-11; fi' EXIT\ntest \"$(git show HEAD^:numbers | sed -n '1p;30p')\" = \"$(printf 'one\\n30')\"\ntest \"$(sed -n '1p;30p' numbers)\" = \"$(printf 'one\\nthirty')\"\ntest -z \"$(git status --porcelain)\"\necho \"PASS 11\"\n)"
+      ],
+      "expected": [
+        "PASS 11 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: add",
+          "url": "https://git-scm.com/docs/git-add"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-012",
+      "title": "Срочный фикс посреди работы",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "stash",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Убери временно изменение режима и новый черновик. На чистом дереве поменяй порт на 9000 отдельным коммитом. Верни обе незавершённые правки. Черновик должен остаться неотслеживаемым.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 12 && (\nset -eo pipefail\necho dev > mode\ngit add mode\ngit commit -m 'config: add mode override'\necho prod > mode\necho draft > draft.md\n)"
+      ],
+      "criteria": [
+        "После возврата есть 9000, prod и draft.md. В коммите только смена порта. Стек stash пуст."
+      ],
+      "hints": [
+        "Включи новые файлы через -u. Сначала apply, после проверки drop."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-12-\"* ]] || exit 2\ngit stash push -u -m 'WIP: mode'\ngit status -sb\nsed -i s/8080/9000/ app.conf\ngit commit -am 'fix: local port'\ngit stash show -u --stat\ngit stash apply\ngit status --short\ngit stash drop\n)"
+        },
+        {
+          "type": "text",
+          "content": "Stash сохраняет рабочий снимок и состояние индекса. По умолчанию новые файлы туда не попадают. Соседние строки при возврате могут конфликтовать, поэтому в этой работе режим хранится в отдельном файле."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-12-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-12; fi' EXIT\ntest -z \"$(git stash list)\"\ngrep -qx port=9000 app.conf\ntest \"$(git show HEAD:mode)\" = dev\ngrep -qx prod mode\ntest \"$(git status --porcelain -- draft.md)\" = '?? draft.md'\necho \"PASS 12\"\n)"
+      ],
+      "expected": [
+        "PASS 12 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: stash",
+          "url": "https://git-scm.com/docs/git-stash"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-013",
+      "title": "Слияние без развилки",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "merge",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "На main прими готовую ветку docs только через fast-forward. После проверки удали локальную ветку штатной командой.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 13 && (\nset -eo pipefail\ngit switch -c docs\necho manual > README.md\ngit add README.md\ngit commit -m 'docs: manual'\ngit tag tip\ngit switch main\n)"
+      ],
+      "criteria": [
+        "main указывает на прежнюю вершину docs. В истории нет merge-коммита. README.md сохранился."
+      ],
+      "hints": [
+        "У merge есть режим --ff-only. У branch есть безопасное удаление -d."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-13-\"* ]] || exit 2\ngit log --oneline main..docs\ngit merge --ff-only docs\ngit branch -d docs\ngit log --graph --oneline\n)"
+        },
+        {
+          "type": "text",
+          "content": "Когда текущая вершина является предком целевой, Git может передвинуть ссылку вперёд. Удаление имени ветки сохраняет достижимые через main коммиты."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-13-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-13; fi' EXIT\ntest \"$(git rev-parse HEAD)\" = \"$(git rev-parse tip)\"\ntest -z \"$(git branch --list docs)\"\ntest -z \"$(git rev-list --merges HEAD)\"\ntest -z \"$(git status --porcelain)\"\necho \"PASS 13\"\n)"
+      ],
+      "expected": [
+        "PASS 13 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: merge",
+          "url": "https://git-scm.com/docs/git-merge"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-014",
+      "title": "Настоящее слияние",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "merge",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "После отделения feature в main появился README.md. Объедини обе линии с сохранением двух родителей. Выясни, какой родитель соответствует прежней main.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 14 && (\nset -eo pipefail\ngit switch -c feature\necho feature > feature.txt\ngit add feature.txt\ngit commit -m 'feat: first feature'\ngit switch main\necho manual > README.md\ngit add README.md\ngit commit -m 'docs: manual'\ngit tag old-main\n)"
+      ],
+      "criteria": [
+        "В результате есть README.md и feature.txt. Первый родитель совпал с old-main, второй с feature."
+      ],
+      "hints": [
+        "Сначала посмотри граф --all и merge-base. Для родителей пригодятся HEAD^1 и HEAD^2."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-14-\"* ]] || exit 2\ngit log --all --graph --oneline\ngit merge-base main feature\ngit merge --no-ff feature -m 'merge: integrate feature'\ngit show -s --format='%h parents %p'\ngit log --first-parent --oneline\n)"
+        },
+        {
+          "type": "text",
+          "content": "В merge-коммите первый родитель соответствует ветке, на которой ты запускал merge. По первому родителю удобно просматривать историю интеграций."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-14-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-14; fi' EXIT\ntest \"$(git rev-parse HEAD^1)\" = \"$(git rev-parse old-main)\"\ntest \"$(git rev-parse HEAD^2)\" = \"$(git rev-parse feature)\"\ntest -f feature.txt\ntest -f README.md\ntest -z \"$(git status --porcelain)\"\necho \"PASS 14\"\n)"
+      ],
+      "expected": [
+        "PASS 14 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: merge",
+          "url": "https://git-scm.com/docs/git-merge"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-015",
+      "title": "Конфликт одного параметра",
+      "difficulty": "intermediate",
+      "type": "troubleshooting",
+      "tags": [
+        "merge",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "В main порт 9000, в laptop порт 7777. Начни merge laptop, изучи все три версии в индексе и выбери итоговый порт 9100, сохранив mode=dev.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 15 && (\nset -eo pipefail\ngit switch -c laptop\nsed -i s/8080/7777/ app.conf\ngit commit -am 'config: laptop'\ngit switch main\nsed -i s/8080/9000/ app.conf\ngit commit -am 'config: main'\n)"
+      ],
+      "criteria": [
+        "Ты можешь назвать базу, свою версию и входящую. После коммита нет неразрешённых записей и есть два родителя."
+      ],
+      "hints": [
+        "Посмотри ls-files -u и show :1:путь, :2:путь, :3:путь."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-15-\"* ]] || exit 2\ngit merge laptop --no-edit || test -n \"$(git ls-files -u)\"\ngit ls-files -u\nfor s in 1 2 3; do git show \":$s:app.conf\"; done\nprintf 'port=9100\\nmode=dev\\n' > app.conf\ngit add app.conf\ngit diff --cached --check\ngit commit -m 'merge: agree on port 9100'\n)"
+        },
+        {
+          "type": "text",
+          "content": "При обычном merge стадия 1 хранит базу, 2 текущую сторону, 3 входящую. После ручной правки add заменяет эти три записи согласованной версией."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-15-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-15; fi' EXIT\ntest -z \"$(git ls-files -u)\"\ntest \"$(cat app.conf)\" = \"$(printf 'port=9100\\nmode=dev')\"\ntest \"$(git rev-parse HEAD^2)\" = \"$(git rev-parse laptop)\"\ntest -z \"$(git status --porcelain)\"\necho \"PASS 15\"\n)"
+      ],
+      "expected": [
+        "PASS 15 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: merge",
+          "url": "https://git-scm.com/docs/git-merge"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-016",
+      "title": "Передумай во время merge",
+      "difficulty": "intermediate",
+      "type": "troubleshooting",
+      "tags": [
+        "merge",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Воспроизведи конфликт main и laptop. Попробуй черновое решение, затем отмени всю операцию. Обе исходные ветки должны остаться на месте.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 16 && (\nset -eo pipefail\ngit switch -c laptop\nsed -i s/8080/7777/ app.conf\ngit commit -am 'config: laptop'\ngit switch main\nsed -i s/8080/9000/ app.conf\ngit commit -am 'config: main'\ngit tag original\n)"
+      ],
+      "criteria": [
+        "Нет MERGE_HEAD, дерево чистое, порт в main снова 9000, в laptop по-прежнему 7777."
+      ],
+      "hints": [
+        "До начала проверь status. При активном merge используй --abort."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-16-\"* ]] || exit 2\ngit status -sb\ngit merge laptop --no-edit || test -n \"$(git ls-files -u)\"\necho draft > app.conf\ngit merge --abort\ngit status -sb\n)"
+        },
+        {
+          "type": "text",
+          "content": "Git пытается вернуть состояние до операции. С незакоммиченными правками восстановление может оказаться неполным. Здесь до слияния дерево чистое."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-16-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-16; fi' EXIT\ntest \"$(git rev-parse HEAD)\" = \"$(git rev-parse original)\"\ntest ! -f \"$(git rev-parse --git-path MERGE_HEAD)\"\ngrep -qx port=9000 app.conf\ngit show laptop:app.conf | grep -qx port=7777\ntest -z \"$(git status --porcelain)\"\necho \"PASS 16\"\n)"
+      ],
+      "expected": [
+        "PASS 16 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: merge",
+          "url": "https://git-scm.com/docs/git-merge"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-017",
+      "title": "Перенеси один фикс",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "cherry-pick",
+        "git"
+      ],
+      "estimatedMinutes": 20,
+      "description": "В experiment два коммита. Забери в main только исправление порта из второго, оставив пробный файл в experiment. Добавь ссылку на исходный коммит в сообщение.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 17 && (\nset -eo pipefail\ngit switch -c experiment\necho idea > prototype\ngit add prototype\ngit commit -m 'feat: prototype'\nsed -i s/8080/9001/ app.conf\ngit commit -am 'fix: port'\ngit switch main\n)"
+      ],
+      "criteria": [
+        "В main порт 9001, файла prototype нет. В сообщении есть исходный хеш. Сравни ID обеих версий фикса."
+      ],
+      "hints": [
+        "Для одного готового коммита подходит cherry-pick -x."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-17-\"* ]] || exit 2\ngit log --oneline main..experiment\ngit show experiment\ngit cherry-pick -x experiment\ngit log -1 --format=%B\n)"
+        },
+        {
+          "type": "text",
+          "content": "Cherry-pick воспроизводит изменение относительно родителя выбранного коммита. Здесь родитель на main другой, поэтому получится новый ID. Проверь, что фикс может жить без прототипа."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-17-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-17; fi' EXIT\ntest ! -e prototype\ngrep -qx port=9001 app.conf\ngit log -1 --format=%B | grep -F \"$(git rev-parse experiment)\"\ntest -z \"$(git status --porcelain)\"\necho \"PASS 17\"\n)"
+      ],
+      "expected": [
+        "PASS 17 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: cherry-pick",
+          "url": "https://git-scm.com/docs/git-cherry-pick"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-018",
+      "title": "Отмени ошибку поверх новой работы",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "revert",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "В main попал сломанный порт 0. Поверх уже добавлена документация. Отмени только дефект новым коммитом. Представь, что история опубликована.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 18 && (\nset -eo pipefail\nsed -i s/8080/0/ app.conf\ngit commit -am 'oops: wrong port'\ngit tag bad\necho manual > README.md\ngit add README.md\ngit commit -m 'docs: keep me'\n)"
+      ],
+      "criteria": [
+        "Порт снова 8080, README.md остался. Старый дефект и его отмена видны в истории."
+      ],
+      "hints": [
+        "Используй revert для помеченного bad коммита."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-18-\"* ]] || exit 2\ngit show bad\ngit revert --no-edit bad\ngit log --oneline\n)"
+        },
+        {
+          "type": "text",
+          "content": "Revert вычисляет обратное изменение и записывает его поверх текущей истории. Это позволяет сохранить уже опубликованные ID и более поздние изменения."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-18-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-18; fi' EXIT\ngit merge-base --is-ancestor bad HEAD\ntest \"$(git rev-list --count HEAD)\" = 4\ngrep -qx port=8080 app.conf\ngrep -qx manual README.md\ntest -z \"$(git status --porcelain)\"\necho \"PASS 18\"\n)"
+      ],
+      "expected": [
+        "PASS 18 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: revert",
+          "url": "https://git-scm.com/docs/git-revert"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-019",
+      "title": "Собери два черновика в один",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "reset",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Объедини два последних локальных коммита в feat: add docs. Сначала верни оба изменения в индекс. Проверь, что дерево проекта останется тем же.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 19 && (\nset -eo pipefail\necho guide > guide.md\ngit add guide.md\ngit commit -m 'wip: guide'\necho todo > TODO.md\ngit add TODO.md\ngit commit -m 'wip: notes'\ngit tag before\n)"
+      ],
+      "criteria": [
+        "Ветка стала короче на один коммит, идентификатор дерева совпал с before."
+      ],
+      "hints": [
+        "У reset --soft меняется указатель ветки. Проверь diff --cached."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-19-\"* ]] || exit 2\ngit reset --soft HEAD~2\ngit diff --cached --stat\ngit commit -m 'feat: add docs'\ngit diff --exit-code before HEAD\n)"
+        },
+        {
+          "type": "text",
+          "content": "В режиме soft индекс и файлы остаются на месте. После перемещения HEAD их разница с новым основанием готова к коммиту. Метка before позволяет вернуться к исходному состоянию."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-19-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-19; fi' EXIT\ntest \"$(git rev-list --count HEAD)\" = 2\ntest \"$(git rev-parse 'before^{tree}')\" = \"$(git rev-parse 'HEAD^{tree}')\"\ntest \"$(git log -1 --format=%s)\" = 'feat: add docs'\ntest -z \"$(git status --porcelain)\"\necho \"PASS 19\"\n)"
+      ],
+      "expected": [
+        "PASS 19 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: reset",
+          "url": "https://git-scm.com/docs/git-reset"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-020",
+      "title": "Распакуй коммиты в рабочее дерево",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "reset",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Верни последние два локальных коммита в файлы вне индекса. Снова зафиксируй только guide.md. TODO.md оставь на диске для доработки.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 20 && (\nset -eo pipefail\necho guide > guide.md\ngit add guide.md\ngit commit -m 'wip: guide'\necho todo > TODO.md\ngit add TODO.md\ngit commit -m 'wip: notes'\ngit tag before\n)"
+      ],
+      "criteria": [
+        "В индексе после reset нет отличий от HEAD. В конце TODO.md имеет статус ??, guide.md отслеживается."
+      ],
+      "hints": [
+        "Сравни --mixed с --soft. Новые файлы после снятия с индекса ищи через status."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-20-\"* ]] || exit 2\ngit reset --mixed HEAD~2\ngit status --short\ngit diff --cached --exit-code\ngit add guide.md\ngit commit -m 'docs: keep guide only'\n)"
+        },
+        {
+          "type": "text",
+          "content": "Режим mixed перемещает HEAD и приводит индекс к выбранной версии. Рабочие файлы сохраняются. Обычный diff не показывает содержимое полностью новых неотслеживаемых файлов."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-20-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-20; fi' EXIT\ntest \"$(git status --porcelain)\" = '?? TODO.md'\ntest \"$(git show HEAD:guide.md)\" = guide\ntest \"$(cat TODO.md)\" = todo\necho \"PASS 20\"\n)"
+      ],
+      "expected": [
+        "PASS 20 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: reset",
+          "url": "https://git-scm.com/docs/git-reset"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-021",
+      "title": "Точка выпуска и detached HEAD",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "tag",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Пометь текущую версию аннотированным тегом v1.0.0. Измени порт на 9000 в main. Открой старую версию для проверки и вернись в main.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 21"
+      ],
+      "criteria": [
+        "Тип объекта тега равен tag. В старом состоянии порт 8080, в main уже 9000."
+      ],
+      "hints": [
+        "Используй tag -a и switch --detach. Текущую ветку покажет branch --show-current."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-21-\"* ]] || exit 2\ngit tag -a v1.0.0 -m 'First local release'\nsed -i s/8080/9000/ app.conf\ngit commit -am 'config: next port'\ngit switch --detach v1.0.0\ngit branch --show-current\ncat app.conf\ngit switch main\ngit cat-file -t v1.0.0\n)"
+        },
+        {
+          "type": "text",
+          "content": "Аннотированный тег содержит собственное сообщение и ссылку на объект. В detached HEAD активной ветки нет. Если решишь сохранить новую работу в этом состоянии, создай ветку до ухода."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-21-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-21; fi' EXIT\ntest \"$(git cat-file -t v1.0.0)\" = tag\ntest \"$(git branch --show-current)\" = main\ngit show v1.0.0:app.conf | grep -qx port=8080\ngrep -qx port=9000 app.conf\ntest -z \"$(git status --porcelain)\"\necho \"PASS 21\"\n)"
+      ],
+      "expected": [
+        "PASS 21 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: tag",
+          "url": "https://git-scm.com/docs/git-tag"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-022",
+      "title": "Файл из прошлого",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "restore",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Верни только app.conf из тега stable. Сохрани современный README.md и сделай отдельный коммит. Не перемещай main назад.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 22 && (\nset -eo pipefail\ngit tag stable\necho new > README.md\nsed -i s/dev/prod/ app.conf\ngit add .\ngit commit -m 'feat: new release'\n)"
+      ],
+      "criteria": [
+        "Конфигурация совпадает с тегом, README.md совпадает с родителем. Новый коммит меняет один путь."
+      ],
+      "hints": [
+        "В restore можно указать источник через --source и ограничить путь."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-22-\"* ]] || exit 2\ngit restore --source=stable -- app.conf\ngit diff\ngit add app.conf\ngit commit -m 'fix: restore stable config'\n)"
+        },
+        {
+          "type": "text",
+          "content": "Источник определяет снимок для чтения. Без --staged меняется рабочий файл, так что перед фиксацией можно проверить diff и добавить только нужное."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-22-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-22; fi' EXIT\ngit diff --exit-code stable HEAD -- app.conf\ntest \"$(git diff --name-only HEAD^ HEAD)\" = app.conf\ngrep -qx new README.md\ntest -z \"$(git status --porcelain)\"\necho \"PASS 22\"\n)"
+      ],
+      "expected": [
+        "PASS 22 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: restore",
+          "url": "https://git-scm.com/docs/git-restore"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-023",
+      "title": "Личный origin без GitHub",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "remote",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Создай bare-репозиторий рядом с repo внутри лаборатории. Добавь как origin, отправь main с отслеживанием. Создай и опубликуй ветку cli с файлом cli.txt.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 23"
+      ],
+      "criteria": [
+        "В origin две ветки. У cli настроен upstream origin/cli. Локальный и удалённый ID совпадают."
+      ],
+      "hints": [
+        "У init есть --bare, у push есть -u. Проверь ls-remote --heads."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-23-\"* ]] || exit 2\ngit init --bare -b main ../origin.git\ngit remote add origin ../origin.git\ngit push -u origin main\ngit switch -c cli\necho tool > cli.txt\ngit add cli.txt\ngit commit -m 'feat: add cli'\ngit push -u origin cli\ngit branch -vv\ngit ls-remote --heads origin\n)"
+        },
+        {
+          "type": "text",
+          "content": "Bare-репозиторий хранит объекты и ссылки без рабочего дерева. Он играет роль сервера на твоём диске. Upstream задаёт, с чем сравнивать ветку и куда обычно отправлять её изменения."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-23-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-23; fi' EXIT\ntest \"$(git rev-parse --abbrev-ref '@{u}')\" = origin/cli\ntest \"$(git --git-dir=../origin.git rev-parse cli)\" = \"$(git rev-parse HEAD)\"\ntest \"$(git ls-remote --heads origin | wc -l)\" -eq 2\ntest -z \"$(git status --porcelain)\"\necho \"PASS 23\"\n)"
+      ],
+      "expected": [
+        "PASS 23 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: remote",
+          "url": "https://git-scm.com/docs/git-remote"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-024",
+      "title": "Синхронизация своих двух машин",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "fetch",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "В твоей второй копии pc уже сделан push. В repo сначала получи новые данные без изменения файлов, затем обнови main строго по прямой.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 24 && (\nset -eo pipefail\ngit init --bare -b main ../origin.git\ngit remote add origin ../origin.git\ngit push -u origin main\ngit clone ../origin.git ../pc\ngit -C ../pc config user.name Vadim\ngit -C ../pc config user.email vadim@example.test\necho pc > ../pc/pc.txt\ngit -C ../pc add pc.txt\ngit -C ../pc commit -m 'feat: pc'\ngit -C ../pc push\n)"
+      ],
+      "criteria": [
+        "После fetch журнал HEAD..origin/main показывает один коммит, а pc.txt ещё отсутствует. В конце файл появился."
+      ],
+      "hints": [
+        "Раздели pull на fetch и merge --ff-only."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-24-\"* ]] || exit 2\ngit fetch origin\ngit log --oneline HEAD..origin/main\ntest ! -e pc.txt\ngit merge --ff-only origin/main\ngit status -sb\n)"
+        },
+        {
+          "type": "text",
+          "content": "Удалённая отслеживающая ссылка origin/main является локальным представлением состояния сервера после обмена. Получение объектов и изменение рабочей ветки можно выполнять раздельно."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-24-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-24; fi' EXIT\ntest \"$(git rev-parse HEAD)\" = \"$(git --git-dir=../origin.git rev-parse main)\"\ngrep -qx pc pc.txt\ntest -z \"$(git status --porcelain)\"\necho \"PASS 24\"\n)"
+      ],
+      "expected": [
+        "PASS 24 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: fetch",
+          "url": "https://git-scm.com/docs/git-fetch"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-025",
+      "title": "Удалённая ветка уже исчезла",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "fetch",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Вторая копия твоего проекта удалила ветку scratch на сервере. Обнови список origin/* и сохрани локальную scratch со всеми коммитами.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 25 && (\nset -eo pipefail\ngit init --bare -b main ../origin.git\ngit remote add origin ../origin.git\ngit push -u origin main\ngit clone ../origin.git ../pc\ngit -C ../pc config user.name Vadim\ngit -C ../pc config user.email vadim@example.test\ngit switch -c scratch\necho idea > idea.txt\ngit add idea.txt\ngit commit -m 'experiment: idea'\ngit push -u origin scratch\ngit switch main\ngit -C ../pc push origin --delete scratch\n)"
+      ],
+      "criteria": [
+        "origin/scratch исчезла, локальная scratch осталась и содержит idea.txt. Покажи расхождение через branch -vv."
+      ],
+      "hints": [
+        "У fetch есть --prune. До фактической очистки посмотри remote prune origin --dry-run."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-25-\"* ]] || exit 2\ngit branch -a\ngit remote prune origin --dry-run\ngit fetch --prune origin\ngit branch -vv\n)"
+        },
+        {
+          "type": "text",
+          "content": "Очистка устаревших удалённых ссылок при стандартном refspec не удаляет одноимённые локальные ветки. Связь с исчезнувшим upstream может отображаться как gone."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-25-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-25; fi' EXIT\ntest -z \"$(git branch -r --list origin/scratch)\"\ngit show scratch:idea.txt | grep -qx idea\ntest -z \"$(git status --porcelain)\"\necho \"PASS 25\"\n)"
+      ],
+      "expected": [
+        "PASS 25 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: fetch",
+          "url": "https://git-scm.com/docs/git-fetch"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-026",
+      "title": "Саморевью перед pull request",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "diff",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "В main и feature есть независимые изменения. Посмотри, что принёс бы твой PR. Сравни diff main..feature и diff main...feature. Сохрани перечень файлов самой задачи в ../review.txt.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 26 && (\nset -eo pipefail\ngit switch -c feature\necho feature > feature.txt\ngit add feature.txt\ngit commit -m 'feat: feature'\ngit switch main\necho manual > README.md\ngit add README.md\ngit commit -m 'docs: manual'\n)"
+      ],
+      "criteria": [
+        "В списке задачи только feature.txt. Прямое сравнение вершин дополнительно показывает README.md. Объясни, откуда разница."
+      ],
+      "hints": [
+        "Для diff три точки задают сравнение от общего предка к правой вершине."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-26-\"* ]] || exit 2\ngit log --oneline main..feature\ngit diff --name-status main..feature\ngit diff --name-status main...feature\ngit diff --check main...feature\ngit diff --name-only main...feature > ../review.txt\ngit diff \"$(git merge-base main feature)\" feature\n)"
+        },
+        {
+          "type": "text",
+          "content": "В diff две точки сравнивают два снимка. Три точки выделяют изменения правой ветки с момента расхождения. У log три точки означают симметрическую разность коммитов, поэтому смысл зависит от команды."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-26-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-26; fi' EXIT\ntest \"$(cat ../review.txt)\" = feature.txt\ntest \"$(git diff --name-only main..feature | wc -l)\" -eq 2\ntest -z \"$(git status --porcelain)\"\necho \"PASS 26\"\n)"
+      ],
+      "expected": [
+        "PASS 26 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: diff",
+          "url": "https://git-scm.com/docs/git-diff"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-027",
+      "title": "Второй рабочий каталог для хотфикса",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "worktree",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "В feature лежит незавершённая правка. Создай рядом рабочее дерево hotfix от main, исправь там порт на 9090 и верни каталог через worktree remove. Ветку сохрани.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 27 && (\nset -eo pipefail\ngit switch -c feature\necho WIP >> app.conf\n)"
+      ],
+      "criteria": [
+        "В основном каталоге остались feature и незакоммиченный текст WIP. В hotfix исправлен порт. У проекта одно рабочее дерево."
+      ],
+      "hints": [
+        "Добавь worktree с новой веткой. Для команд в другом каталоге пригодится git -C."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-27-\"* ]] || exit 2\ngit worktree add -b hotfix ../hotfix main\ngit worktree list\nsed -i s/8080/9090/ ../hotfix/app.conf\ngit -C ../hotfix commit -am 'fix: change port'\ngit worktree remove ../hotfix\ngit status -sb\ngit show hotfix:app.conf\n)"
+        },
+        {
+          "type": "text",
+          "content": "Рабочие деревья используют общие объекты и ветки, но имеют отдельные HEAD и индексы. Можно переключаться между задачами, не перемещая незавершённую работу в stash."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-27-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-27; fi' EXIT\ntest \"$(git branch --show-current)\" = feature\ngrep -qx WIP app.conf\ngit show hotfix:app.conf | grep -qx port=9090\ntest \"$(git worktree list --porcelain | grep -c '^worktree ')\" = 1\necho \"PASS 27\"\n)"
+      ],
+      "expected": [
+        "PASS 27 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: worktree",
+          "url": "https://git-scm.com/docs/git-worktree"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-028",
+      "title": "Перенеси свою ветку на свежую main",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "rebase",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "В feature один локальный коммит, main ушла вперёд. Перенеси feature поверх main без merge-коммита. Докажи, что содержимое патча сохранилось.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 28 && (\nset -eo pipefail\ngit switch -c feature\necho feature > feature.txt\ngit add feature.txt\ngit commit -m 'feat: feature'\ngit switch main\necho manual > README.md\ngit add README.md\ngit commit -m 'docs: manual'\ngit switch feature\ngit branch backup\n)"
+      ],
+      "criteria": [
+        "main стала прямым родителем feature. У коммита новый ID. range-diff показывает эквивалентность изменений."
+      ],
+      "hints": [
+        "Запиши исходную вершину. После rebase сравни серии от прежней и новой базы."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-28-\"* ]] || exit 2\nbase=$(git merge-base main backup)\ngit rebase main\ngit range-diff \"$base..backup\" main..feature\ngit log --graph --all --oneline\n)"
+        },
+        {
+          "type": "text",
+          "content": "Rebase заново применяет локальные изменения на другом основании. Смена родителя меняет ID даже при том же патче. Короткая резервная ветка делает исходную серию доступной для проверки."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-28-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-28; fi' EXIT\ntest \"$(git rev-parse feature^)\" = \"$(git rev-parse main)\"\ntest \"$(git rev-parse feature)\" != \"$(git rev-parse backup)\"\ntest -f README.md\ntest -f feature.txt\ntest -z \"$(git status --porcelain)\"\necho \"PASS 28\"\n)"
+      ],
+      "expected": [
+        "PASS 28 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: rebase",
+          "url": "https://git-scm.com/docs/git-rebase"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-029",
+      "title": "Конфликт при rebase",
+      "difficulty": "advanced",
+      "type": "troubleshooting",
+      "tags": [
+        "rebase",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Перенеси laptop поверх main. В момент конфликта определи, какая версия соответствует ours и theirs. Сохрани итоговый порт 7777 поверх main, без merge-коммита.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 29 && (\nset -eo pipefail\ngit switch -c laptop\nsed -i s/8080/7777/ app.conf\ngit commit -am 'config: laptop'\ngit switch main\nsed -i s/8080/9000/ app.conf\ngit commit -am 'config: main'\ngit switch laptop\n)"
+      ],
+      "criteria": [
+        "В стадии 2 виден 9000, в 3 виден 7777. После продолжения laptop на один коммит впереди main."
+      ],
+      "hints": [
+        "При rebase текущей стороной на этом шаге выступает новая база. Сначала прочитай обе версии."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-29-\"* ]] || exit 2\ngit rebase main || test -n \"$(git ls-files -u)\"\ngit show :2:app.conf\ngit show :3:app.conf\ngit restore --theirs --worktree app.conf\ngit add app.conf\ngit rebase --continue\ngit log --oneline --graph\n)"
+        },
+        {
+          "type": "text",
+          "content": "Rebase временно переходит на новую базу и воспроизводит собственный коммит. Из-за этого привычная интуиция про ours и theirs может подвести. При ошибке до завершения можно вернуться командой git rebase --abort."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-29-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-29; fi' EXIT\ntest \"$(git branch --show-current)\" = laptop\ntest \"$(git rev-parse HEAD^)\" = \"$(git rev-parse main)\"\ngrep -qx port=7777 app.conf\ntest -z \"$(git status --porcelain)\"\necho \"PASS 29\"\n)"
+      ],
+      "expected": [
+        "PASS 29 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: rebase",
+          "url": "https://git-scm.com/docs/git-rebase"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-030",
+      "title": "Автосклейка fixup",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "rebase",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Есть два неопубликованных коммита. Поправь guide.md из первого и автоматически присоедини исправление к нему. Сохрани второй коммит отдельно и в исходном порядке.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 30 && (\nset -eo pipefail\necho guide > guide.md\ngit add guide.md\ngit commit -m 'wip: guide'\necho todo > TODO.md\ngit add TODO.md\ngit commit -m 'wip: notes'\ngit tag before\necho 'guide v2' > guide.md\n)"
+      ],
+      "criteria": [
+        "Осталось два коммита поверх базы. Уже в первом лежит guide v2. TODO.md появляется только во втором."
+      ],
+      "hints": [
+        "Используй commit --fixup с целью HEAD~1, затем rebase -i --autosquash от базы."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-30-\"* ]] || exit 2\ngit add guide.md\ngit commit --fixup HEAD~1\ngit log --oneline\nGIT_SEQUENCE_EDITOR=true git rebase -i --autosquash before~2\ngit log --reverse --oneline\n)"
+        },
+        {
+          "type": "text",
+          "content": "Fixup отмечает назначение поправки. Autosquash переставляет её сразу за целевым коммитом и поглощает сообщение. GIT_SEQUENCE_EDITOR=true автоматически принимает сформированный план. Чтобы увидеть план вручную, замени true на nvim."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-30-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-30; fi' EXIT\ntest \"$(git rev-list --count HEAD)\" = 3\ngit show HEAD^:guide.md | grep -qx 'guide v2'\ntest \"$(git diff --name-only HEAD^ HEAD)\" = TODO.md\ntest \"$(git log -1 --format=%s HEAD^)\" = 'wip: guide'\ntest -z \"$(git status --porcelain)\"\necho \"PASS 30\"\n)"
+      ],
+      "expected": [
+        "PASS 30 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: rebase",
+          "url": "https://git-scm.com/docs/git-rebase"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-031",
+      "title": "Разрежь коммит внутри истории",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "rebase",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Первый коммит после базы смешал README.md и app.conf. Второй добавил tests.txt. Раздели смешанный на config и docs через интерактивный rebase. Сохрани тест последним и проверь дерево.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 31 && (\nset -eo pipefail\necho manual > README.md\nsed -i s/dev/prod/ app.conf\ngit add .\ngit commit -m 'mixed: config and docs'\necho test > tests.txt\ngit add tests.txt\ngit commit -m 'test: add smoke case'\ngit tag before\n)"
+      ],
+      "criteria": [
+        "После базы три отдельных коммита. Каждый касается одного файла. Итоговое дерево совпадает с before."
+      ],
+      "hints": [
+        "Поставь edit у первого коммита, на остановке выполни reset --mixed HEAD^ и создай два коммита."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-31-\"* ]] || exit 2\nGIT_SEQUENCE_EDITOR=\"sed -i '1s/^pick /edit /'\" git rebase -i HEAD~2\ngit reset --mixed HEAD^\ngit add app.conf\ngit commit -m 'config: use production mode'\ngit add README.md\ngit commit -m 'docs: add manual'\ngit rebase --continue\ngit log -3 --name-only --oneline\ngit diff --exit-code before HEAD\n)"
+        },
+        {
+          "type": "text",
+          "content": "Редактор плана здесь заменён командой sed. Вручную можно запустить GIT_SEQUENCE_EDITOR=nvim git rebase -i HEAD~2 и поменять первый pick на edit. В момент остановки HEAD уже содержит разбиваемый коммит."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-31-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-31; fi' EXIT\ntest \"$(git rev-list --count HEAD)\" = 4\ntest \"$(git diff --name-only HEAD~3 HEAD~2)\" = app.conf\ntest \"$(git diff --name-only HEAD~2 HEAD^)\" = README.md\ntest \"$(git diff --name-only HEAD^ HEAD)\" = tests.txt\ngit diff --exit-code before HEAD\ntest -z \"$(git status --porcelain)\"\necho \"PASS 31\"\n)"
+      ],
+      "expected": [
+        "PASS 31 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: rebase",
+          "url": "https://git-scm.com/docs/git-rebase"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-032",
+      "title": "Удали зависимость между ветками",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "rebase",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Ветка ui создана поверх api. Теперь нужна только ui поверх main, без файла api.txt. Оставь исходную api нетронутой. Сравни старый и новый патчи интерфейса.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 32 && (\nset -eo pipefail\ngit switch -c api\necho api > api.txt\ngit add api.txt\ngit commit -m 'feat: api'\ngit switch -c ui\necho ui > ui.txt\ngit add ui.txt\ngit commit -m 'feat: ui'\ngit tag old-ui\n)"
+      ],
+      "criteria": [
+        "В ui есть ui.txt и нет api.txt. В api исходный файл сохранился. Прямой родитель ui совпадает с main."
+      ],
+      "hints": [
+        "Используй rebase --onto с новой базой, границей исключаемой части и веткой назначения."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-32-\"* ]] || exit 2\ngit log --oneline api..ui\ngit rebase --onto main api ui\ngit range-diff api..old-ui main..ui\ngit log --all --graph --oneline\n)"
+        },
+        {
+          "type": "text",
+          "content": "В этой линейной истории диапазон api..ui содержит только один коммит. --onto позволяет взять эту часть и воспроизвести на другой базе. После переноса в реальном проекте ещё понадобятся тесты независимости кода."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-32-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-32; fi' EXIT\ntest \"$(git rev-parse ui^)\" = \"$(git rev-parse main)\"\ntest -f ui.txt\ntest ! -e api.txt\ngit show api:api.txt | grep -qx api\ntest -z \"$(git status --porcelain)\"\necho \"PASS 32\"\n)"
+      ],
+      "expected": [
+        "PASS 32 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: rebase",
+          "url": "https://git-scm.com/docs/git-rebase"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-033",
+      "title": "Спаси коммит после reset",
+      "difficulty": "advanced",
+      "type": "troubleshooting",
+      "tags": [
+        "reflog",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Ты уже выполнил reset --hard и потерял из вида последний коммит с файлом result.txt. Найди его по журналу перемещений HEAD, сначала создай rescue и затем верни в main.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 33 && (\nset -eo pipefail\necho recovered > result.txt\ngit add result.txt\ngit commit -m 'feat: important result'\ngit reset --hard HEAD^\n)"
+      ],
+      "criteria": [
+        "В rescue и main одинаковая вершина, файл содержит recovered. Опиши, что было бы с незакоммиченной правкой."
+      ],
+      "hints": [
+        "Посмотри reflog с нумерацией. В свежей заготовке предыдущая вершина — HEAD@{1}."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-33-\"* ]] || exit 2\ngit reflog -5\ngit show 'HEAD@{1}' --stat\ngit branch rescue 'HEAD@{1}'\ngit merge --ff-only rescue\n)"
+        },
+        {
+          "type": "text",
+          "content": "Reflog локально хранит недавние перемещения ссылок. Новая ветка снова делает объект достижимым. Незакоммиченные правки рабочего дерева, которые Git никогда не сохранял, так восстановить нельзя. Записи reflog со временем истекают."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-33-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-33; fi' EXIT\ntest \"$(git rev-parse main)\" = \"$(git rev-parse rescue)\"\ngrep -qx recovered result.txt\ntest -z \"$(git status --porcelain)\"\necho \"PASS 33\"\n)"
+      ],
+      "expected": [
+        "PASS 33 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: reflog",
           "url": "https://git-scm.com/docs/git-reflog"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-034",
+      "title": "Спаси работу из detached HEAD",
+      "difficulty": "advanced",
+      "type": "troubleshooting",
+      "tags": [
+        "reflog",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Во время проверки старой версии был создан коммит experiment: detached, после чего ты вернулся на main. Найди его по сообщению, создай ветку saved и перенеси изменение в текущую main.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 34 && (\nset -eo pipefail\ngit tag stable\necho updated > README.md\ngit add README.md\ngit commit -m 'docs: current'\ngit switch --detach stable\necho idea > experiment.txt\ngit add experiment.txt\ngit commit -m 'experiment: detached'\ngit switch main\n)"
+      ],
+      "criteria": [
+        "В saved есть эксперимент, в main сохранилась новая документация и появился experiment.txt. История main линейна."
+      ],
+      "hints": [
+        "Отфильтруй reflog по сообщению и проверь содержимое найденного объекта."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-34-\"* ]] || exit 2\ngit reflog --oneline\nlost=$(git reflog --format=%H --grep-reflog='commit: experiment: detached' -1)\ngit show --stat \"$lost\"\ngit branch saved \"$lost\"\ngit cherry-pick saved\n)"
+        },
+        {
+          "type": "text",
+          "content": "У коммита без ссылки нет постоянного имени. Он ещё доступен по ID из reflog. Отдельная ветка удерживает исходную версию, а cherry-pick переносит выбранную правку на новую базу."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-34-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-34; fi' EXIT\ntest \"$(git rev-parse saved^)\" = \"$(git rev-parse stable)\"\ngit show saved:experiment.txt | grep -qx idea\ngrep -qx updated README.md\ngrep -qx idea experiment.txt\ntest -z \"$(git rev-list --merges main)\"\ntest -z \"$(git status --porcelain)\"\necho \"PASS 34\"\n)"
+      ],
+      "expected": [
+        "PASS 34 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: reflog",
+          "url": "https://git-scm.com/docs/git-reflog"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-035",
+      "title": "Верни потерянный stash",
+      "difficulty": "advanced",
+      "type": "troubleshooting",
+      "tags": [
+        "stash",
+        "git"
+      ],
+      "estimatedMinutes": 35,
+      "description": "Случайно удалена запись stash, где были правка app.conf и новый draft.txt. Не создавая новых объектов до поиска, найди потерянный снимок через fsck и верни оба файла.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 35 && (\nset -eo pipefail\nsed -i s/dev/prod/ app.conf\necho draft > draft.txt\ngit stash push -u -m vanished\ngit stash drop\n)"
+      ],
+      "criteria": [
+        "Восстановлены mode=prod и новый draft.txt. В списке stash снова есть запись. HEAD прежний."
+      ],
+      "hints": [
+        "Среди недостижимых коммитов ищи точное сообщение On main: vanished. Проверь найденный объект до stash store."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-35-\"* ]] || exit 2\ngit fsck --unreachable --no-reflogs\nlost=$(git fsck --unreachable --no-reflogs | awk '$2==\"commit\"{print $3}' |\n  while read -r id; do\n    if [[ $(git show -s --format=%s \"$id\") == 'On main: vanished' ]]; then echo \"$id\"; fi\n  done)\ntest -n \"$lost\"\ngit show --no-patch --pretty=raw \"$lost\"\ngit stash store -m rescued \"$lost\"\ngit stash apply\n)"
+        },
+        {
+          "type": "text",
+          "content": "В этой лаборатории объекты удалённого stash ещё на диске. У stash с -u есть отдельный родитель для новых файлов. После сборки мусора такой способ может уже не помочь. Не запускай очистку объектов перед поиском."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-35-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-35; fi' EXIT\ngrep -qx mode=prod app.conf\ngrep -qx draft draft.txt\ntest \"$(git stash list | wc -l)\" -eq 1\ntest \"$(git rev-list --count HEAD)\" = 1\necho \"PASS 35\"\n)"
+      ],
+      "expected": [
+        "PASS 35 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: stash",
+          "url": "https://git-scm.com/docs/git-stash"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-036",
+      "title": "Разошлись ноутбук и ПК",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "pull",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "На ПК ты уже отправил pc.txt, а на ноутбуке успел создать свой коммит laptop.txt от старой базы. Воспроизведи отказ обычного push. Синхронизируй обе копии без принудительной отправки.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 36 && (\nset -eo pipefail\ngit init --bare -b main ../origin.git\ngit remote add origin ../origin.git\ngit push -u origin main\ngit clone ../origin.git ../pc\ngit -C ../pc config user.name Vadim\ngit -C ../pc config user.email vadim@example.test\necho pc > ../pc/pc.txt\ngit -C ../pc add pc.txt\ngit -C ../pc commit -m 'feat: pc'\ngit -C ../pc push\necho laptop > laptop.txt\ngit add laptop.txt\ngit commit -m 'feat: laptop'\n)"
+      ],
+      "criteria": [
+        "Локальные main у обеих копий и сервер указывают на один ID. В обеих копиях есть два файла. Merge-коммита нет."
+      ],
+      "hints": [
+        "После fetch оцени обе стороны через rev-list --left-right --count. Перенеси только неопубликованную работу."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-36-\"* ]] || exit 2\nif git push; then exit 1; fi\ngit fetch origin\ngit rev-list --left-right --count HEAD...origin/main\ngit rebase origin/main\ngit push\ngit -C ../pc pull --ff-only\n)"
+        },
+        {
+          "type": "text",
+          "content": "Сервер отклоняет обновление, которое потеряло бы его текущую вершину. Rebase переносит твой локальный коммит поверх полученной истории. После этого обычный push становится fast-forward."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-36-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-36; fi' EXIT\ntest \"$(git rev-parse HEAD)\" = \"$(git -C ../pc rev-parse main)\"\ntest \"$(git rev-parse HEAD)\" = \"$(git --git-dir=../origin.git rev-parse main)\"\ntest -z \"$(git rev-list --merges HEAD)\"\nfor f in pc.txt laptop.txt; do test -f \"$f\"; test -f \"../pc/$f\"; done\ntest -z \"$(git status --porcelain)\"\necho \"PASS 36\"\n)"
+      ],
+      "expected": [
+        "PASS 36 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: pull",
+          "url": "https://git-scm.com/docs/git-pull"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-037",
+      "title": "Проверь защиту force-with-lease",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "push",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "В личной ветке draft ты переписал коммит на ноутбуке, но уже отправил продолжение с ПК. Попытайся опубликовать переписанную версию только с ожиданием старого ID. После отказа перенеси дополнение ПК и отправь с явным актуальным ожиданием.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 37 && (\nset -eo pipefail\ngit init --bare -b main ../origin.git\ngit remote add origin ../origin.git\ngit push -u origin main\ngit clone ../origin.git ../pc\ngit -C ../pc config user.name Vadim\ngit -C ../pc config user.email vadim@example.test\ngit switch -c draft\necho original > draft.txt\ngit add draft.txt\ngit commit -m 'draft: start'\ngit push -u origin draft\ngit tag expected\ngit -C ../pc fetch origin\ngit -C ../pc switch -c draft --track origin/draft\necho pc-note > ../pc/pc-note\ngit -C ../pc add pc-note\ngit -C ../pc commit -m 'docs: note from pc'\ngit -C ../pc push\necho revised > draft.txt\ngit commit -am 'draft: revised' --amend\n)"
+      ],
+      "criteria": [
+        "Первая попытка отклонена. После второй в удалённой draft сохранены revised и pc-note. main не изменилась."
+      ],
+      "hints": [
+        "Сохрани ожидаемый ID до fetch. После fetch изучи диапазон old..origin/draft и перенеси его единственный коммит."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-37-\"* ]] || exit 2\nold=$(git rev-parse expected)\nif git push --force-with-lease=\"refs/heads/draft:$old\" origin HEAD:draft; then exit 1; fi\ngit fetch origin\ngit log --oneline expected..origin/draft\nseen=$(git rev-parse origin/draft)\ngit show \"$seen\"\ngit cherry-pick \"$seen\"\ngit push --force-with-lease=\"refs/heads/draft:$seen\" origin HEAD:draft\n)"
+        },
+        {
+          "type": "text",
+          "content": "Явная аренда сравнивает фактический ID ветки на сервере с указанным значением. Даже если фоновый fetch обновит origin/draft, сохранённый ID останется прежним. Применяй переписывание только там, где ты сознательно заменяешь собственную историю."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-37-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-37; fi' EXIT\ntest \"$(git rev-parse HEAD)\" = \"$(git --git-dir=../origin.git rev-parse draft)\"\ntest \"$(git rev-parse main)\" = \"$(git --git-dir=../origin.git rev-parse main)\"\ngrep -qx revised draft.txt\ngrep -qx pc-note pc-note\ntest -z \"$(git status --porcelain)\"\necho \"PASS 37\"\n)"
+      ],
+      "expected": [
+        "PASS 37 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: push",
+          "url": "https://git-scm.com/docs/git-push"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-038",
+      "title": "Отмени merge и верни фичу",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "revert",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "После merge ветки feature выяснилось, что выпуск преждевременный. Отмени merge новым коммитом, сохрани документацию и попробуй снова слить feature. Затем действительно верни функциональность без переписывания main.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 38 && (\nset -eo pipefail\ngit switch -c feature\necho feature > feature.txt\ngit add feature.txt\ngit commit -m 'feat: feature'\ngit switch main\necho manual > README.md\ngit add README.md\ngit commit -m 'docs: manual'\ngit merge --no-ff feature -m 'merge: feature'\ngit tag integration\n)"
+      ],
+      "criteria": [
+        "После отката feature.txt исчезает. Повторный merge исходной ветки ничего не меняет. В финале файл вернулся и в истории есть обе отмены."
+      ],
+      "hints": [
+        "Укажи основного родителя через revert -m 1. Чтобы вернуть содержимое, обрати саму отмену."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-38-\"* ]] || exit 2\ngit show -s --format='%h %p' integration\ngit revert -m 1 --no-edit integration\ngit tag rollback\ntest ! -e feature.txt\ngit merge --no-edit feature\ntest ! -e feature.txt\ngit revert --no-edit rollback\ngit log --first-parent --oneline\n)"
+        },
+        {
+          "type": "text",
+          "content": "Отмена merge меняет дерево, а исходное слияние остаётся в графе. Git видит ветку уже включённой. Если безопасно вернуть весь прежний патч, можно отменить коммит отката."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-38-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-38; fi' EXIT\ngit diff --exit-code integration HEAD\ntest \"$(git rev-parse HEAD~2)\" = \"$(git rev-parse integration)\"\ntest -f feature.txt\ntest -f README.md\ntest -z \"$(git status --porcelain)\"\necho \"PASS 38\"\n)"
+      ],
+      "expected": [
+        "PASS 38 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: revert",
+          "url": "https://git-scm.com/docs/git-revert"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-039",
+      "title": "Запомни решение конфликта",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "rerere",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "Включи rerere только в этом репозитории. Дважды воспроизведи один конфликт с laptop. Первый раз разреши его вручную портом 9100, второй раз получи готовое содержимое и проверь индекс перед коммитом.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 39 && (\nset -eo pipefail\ngit switch -c laptop\nsed -i s/8080/7777/ app.conf\ngit commit -am 'config: laptop'\ngit switch main\nsed -i s/8080/9000/ app.conf\ngit commit -am 'config: main'\n)"
+      ],
+      "criteria": [
+        "При втором слиянии в файле сразу 9100. При отключённом autoupdate ещё требуется add. Итоговый merge имеет два родителя."
+      ],
+      "hints": [
+        "После ручного решения явно вызови git rerere и только потом прерви первое слияние."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-39-\"* ]] || exit 2\ngit config --local rerere.enabled true\ngit config --local rerere.autoupdate false\ngit merge --no-edit laptop || test -n \"$(git ls-files -u)\"\ngit rerere status\nprintf 'port=9100\\nmode=dev\\n' > app.conf\ngit rerere\ngit merge --abort\ngit merge --no-edit laptop || test -n \"$(git ls-files -u)\"\ncat app.conf\ngit ls-files -u\ngrep -qx port=9100 app.conf\ngit add app.conf\ngit commit -m 'merge: apply reviewed resolution'\n)"
+        },
+        {
+          "type": "text",
+          "content": "Rerere сопоставляет конфликт с ранее сохранённым решением. Повторное применение текста может оказаться логически неверным, поэтому перечитай файл и проверь патч до add."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-39-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-39; fi' EXIT\ntest \"$(git config --local rerere.enabled)\" = true\ntest \"$(git rev-parse HEAD^2)\" = \"$(git rev-parse laptop)\"\ngrep -qx port=9100 app.conf\ntest -z \"$(git status --porcelain)\"\necho \"PASS 39\"\n)"
+      ],
+      "expected": [
+        "PASS 39 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: rerere",
+          "url": "https://git-scm.com/docs/git-rerere"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-040",
+      "title": "Найди причину изменения",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "blame",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "В конфигурации несколько раз менялся тайм-аут, а потом файл переехал. Найди коммит, где значение впервые стало 60. Сопоставь blame, log -S и log -G. Поставь на найденный коммит тег cause.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 40 && (\nset -eo pipefail\nfor n in 10 30 60; do\n  sed -i '/^timeout=/d' app.conf\n  echo \"timeout=$n\" >> app.conf\n  git commit -am \"tune: iteration $n\"\ndone\ngit mv app.conf service.conf\ngit commit -m 'refactor: rename config'\necho debug=off >> service.conf\ngit commit -am 'config: disable debugging'\n)"
+      ],
+      "criteria": [
+        "В cause впервые появилась строка timeout=60, в родителе было 30. Укажи, почему поиск по одному ключу -Stimeout пропускает замену."
+      ],
+      "hints": [
+        "Для истории через переименование используй --follow и точный путь. Для поиска добавленного значения задай всю строку."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-40-\"* ]] || exit 2\ngit blame -L '/^timeout=/,+1' service.conf\ngit log --follow --oneline -Stimeout -- service.conf\ngit log --follow --oneline -G'^timeout=' -- service.conf\nid=$(git log -1 --format=%H -S'timeout=60' --follow -- service.conf)\ngit show \"$id\"\ngit tag cause \"$id\"\n)"
+        },
+        {
+          "type": "text",
+          "content": "Blame указывает последнее изменение конкретной строки. -S смотрит на количество вхождений текста, а -G ищет совпадение в добавленных или удалённых строках патча. При замене значения количество ключей не меняется."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-40-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-40; fi' EXIT\ngit show cause:app.conf | grep -qx timeout=60\ngit show cause^:app.conf | grep -qx timeout=30\ntest -z \"$(git status --porcelain)\"\necho \"PASS 40\"\n)"
+      ],
+      "expected": [
+        "PASS 40 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: blame",
+          "url": "https://git-scm.com/docs/git-blame"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-041",
+      "title": "Бинарный поиск регрессии",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "bisect",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "Известны рабочая метка good и сломанная bad. Запусти автоматический bisect с проверкой, что в health записано ok. Сохрани первый плохой коммит тегом culprit и верни исходную ветку.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 41 && (\nset -eo pipefail\necho ok > health\ngit add health\ngit commit -m 'test: establish baseline'\ngit tag good\nfor n in {1..16}; do\n  echo \"$n\" > build\n  if [[ $n == 7 ]]; then echo fail > health; fi\n  git add build health\n  git commit -qm \"build: revision $n\"\ndone\ngit tag bad\n)"
+      ],
+      "criteria": [
+        "У родителя culprit проверка проходит, у самого коммита падает. Ты вернулся в main на bad. Журнал поиска сохранён рядом с репозиторием."
+      ],
+      "hints": [
+        "Скрипт теста положи за пределами рабочей копии. В режиме bisect run код 0 означает успех, 1 сбой, 125 пропуск."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-41-\"* ]] || exit 2\ncat > ../probe.sh <<'EOF'\ntest -f health || exit 125\ngrep -qx ok health\nEOF\ngit bisect start bad good\ngit bisect run bash ../probe.sh\ngit tag culprit refs/bisect/bad\ngit bisect log > ../bisect.log\ngit bisect reset\ngit show culprit\n)"
+        },
+        {
+          "type": "text",
+          "content": "Git сокращает диапазон проверяемых коммитов, опираясь на ответы теста. Здесь поломка появилась один раз и осталась до конца. Нестабильный тест или несколько независимых поломок могут исказить вывод."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-41-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-41; fi' EXIT\ntest \"$(git branch --show-current)\" = main\ntest \"$(git rev-parse HEAD)\" = \"$(git rev-parse bad)\"\ngit show culprit^:health | grep -qx ok\ngit show culprit:health | grep -qx fail\ntest -s ../bisect.log\ntest -z \"$(git status --porcelain)\"\necho \"PASS 41\"\n)"
+      ],
+      "expected": [
+        "PASS 41 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: bisect",
+          "url": "https://git-scm.com/docs/git-bisect"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-042",
+      "title": "Локальная проверка перед коммитом",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "hooks",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "Установи pre-commit, который блокирует строку DEBUG=1 в подготовленной app.conf. В индексе уже плохая версия, а на диске хорошая. Докажи отказ, добавь исправление и повтори коммит.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 42 && (\nset -eo pipefail\necho DEBUG=1 >> app.conf\ngit add app.conf\nsed -i s/DEBUG=1/DEBUG=0/ app.conf\n)"
+      ],
+      "criteria": [
+        "Попытка с плохим индексом отклонена. После add коммит проходит. В истории только два коммита."
+      ],
+      "hints": [
+        "Читай будущий снимок через git show :app.conf. Сделай файл хука исполняемым."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-42-\"* ]] || exit 2\ncat > .git/hooks/pre-commit <<'EOF'\n#!/bin/sh\nif git show :app.conf | grep -qx DEBUG=1; then\n  echo 'DEBUG=1 in index' >&2\n  exit 1\nfi\nEOF\nchmod +x .git/hooks/pre-commit\ngit diff --cached\nif git commit -m 'bad: debug enabled'; then exit 1; fi\ngit add app.conf\ngit commit -m 'config: disable debug'\n)"
+        },
+        {
+          "type": "text",
+          "content": "Проверка рабочего файла могла бы пропустить дефект из индекса. Локальный хук можно обойти, и его настройки не распространяются автоматически при clone. Критичные тесты также нужны в CI."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-42-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-42; fi' EXIT\ntest -x .git/hooks/pre-commit\ntest \"$(git rev-list --count HEAD)\" = 2\ngit show HEAD:app.conf | grep -qx DEBUG=0\ntest -z \"$(git status --porcelain)\"\necho \"PASS 42\"\n)"
+      ],
+      "expected": [
+        "PASS 42 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: githooks",
+          "url": "https://git-scm.com/docs/githooks"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-043",
+      "title": "Останови случайный push в main",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "hooks",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "На своём локальном bare-сервере запрети обновления refs/heads/main. Отправь готовую работу через отдельную ветку topic. Докажи отказ прямого push, в том числе если исходная ветка называется иначе.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 43 && (\nset -eo pipefail\ngit init --bare -b main ../origin.git\ngit remote add origin ../origin.git\ngit push -u origin main\ngit clone ../origin.git ../pc\ngit -C ../pc config user.name Vadim\ngit -C ../pc config user.email vadim@example.test\ngit tag base\ngit switch -c topic\necho work > task\ngit add task\ngit commit -m 'feat: task'\n)"
+      ],
+      "criteria": [
+        "ID серверной main совпадает с исходным. Серверная topic равна локальной. Хук работает на стороне приёма."
+      ],
+      "hints": [
+        "pre-receive читает из stdin старый ID, новый ID и полное имя целевой ссылки."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-43-\"* ]] || exit 2\ncat > ../origin.git/hooks/pre-receive <<'EOF'\n#!/bin/sh\nwhile read -r old new ref; do\n  if [ \"$ref\" = refs/heads/main ]; then\n    echo 'main is protected' >&2\n    exit 1\n  fi\ndone\nexit 0\nEOF\nchmod +x ../origin.git/hooks/pre-receive\nif git push origin topic:main; then exit 1; fi\ngit push -u origin topic\ngit ls-remote --heads origin\n)"
+        },
+        {
+          "type": "text",
+          "content": "Проверять нужно ссылку назначения. Одно обновление запрещённой ссылки при отказе pre-receive блокирует всю операцию push. Этот учебный хук действует только на созданный тобой bare-репозиторий."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-43-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-43; fi' EXIT\ntest \"$(git --git-dir=../origin.git rev-parse main)\" = \"$(git rev-parse base)\"\ntest \"$(git --git-dir=../origin.git rev-parse topic)\" = \"$(git rev-parse HEAD)\"\ntest -x ../origin.git/hooks/pre-receive\ntest -z \"$(git status --porcelain)\"\necho \"PASS 43\"\n)"
+      ],
+      "expected": [
+        "PASS 43 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: githooks",
+          "url": "https://git-scm.com/docs/githooks"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-044",
+      "title": "Перенос без сети через bundle",
+      "difficulty": "expert",
+      "type": "project",
+      "tags": [
+        "bundle",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "Передай весь проект на условный второй диск одним bundle. Восстанови копию, затем доставь ещё один коммит отдельным инкрементальным bundle. Не используй сервер.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 44 && (\nset -eo pipefail\ngit tag v1\ngit branch experiment\n)"
+      ],
+      "criteria": [
+        "Во второй копии есть тег v1, ветка experiment и актуальная main. Объясни, почему второй пакет без базы не является полной копией."
+      ],
+      "hints": [
+        "Первый пакет создаётся с --all. Второй задаётся диапазоном v1..main. Из файла можно выполнить fetch."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-44-\"* ]] || exit 2\ngit bundle create ../full.bundle --all\ngit bundle verify ../full.bundle\ngit clone ../full.bundle ../disk\necho update > update\ngit add update\ngit commit -m 'feat: next update'\ngit bundle create ../delta.bundle v1..main\ngit -C ../disk bundle verify ../delta.bundle\ngit -C ../disk fetch ../delta.bundle refs/heads/main\ngit -C ../disk merge --ff-only FETCH_HEAD\ngit -C ../disk branch -a\n)"
+        },
+        {
+          "type": "text",
+          "content": "Bundle упаковывает объекты и ссылки. У инкрементального файла есть необходимые предшественники. Рабочие незакоммиченные правки, локальные настройки и хуки таким способом не переносятся."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-44-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-44; fi' EXIT\ntest \"$(git -C ../disk rev-parse HEAD)\" = \"$(git rev-parse HEAD)\"\ntest \"$(git -C ../disk rev-parse v1)\" = \"$(git rev-parse v1)\"\ngit -C ../disk rev-parse --verify origin/experiment\ntest -s ../delta.bundle\ntest -z \"$(git status --porcelain)\"\necho \"PASS 44\"\n)"
+      ],
+      "expected": [
+        "PASS 44 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: bundle",
+          "url": "https://git-scm.com/docs/git-bundle"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-045",
+      "title": "Конфликт при переносе патча",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "archive",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "Передай два своих коммита через format-patch в другую копию с изменённой базой. Первый конфликтует по порту. Примени через am -3 и выбери 9200. Сохрани оба сообщения и проверь, что второй патч применился.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 45 && (\nset -eo pipefail\ngit init --bare -b main ../origin.git\ngit remote add origin ../origin.git\ngit push -u origin main\ngit clone ../origin.git ../pc\ngit -C ../pc config user.name Vadim\ngit -C ../pc config user.email vadim@example.test\nsed -i s/8080/9000/ app.conf\ngit commit -am 'config: port'\necho guide > guide.md\ngit add guide.md\ngit commit -m 'docs: guide'\nsed -i s/8080/9100/ ../pc/app.conf\ngit -C ../pc commit -am 'config: pc port'\n)"
+      ],
+      "criteria": [
+        "В другой копии порт 9200 и файл guide.md. Последние сообщения в правильном порядке. Рабочее дерево чистое."
+      ],
+      "hints": [
+        "При конфликте изучи am --show-current-patch, добавь согласованный файл и выполни am --continue."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-45-\"* ]] || exit 2\ngit format-patch -2 -o ../patches\ngit -C ../pc am -3 ../patches/*.patch || test -n \"$(git -C ../pc ls-files -u)\"\ngit -C ../pc am --show-current-patch=diff\nprintf 'port=9200\\nmode=dev\\n' > ../pc/app.conf\ngit -C ../pc add app.conf\ngit -C ../pc am --continue\ngit -C ../pc log -2 --format='%an %s'\n)"
+        },
+        {
+          "type": "text",
+          "content": "Почтовые патчи несут сообщение и авторство. Трёхстороннее применение использует исходные объекты при их наличии. Изменённый родитель и ручное решение дают новые идентификаторы."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-45-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-45; fi' EXIT\ngrep -qx port=9200 ../pc/app.conf\ngrep -qx guide ../pc/guide.md\ntest \"$(git -C ../pc log -2 --format=%s)\" = \"$(git log -2 --format=%s)\"\ntest -z \"$(git -C ../pc status --porcelain)\"\ntest -z \"$(git status --porcelain)\"\necho \"PASS 45\"\n)"
+      ],
+      "expected": [
+        "PASS 45 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: archive",
+          "url": "https://git-scm.com/docs/git-archive"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-046",
+      "title": "Частичная рабочая копия монорепозитория",
+      "difficulty": "expert",
+      "type": "project",
+      "tags": [
+        "submodule",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "Оставь в рабочем дереве только services/api и корневые файлы. Проверь доступность кода web через Git. Добавь infra, измени infra/main.tf отдельным коммитом, затем восстанови полное дерево.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 46 && (\nset -eo pipefail\nmkdir -p services/{api,web} infra\necho api > services/api/main.go\necho web > services/web/index.html\necho initial > infra/main.tf\ngit add .\ngit commit -m 'init: monorepo'\n)"
+      ],
+      "criteria": [
+        "На промежуточном этапе services/web скрыт, но читается через show. В финале все каталоги вернулись, изменился только infra/main.tf."
+      ],
+      "hints": [
+        "Используй sparse-checkout в режиме cone. Для расширения списка есть add, для возврата disable."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-46-\"* ]] || exit 2\ngit sparse-checkout init --cone\ngit sparse-checkout set services/api\ngit sparse-checkout list\ntest ! -e services/web/index.html\ngit show HEAD:services/web/index.html\ngit sparse-checkout add infra\necho revised > infra/main.tf\ngit add infra/main.tf\ngit commit -m 'infra: revise definition'\ngit sparse-checkout disable\n)"
+        },
+        {
+          "type": "text",
+          "content": "Sparse-checkout ограничивает набор развёрнутых путей. История и объекты локального репозитория остаются доступны. В режиме cone файлы корня и родительских каталогов могут оставаться видимыми."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-46-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-46; fi' EXIT\ntest -f services/web/index.html\ntest -f services/api/main.go\ngrep -qx revised infra/main.tf\ntest \"$(git diff --name-only HEAD^ HEAD)\" = infra/main.tf\ntest -z \"$(git status --porcelain)\"\necho \"PASS 46\"\n)"
+      ],
+      "expected": [
+        "PASS 46 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: submodule",
+          "url": "https://git-scm.com/docs/git-submodule"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-047",
+      "title": "Версия зависимости в submodule",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "objects",
+        "git"
+      ],
+      "estimatedMinutes": 50,
+      "description": "В соседнем учебном репозитории lib есть v1. Подключи его как vendor/lib. После обновления lib до v2 покажи, что основной проект всё ещё закрепляет v1. Явно обнови ссылку и проверь свежий клон.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 47 && (\nset -eo pipefail\ngit init -b main ../lib\ngit -C ../lib config user.name Vadim\ngit -C ../lib config user.email vadim@example.test\necho v1 > ../lib/version\ngit -C ../lib add version\ngit -C ../lib commit -m 'lib: first'\ngit -C ../lib tag v1\n)"
+      ],
+      "criteria": [
+        "В родительском снимке подмодуль указывает на v1, в новом на v2. В свежей копии после инициализации читается v2."
+      ],
+      "hints": [
+        "Запись в основном дереве имеет режим 160000. Разрешай локальный file-транспорт только для отдельных команд с созданным здесь источником."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-47-\"* ]] || exit 2\ngit -c protocol.file.allow=always submodule add \"$LAB/lib\" vendor/lib\ngit commit -m 'deps: pin library v1'\necho v2 > ../lib/version\ngit -C ../lib commit -am 'lib: second'\ngit -C ../lib tag v2\ngit ls-tree HEAD vendor/lib\ncat vendor/lib/version\ngit -C vendor/lib fetch --tags\ngit -C vendor/lib switch --detach v2\ngit diff --submodule\ngit add vendor/lib\ngit commit -m 'deps: use library v2'\ngit clone . ../fresh\ngit -C ../fresh -c protocol.file.allow=always submodule update --init\n)"
+        },
+        {
+          "type": "text",
+          "content": "Главный проект фиксирует конкретный коммит вложенного репозитория. Смена содержимого исходной библиотеки сама по себе ссылку не обновляет. Абсолютный учебный URL работает на этой машине, для других машин нужен доступный им источник."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-47-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-47; fi' EXIT\ntest \"$(git rev-parse HEAD^:vendor/lib)\" = \"$(git -C ../lib rev-parse v1)\"\ntest \"$(git rev-parse HEAD:vendor/lib)\" = \"$(git -C ../lib rev-parse v2)\"\ngrep -qx v2 ../fresh/vendor/lib/version\ntest -z \"$(git status --porcelain)\"\necho \"PASS 47\"\n)"
+      ],
+      "expected": [
+        "PASS 47 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: cat-file",
+          "url": "https://git-scm.com/docs/git-cat-file"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-048",
+      "title": "Архив конкретного релиза",
+      "difficulty": "master",
+      "type": "project",
+      "tags": [
+        "tag",
+        "git"
+      ],
+      "estimatedMinutes": 90,
+      "description": "Собери tar.gz строго из тега v1.2.0 с префиксом app-1.2.0/. Исключи tests и служебный файл атрибутов через export-ignore. В текущей main уже новая версия. Проверь состав без распаковки.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 48 && (\nset -eo pipefail\nmkdir tests\necho smoke > tests/test.sh\necho 1.2.0 > VERSION\nprintf 'tests export-ignore\\n.gitattributes export-ignore\\n' > .gitattributes\ngit add .\ngit commit -m 'release: 1.2.0'\ngit tag -a v1.2.0 -m 'Release 1.2.0'\necho 1.3.0 > VERSION\ngit commit -am 'chore: next cycle'\n)"
+      ],
+      "criteria": [
+        "Внутри архива VERSION равен 1.2.0. Есть app.conf, нет tests, .gitattributes и .git. Рабочая копия показывает 1.3.0."
+      ],
+      "hints": [
+        "Атрибуты должны быть зафиксированы в самом теге. При чтении содержимого файла пригодится tar -xOf."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-48-\"* ]] || exit 2\ngit check-attr export-ignore -- tests .gitattributes\ngit archive --format=tar.gz --prefix=app-1.2.0/ -o ../release.tar.gz v1.2.0\ntar -tzf ../release.tar.gz\ntar -xOzf ../release.tar.gz app-1.2.0/VERSION\ncat VERSION\n)"
+        },
+        {
+          "type": "text",
+          "content": "Archive читает дерево выбранной версии и её атрибуты. Незакоммиченные файлы и последующие коммиты в архив тега не попадут. Экспорт удобен для исходников релиза, но не сохраняет историю."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-48-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-48; fi' EXIT\ntest \"$(tar -xOzf ../release.tar.gz app-1.2.0/VERSION)\" = 1.2.0\ntest \"$(tar -tzf ../release.tar.gz | sort)\" = \"$(printf 'app-1.2.0/\\napp-1.2.0/VERSION\\napp-1.2.0/app.conf\\n')\"\ngrep -qx 1.3.0 VERSION\ntest -z \"$(git status --porcelain)\"\necho \"PASS 48\"\n)"
+      ],
+      "expected": [
+        "PASS 48 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: tag",
+          "url": "https://git-scm.com/docs/git-tag"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-049",
+      "title": "Репетиция реального PR в одиночку",
+      "difficulty": "master",
+      "type": "project",
+      "tags": [
+        "release",
+        "git"
+      ],
+      "estimatedMinutes": 90,
+      "description": "Ты ведёшь платформу подготовки к ЕГЭ. В feat/score лежат обработчик, тест и поздняя поправка обработчика. В main уже приехало твоё изменение CI. Перенеси ветку на свежую main, включи поправку в первый коммит, выполни тест и саморевью. Опубликуй ветку в личном origin. Слей её с сохранением границы задачи и отправь main.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 49 && (\nset -eo pipefail\ngit init --bare -b main ../origin.git\ngit remote add origin ../origin.git\ngit push -u origin main\ngit clone ../origin.git ../pc\ngit -C ../pc config user.name Vadim\ngit -C ../pc config user.email vadim@example.test\ngit switch -c feat/score\nprintf 'echo $(( $1 + $2 - 1 ))\\n' > score.sh\ngit add score.sh\ngit commit -m 'feat: compute score'\necho 'test \"$(bash score.sh 30 40)\" = 70' > test.sh\ngit add test.sh\ngit commit -m 'test: check total'\nsed -i 's/ - 1//' score.sh\ngit add score.sh\ngit commit --fixup HEAD^\ngit switch main\necho 'bash test.sh' > ci.sh\ngit add ci.sh\ngit commit -m 'ci: test score'\ngit push\ngit tag base\ngit switch feat/score\n)"
+      ],
+      "criteria": [
+        "В feat/score ровно два коммита поверх обновлённой базы. В первом уже правильный расчёт. Тест проходит, CI сохранился. На сервере main содержит merge с двумя родителями."
+      ],
+      "hints": [
+        "Сначала проверь журнал. Rebase с autosquash умеет одновременно обновить базу и переставить fixup. До merge проверь diff с тремя точками."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-49-\"* ]] || exit 2\ngit log --graph --all --oneline\nGIT_SEQUENCE_EDITOR=true git rebase -i --autosquash main\ngit log --oneline main..HEAD\ngit diff --check main...HEAD\ngit diff main...HEAD\nbash ci.sh\ngit push -u origin feat/score\ngit switch main\ngit merge --no-ff feat/score -m 'merge: score calculation'\nbash ci.sh\ngit push origin main\n)"
+        },
+        {
+          "type": "text",
+          "content": "Локальная ветка и bare-сервер моделируют Git-часть pull request. В реальном GitHub дополнительно создаётся PR через интерфейс и проходят проверки платформы. Здесь ты единственный автор, а вместо внешнего CI запускаешь тот же тест сам."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-49-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-49; fi' EXIT\ntest \"$(git branch --show-current)\" = main\ntest \"$(git rev-parse HEAD^1)\" = \"$(git rev-parse base)\"\ntest \"$(git rev-parse HEAD^2)\" = \"$(git rev-parse feat/score)\"\ntest \"$(git rev-list --count base..feat/score)\" = 2\ngit show feat/score^:score.sh | bash -s -- 30 40 | grep -qx 70\ntest \"$(git --git-dir=../origin.git rev-parse main)\" = \"$(git rev-parse HEAD)\"\ntest \"$(git --git-dir=../origin.git rev-parse feat/score)\" = \"$(git rev-parse feat/score)\"\nbash ci.sh\ntest -z \"$(git status --porcelain)\"\necho \"PASS 49\"\n)"
+      ],
+      "expected": [
+        "PASS 49 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: tag",
+          "url": "https://git-scm.com/docs/git-tag"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "id": "git-050",
+      "title": "Экзамен • авария после релиза",
+      "difficulty": "master",
+      "type": "project",
+      "tags": [
+        "bisect",
+        "git"
+      ],
+      "estimatedMinutes": 90,
+      "description": "За 45 минут восстанови сервис без переписывания опубликованной main. В текущей feature осталась незаконченная работа. Через отдельное дерево на main найди первый сломанный коммит между v1.0.0 и v1.1.0 с помощью bash smoke.sh. Верни исправность обратным коммитом, сохрани новые docs. Выпусти аннотированный v1.1.1, отправь main и тег одной операцией и проверь свежую копию. Сохрани журнал bisect в ../incident.log.",
+      "requirements": [
+        "Git, Bash и GNU coreutils. Все операции только в отдельном учебном каталоге.",
+        "Из fish или Bash открой изолированную оболочку следующей командой:\nenv -i HOME=\"$HOME\" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256color GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES=\"$HOME\" GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true GIT_PAGER=cat bash --noprofile --norc",
+        "В этой оболочке один раз определи функцию подготовки:\nset +H\ngit50() {\n  unset LAB\n  local root\n  root=$(mktemp -d \"$HOME/git50-$1-XXXXXX\") || return 1\n  mkdir \"$root/repo\" || return 1\n  cd \"$root/repo\" || return 1\n  if [[ $1 != 01 ]]; then\n    git init -q -b main &&\n    git config user.name Vadim &&\n    git config user.email vadim@example.test &&\n    printf 'port=8080\\nmode=dev\\n' > app.conf &&\n    git add app.conf &&\n    git commit -qm 'init: add config' || return 1\n  fi\n  LAB=$root\n  printf 'Lab %s → %s\\n' \"$1\" \"$PWD\"\n}"
+      ],
+      "initial": [
+        "git50 50 && (\nset -eo pipefail\necho 'grep -qx port=8080 app.conf' > smoke.sh\ngit add smoke.sh\ngit commit -m 'test: check service port'\ngit tag -a v1.0.0 -m 'Known good'\nfor n in {1..9}; do\n  echo \"revision $n\" > README.md\n  git add README.md\n  git commit -qm \"docs: update $n\"\n  if [[ $n == 4 ]]; then\n    sed -i s/8080/8008/ app.conf\n    git commit -qam 'config: adjust endpoint'\n  fi\ndone\ngit tag -a v1.1.0 -m 'Release 1.1.0'\ngit init --bare -b main ../origin.git\ngit remote add origin ../origin.git\ngit push -u origin main\ngit clone ../origin.git ../pc\ngit -C ../pc config user.name Vadim\ngit -C ../pc config user.email vadim@example.test\ngit push origin --tags\ngit switch -c feature\necho WIP >> app.conf\necho draft > notes.txt\n)"
+      ],
+      "criteria": [
+        "На сервере все три тега. Сломанная версия воспроизводится, новая проходит smoke. История main не потеряла ни одного старого коммита. README.md актуален, в исходном каталоге сохранились изменения feature и новый черновик. Временное дерево убрано."
+      ],
+      "hints": [
+        "План из пяти этапов — worktree, bisect run, bisect reset, revert, push --atomic. Убедись, что вторая рабочая копия осталась на main перед исправлением."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-50-\"* ]] || exit 2\ngit status -sb\ngit worktree add ../incident main\n(\n  cd ../incident\n  git bisect start v1.1.0 v1.0.0\n  git bisect run bash smoke.sh\n  bad=$(git rev-parse refs/bisect/bad)\n  git bisect log > ../incident.log\n  git bisect reset\n  test \"$(git branch --show-current)\" = main\n  git show \"$bad\"\n  git revert --no-edit \"$bad\"\n  bash smoke.sh\n  git diff v1.1.0 HEAD\n  git tag -a v1.1.1 -m 'Restore service port'\n  git push --atomic origin main refs/tags/v1.1.1\n)\ngit clone ../origin.git ../audit\ngit -C ../audit switch --detach v1.1.0\nif (cd ../audit && bash smoke.sh); then exit 1; fi\ngit -C ../audit switch --detach v1.1.1\n(cd ../audit && bash smoke.sh)\ngit worktree remove ../incident\ngit status -sb\n)"
+        },
+        {
+          "type": "text",
+          "content": "Отдельное дерево изолирует срочную работу. Bisect выделяет причину, а revert сохраняет опубликованную историю. Новый тег оставляет воспроизводимым неудачный релиз. Атомарный push на поддерживающий сервер обновляет обе ссылки вместе. Проверка свежего клона выявляет забытые локальные зависимости."
+        }
+      ],
+      "verification": [
+        "(\nset -eo pipefail\n[[ $PWD == \"$LAB/repo\" && $LAB == \"$HOME/git50-50-\"* ]] || exit 2\ntrap 'if [[ $? != 0 ]]; then echo CHECK-50; fi' EXIT\ntest \"$(git branch --show-current)\" = feature\ngrep -qx WIP app.conf\ngrep -qx draft notes.txt\ntest -s ../incident.log\ngit merge-base --is-ancestor v1.1.0 main\ntest \"$(git rev-list --count v1.1.0..main)\" = 1\ntest \"$(git --git-dir=../origin.git rev-parse main)\" = \"$(git rev-parse main)\"\ntest \"$(git --git-dir=../origin.git rev-parse 'v1.1.1^{}')\" = \"$(git rev-parse main)\"\ntest \"$(git --git-dir=../origin.git tag | wc -l)\" -eq 3\ntest \"$(git cat-file -t v1.1.1)\" = tag\ntest \"$(git worktree list --porcelain | grep -c '^worktree ')\" = 1\ngit show main:README.md | grep -qx 'revision 9'\ngit show main:app.conf | grep -qx port=8080\ngit show v1.1.0:app.conf | grep -qx port=8008\ntest \"$(git -C ../audit rev-parse HEAD)\" = \"$(git rev-parse main)\"\n(cd ../audit && bash smoke.sh)\necho \"PASS 50\"\n)"
+      ],
+      "expected": [
+        "PASS 50 при выполнении всех проверок."
+      ],
+      "cleanup": [
+        "Выйди из учебной оболочки командой exit. Удали только проверенный каталог конкретной лабораторной работы, если результаты больше не нужны."
+      ],
+      "resources": [
+        {
+          "title": "Git: bisect",
+          "url": "https://git-scm.com/docs/git-bisect"
+        },
+        {
+          "title": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
         }
       ]
     }
