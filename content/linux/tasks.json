@@ -1,0 +1,4842 @@
+{
+  "version": 1,
+  "topic": "linux",
+  "tasks": [
+    {
+      "id": "linux-001",
+      "title": "Инвентаризация дерева файлов",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "filesystem"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Создай дерево релиза и выведи только обычные файлы с относительными путями.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "В bash: D=$(mktemp -d); cd \"$D\"; mkdir -p app/conf app/bin; touch app/conf/a app/bin/b; ln -s conf/a app/link"
+      ],
+      "criteria": [
+        "Ровно две строки: bin/b и conf/a."
+      ],
+      "hints": [
+        "find различает типы объектов.",
+        "Используй -type f и -printf."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "find app -type f -printf \"%P\\n\" | sort"
+        },
+        {
+          "type": "text",
+          "content": "%P убирает стартовый путь; символические ссылки не проходят -type f."
+        }
+      ],
+      "verification": [
+        "Ровно две строки: bin/b и conf/a."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://www.gnu.org/software/findutils/manual/html_mono/find.html"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-002",
+      "title": "Жёсткая ссылка и inode",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "inode"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Докажи, что два имени могут ссылаться на один inode, а удаление одного имени не уничтожает данные.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "В bash: D=$(mktemp -d); cd \"$D\"; printf hello > a"
+      ],
+      "criteria": [
+        "До удаления inode совпадают и число ссылок равно 2; после удаления b содержит hello."
+      ],
+      "hints": [
+        "Посмотри ln без -s.",
+        "Сравни inode и число ссылок."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ln a b\nstat -c \"%i %h %n\" a b\nrm a\ncat b"
+        },
+        {
+          "type": "text",
+          "content": "Жёсткая ссылка — ещё одна запись каталога для inode; данные живут до исчезновения ссылок и открытых дескрипторов."
+        }
+      ],
+      "verification": [
+        "До удаления inode совпадают и число ссылок равно 2; после удаления b содержит hello."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-003",
+      "title": "Поиск оборванных символических ссылок",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "filesystem"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Найди неработающие ссылки в дереве релиза, не удаляя исправные.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "В bash: D=$(mktemp -d); cd \"$D\"; touch target; ln -s target good; ln -s missing bad"
+      ],
+      "criteria": [
+        "Выведено только ./bad."
+      ],
+      "hints": [
+        "Обычный -type l найдёт обе ссылки.",
+        "Изучи -xtype l при стандартном режиме find."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "find . -xtype l -print"
+        },
+        {
+          "type": "text",
+          "content": "При отсутствии -L предикат -xtype l выявляет ссылки, цель которых не разрешается."
+        }
+      ],
+      "verification": [
+        "Выведено только ./bad."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://www.gnu.org/software/findutils/manual/html_mono/find.html"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-004",
+      "title": "Атомарная публикация конфигурации",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "filesystem"
+      ],
+      "estimatedMinutes": 45,
+      "description": "Замени конфигурацию так, чтобы параллельный читатель не увидел частично записанный файл.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "В bash: D=$(mktemp -d); cd \"$D\"; printf old > config"
+      ],
+      "criteria": [
+        "config содержит new, config.next отсутствует."
+      ],
+      "hints": [
+        "Подготовь содержимое отдельно.",
+        "rename в пределах одной файловой системы атомарен."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "printf new > config.next\nchmod --reference=config config.next\nmv -T config.next config\ncat config"
+        },
+        {
+          "type": "text",
+          "content": "Переименование меняет запись каталога атомарно. Открытый ранее дескриптор продолжает читать старый inode; для устойчивости к сбою питания нужны fsync файла и каталога."
+        }
+      ],
+      "verification": [
+        "config содержит new, config.next отсутствует."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-005",
+      "title": "Разница apparent size и allocated size",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "storage"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Создай разреженный файл и объясни разницу между логическим размером и занятыми блоками.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "В bash: D=$(mktemp -d); cd \"$D\"; используй локальную ext4 или XFS."
+      ],
+      "criteria": [
+        "Логический размер 67108864 байт; выделено существенно меньше."
+      ],
+      "hints": [
+        "truncate не обязан выделять блоки.",
+        "Сравни du и stat."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "truncate -s 64M sparse\nstat -c \"%s %b\" sparse\ndu -B1 sparse\ndu -B1 --apparent-size sparse"
+        },
+        {
+          "type": "text",
+          "content": "stat %s показывает длину, %b — число выделенных 512-байтовых блоков. Дыры читаются как нули."
+        }
+      ],
+      "verification": [
+        "Логический размер 67108864 байт; выделено существенно меньше."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-006",
+      "title": "Безопасный архив с необычными именами",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "backup"
+      ],
+      "estimatedMinutes": 45,
+      "description": "Сохрани файлы с пробелами и переводами строк в имени без разбиения имён на слова.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "В bash: D=$(mktemp -d); cd \"$D\"; mkdir src out; touch \"src/a b\" \"src/\"$'c\\nd'"
+      ],
+      "criteria": [
+        "diff завершается с кодом 0."
+      ],
+      "hints": [
+        "Используй NUL как разделитель.",
+        "GNU tar принимает --null -T."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "find src -type f -print0 | tar --null -T - -cf archive.tar\ntar -xf archive.tar -C out\ndiff -r src out/src"
+        },
+        {
+          "type": "text",
+          "content": "NUL не может встречаться в имени Linux-файла. Поэтому список не теряет границы имён."
+        }
+      ],
+      "verification": [
+        "diff завершается с кодом 0."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://www.gnu.org/software/tar/manual/"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-007",
+      "title": "Права каталога без права чтения",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "permissions"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Экспериментально различи чтение списка имён и проход по известному имени в каталоге.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "В bash от обычного пользователя: D=$(mktemp -d); cd \"$D\"; mkdir dir; echo ok > dir/file"
+      ],
+      "criteria": [
+        "cat выводит ok, ls получает Permission denied; права восстановлены."
+      ],
+      "hints": [
+        "Для каталога x означает поиск имени.",
+        "Убери r, сохрани x."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "chmod 300 dir\ncat dir/file\nls dir\nchmod 700 dir"
+        },
+        {
+          "type": "text",
+          "content": "Для доступа по известному имени нужен x; r разрешает перечисление записей. Root может обходить эти ограничения."
+        }
+      ],
+      "verification": [
+        "cat выводит ok, ls получает Permission denied; права восстановлены."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-008",
+      "title": "Маска создания файлов",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "permissions"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Установи маску только для дочерней оболочки и проверь права нового файла и каталога.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "В bash: D=$(mktemp -d); cd \"$D\""
+      ],
+      "criteria": [
+        "file имеет 640, dir имеет 750."
+      ],
+      "hints": [
+        "umask исключает биты из запрошенного режима.",
+        "Обычный файл создаётся без x."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(umask 027; touch file; mkdir dir; stat -c \"%a %n\" file dir)"
+        },
+        {
+          "type": "text",
+          "content": "0666 & ~0027 = 0640, 0777 & ~0027 = 0750 при отсутствии наследуемых ACL."
+        }
+      ],
+      "verification": [
+        "file имеет 640, dir имеет 750."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-009",
+      "title": "ACL и эффективная маска",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "acl"
+      ],
+      "estimatedMinutes": 45,
+      "description": "Предоставь отдельному пользователю чтение файла и покажи, почему ACL mask может ограничить это разрешение.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "Одноразовая VM, пакет acl, root; создай пользователя labreader и файл /tmp/lab-acl с режимом 600."
+      ],
+      "criteria": [
+        "Первое чтение успешно, второе запрещено; после восстановления маски чтение снова успешно."
+      ],
+      "hints": [
+        "getfacl показывает effective.",
+        "Изменяй mask:: отдельно от записи пользователя."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "setfacl -m u:labreader:r-- /tmp/lab-acl\nrunuser -u labreader -- cat /tmp/lab-acl\nsetfacl -m m::--- /tmp/lab-acl\ngetfacl /tmp/lab-acl\nrunuser -u labreader -- cat /tmp/lab-acl\nsetfacl -m m::r-- /tmp/lab-acl"
+        },
+        {
+          "type": "text",
+          "content": "Маска ограничивает именованных пользователей и групповые записи, но не владельца и other."
+        }
+      ],
+      "verification": [
+        "Первое чтение успешно, второе запрещено; после восстановления маски чтение снова успешно."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://man7.org/linux/man-pages/man5/acl.5.html"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-010",
+      "title": "Наследование группы в общем каталоге",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "permissions"
+      ],
+      "estimatedMinutes": 45,
+      "description": "Настрой каталог команды так, чтобы новые файлы наследовали группу каталога, а не primary GID автора.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "Одноразовая VM root: groupadd labteam; useradd -M labwriter; usermod -aG labteam labwriter; mkdir /tmp/labteam"
+      ],
+      "criteria": [
+        "Группа report — labteam; каталог имеет режим 2770."
+      ],
+      "hints": [
+        "Нужен setgid на каталоге.",
+        "Запусти создание от имени labwriter."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "chgrp labteam /tmp/labteam\nchmod 2770 /tmp/labteam\nrunuser -u labwriter -- touch /tmp/labteam/report\nstat -c \"%G %a\" /tmp/labteam/report"
+        },
+        {
+          "type": "text",
+          "content": "Setgid на каталоге наследует GID; групповые права файла отдельно зависят от umask или default ACL."
+        }
+      ],
+      "verification": [
+        "Группа report — labteam; каталог имеет режим 2770."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-011",
+      "title": "Диагностика недоступного файла по цепочке каталогов",
+      "difficulty": "advanced",
+      "type": "troubleshooting",
+      "tags": [
+        "permissions"
+      ],
+      "estimatedMinutes": 45,
+      "description": "Сервисный пользователь получает отказ при чтении файла с режимом 644. Найди блокирующий компонент пути и исправь минимально.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "Одноразовая VM root: useradd -M labsvc; mkdir -m 700 /tmp/labpath; echo ok > /tmp/labpath/config; chmod 644 /tmp/labpath/config"
+      ],
+      "criteria": [
+        "labsvc читает ok, но не может перечислить /tmp/labpath."
+      ],
+      "hints": [
+        "Проверь весь путь, а не только файл.",
+        "namei -l и ACL помогут избежать chmod 777."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "namei -l /tmp/labpath/config\nsetfacl -m u:labsvc:--x /tmp/labpath\nrunuser -u labsvc -- cat /tmp/labpath/config"
+        },
+        {
+          "type": "text",
+          "content": "Для разрешения пути нужен search bit на каждом каталоге. ACL даёт доступ только нужному субъекту."
+        }
+      ],
+      "verification": [
+        "labsvc читает ok, но не может перечислить /tmp/labpath."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://man7.org/linux/man-pages/man1/namei.1.html"
+        }
+      ],
+      "symptoms": [
+        "Permission denied при чтении config"
+      ],
+      "rootCause": "На родительском каталоге отсутствует право прохода для labsvc.",
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-012",
+      "title": "Sticky bit в каталоге обмена",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "permissions"
+      ],
+      "estimatedMinutes": 45,
+      "description": "Разреши двум пользователям создавать файлы в общем каталоге, но запрети удалять чужие файлы.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "Одноразовая VM root: useradd -M labone; useradd -M labtwo; mkdir -m 777 /tmp/labdrop; runuser -u labone -- touch /tmp/labdrop/a"
+      ],
+      "criteria": [
+        "labtwo создаёт b, но не удаляет a; labone удаляет a."
+      ],
+      "hints": [
+        "Удаление определяется правами каталога.",
+        "Проверь sticky bit."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "chmod 1777 /tmp/labdrop\nrunuser -u labtwo -- touch /tmp/labdrop/b\nrunuser -u labtwo -- rm /tmp/labdrop/a\nrunuser -u labone -- rm /tmp/labdrop/a"
+        },
+        {
+          "type": "text",
+          "content": "Sticky bit ограничивает удаление и переименование владельцем файла, каталога или привилегированным процессом."
+        }
+      ],
+      "verification": [
+        "labtwo создаёт b, но не удаляет a; labone удаляет a."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-013",
+      "title": "Сигналы STOP и CONT",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "process"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Приостанови учебный процесс без его завершения и затем возобнови выполнение.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "В bash: sleep 300 & p=$!"
+      ],
+      "criteria": [
+        "После STOP состояние начинается с T, после CONT — не T."
+      ],
+      "hints": [
+        "STOP не является запросом завершения.",
+        "ps показывает состояние T."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "kill -STOP \"$p\"\nps -o stat= -p \"$p\"\nkill -CONT \"$p\"\nps -o stat= -p \"$p\"\nkill -TERM \"$p\"\nwait \"$p\""
+        },
+        {
+          "type": "text",
+          "content": "STOP нельзя перехватить; CONT возобновляет выполнение. TERM завершает sleep."
+        }
+      ],
+      "verification": [
+        "После STOP состояние начинается с T, после CONT — не T."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://man7.org/linux/man-pages/man7/signal.7.html"
+        }
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-014",
+      "title": "Зомби и ответственность родителя",
+      "difficulty": "advanced",
+      "type": "interview",
+      "tags": [
+        "process"
+      ],
+      "estimatedMinutes": 45,
+      "description": "Воспроизведи zombie-процесс и объясни, почему отправка SIGKILL самому zombie не освобождает запись процесса.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "Python 3 в учебной VM. Запусти python3 -c 'import os,time; p=os.fork(); os._exit(0) if p==0 else time.sleep(120)' в отдельном терминале."
+      ],
+      "criteria": [
+        "Зафиксированы PID/PPID и состояние Z; после завершения учебного родителя запись исчезает при корректном reaping."
+      ],
+      "hints": [
+        "Найди состояние Z и PPID.",
+        "Родитель должен вызвать wait."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ps -eo pid,ppid,stat,comm | awk '$3 ~ /^Z/'"
+        },
+        {
+          "type": "text",
+          "content": "Дочерний процесс уже завершился; ядро хранит статус для wait. Исправление приложения — os.waitpid(p, 0), а не сигнал zombie. Заверши только свой учебный родитель через Ctrl-C."
+        }
+      ],
+      "verification": [
+        "Зафиксированы PID/PPID и состояние Z; после завершения учебного родителя запись исчезает при корректном reaping."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://man7.org/linux/man-pages/man2/wait.2.html"
+        }
+      ],
+      "category": "Middle",
+      "questionType": "practical",
+      "keyPoints": [
+        "wait собирает статус",
+        "Zombie не исполняет код"
+      ],
+      "followups": [
+        "Чем orphan отличается от zombie?",
+        "Как PID 1 контейнера влияет на reaping?"
+      ],
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-015",
+      "title": "Удалённый файл продолжает занимать диск",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "storage"
+      ],
+      "estimatedMinutes": 70,
+      "description": "Воспроизведи расхождение между du и занятым пространством из-за открытого удалённого файла и освободи его без перезагрузки.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "В bash: D=$(mktemp -d); cd \"$D\"; dd if=/dev/zero of=held bs=1M count=8; exec 9<held; rm held"
+      ],
+      "criteria": [
+        "До закрытия размер через fd равен 8388608, число ссылок 0; после закрытия fd отсутствует."
+      ],
+      "hints": [
+        "Проверь дескрипторы своей оболочки.",
+        "Ссылка в /proc может содержать deleted."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "readlink /proc/$$/fd/9\nstat -Lc \"%s %h\" /proc/$$/fd/9\ndu -sh .\nexec 9<&-"
+        },
+        {
+          "type": "text",
+          "content": "unlink удаляет имя, но открытое файловое описание удерживает inode. Закрытие последнего дескриптора позволяет освободить блоки."
+        }
+      ],
+      "verification": [
+        "До закрытия размер через fd равен 8388608, число ссылок 0; после закрытия fd отсутствует."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://man7.org/linux/man-pages/man2/unlink.2.html"
+        }
+      ],
+      "symptoms": [
+        "Файл исчез из каталога, но его данные остаются доступны через fd"
+      ],
+      "rootCause": "Открытый дескриптор удерживает удалённый inode.",
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-016",
+      "title": "Лимит открытых дескрипторов",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "process"
+      ],
+      "estimatedMinutes": 70,
+      "description": "Воспроизведи EMFILE в отдельном процессе и отличи per-process limit от глобального исчерпания таблицы файлов.",
+      "requirements": [
+        "GNU/Linux; для команд ниже запусти bash.",
+        "Одноразовая учебная VM со snapshot, если нужны root, systemd или изменения системы; иначе отдельный временный каталог."
+      ],
+      "initial": [
+        "Python 3 и bash; лимит меняется только в subshell."
+      ],
+      "criteria": [
+        "Вывод содержит True; лимит родительской оболочки не изменился."
+      ],
+      "hints": [
+        "Посмотри ulimit -n.",
+        "Открывай /dev/null, удерживая ссылки на объекты."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(ulimit -n 32; python3 - <<'PYCODE'\nimport errno\nf=[]\ntry:\n    while True: f.append(open(\"/dev/null\"))\nexcept OSError as e:\n    print(len(f), e.errno, e.errno == errno.EMFILE)\nfinally:\n    for x in f: x.close()\nPYCODE\n)"
+        },
+        {
+          "type": "text",
+          "content": "EMFILE означает достижение RLIMIT_NOFILE процесса; ENFILE относится к системному лимиту. Закрытие файлов освобождает дескрипторы."
+        }
+      ],
+      "verification": [
+        "Вывод содержит True; лимит родительской оболочки не изменился."
+      ],
+      "resources": [
+        {
+          "title": "Документация",
+          "url": "https://man7.org/linux/man-pages/man2/getrlimit.2.html"
+        }
+      ],
+      "symptoms": [
+        "Приложение сообщает Too many open files"
+      ],
+      "rootCause": "Исчерпан мягкий лимит дескрипторов процесса.",
+      "cleanup": [
+        "Закрой созданные процессы и удали только созданный учебный каталог; для системных изменений восстанови snapshot одноразовой VM."
+      ]
+    },
+    {
+      "id": "linux-017",
+      "title": "Сортировка процессов по памяти",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Запусти sleep 300 в фоне и найди его PID. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "sleep 300 & P=$!"
+      ],
+      "criteria": [
+        "В выводе присутствует PID запущенного sleep."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "RSS измеряется в KiB; PID связывает строку с конкретным процессом."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ps -p \"$P\" -o pid,ppid,rss,comm"
+        },
+        {
+          "type": "text",
+          "content": "RSS измеряется в KiB; PID связывает строку с конкретным процессом."
+        }
+      ],
+      "verification": [
+        "В выводе присутствует PID запущенного sleep."
+      ],
+      "cleanup": [
+        "kill \"$P\""
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ]
+    },
+    {
+      "id": "linux-018",
+      "title": "Код завершения процесса",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Сравни успешное и неуспешное завершение. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы bash; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "true; false"
+      ],
+      "criteria": [
+        "Получены 0 и 1."
+      ],
+      "hints": [
+        "Определи объект наблюдения: bash.",
+        "Нулевой статус означает успех; статус нужно сохранить сразу после команды."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "true; echo $?; false; echo $?"
+        },
+        {
+          "type": "text",
+          "content": "Нулевой статус означает успех; статус нужно сохранить сразу после команды."
+        }
+      ],
+      "verification": [
+        "Получены 0 и 1."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация bash",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "linux-019",
+      "title": "Поиск процесса по имени",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Найди собственный фоновый процесс без grep. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "sleep 300 & P=$!"
+      ],
+      "criteria": [
+        "Среди результатов есть собственный PID."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "pgrep фильтрует имя процесса, но может вернуть чужие sleep."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "pgrep -a -x sleep; ps -p \"$P\""
+        },
+        {
+          "type": "text",
+          "content": "pgrep фильтрует имя процесса, но может вернуть чужие sleep."
+        }
+      ],
+      "verification": [
+        "Среди результатов есть собственный PID."
+      ],
+      "cleanup": [
+        "kill \"$P\""
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ]
+    },
+    {
+      "id": "linux-020",
+      "title": "Приоритет планирования nice",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Запусти процесс с пониженным приоритетом. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "nice -n 10 sleep 300 & P=$!"
+      ],
+      "criteria": [
+        "NI равен 10 при исходном nice 0."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "Больший nice уменьшает относительный вес CPU при конкуренции."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ps -p \"$P\" -o pid,ni,comm"
+        },
+        {
+          "type": "text",
+          "content": "Больший nice уменьшает относительный вес CPU при конкуренции."
+        }
+      ],
+      "verification": [
+        "NI равен 10 при исходном nice 0."
+      ],
+      "cleanup": [
+        "kill \"$P\""
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ]
+    },
+    {
+      "id": "linux-021",
+      "title": "Перенаправление stdout и stderr",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Раздели обычный вывод и ошибку. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы bash; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d)"
+      ],
+      "criteria": [
+        "В out только ok, в err только error."
+      ],
+      "hints": [
+        "Определи объект наблюдения: bash.",
+        "Дескрипторы 1 и 2 независимы."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "{ echo ok; echo error >&2; } > \"$D/out\" 2> \"$D/err\"; cat \"$D/out\" \"$D/err\""
+        },
+        {
+          "type": "text",
+          "content": "Дескрипторы 1 и 2 независимы."
+        }
+      ],
+      "verification": [
+        "В out только ok, в err только error."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация bash",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "linux-022",
+      "title": "Диагностика pipeline",
+      "difficulty": "beginner",
+      "type": "troubleshooting",
+      "tags": [
+        "bash"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Обнаружь ошибку первого элемента конвейера. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы bash; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "false | true"
+      ],
+      "criteria": [
+        "Статус равен 1."
+      ],
+      "hints": [
+        "Определи объект наблюдения: bash.",
+        "Без pipefail статус конвейера определяется последней командой."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "set -o pipefail; false | true; echo $?"
+        },
+        {
+          "type": "text",
+          "content": "Без pipefail статус конвейера определяется последней командой."
+        }
+      ],
+      "verification": [
+        "Статус равен 1."
+      ],
+      "cleanup": [
+        "set +o pipefail"
+      ],
+      "resources": [
+        {
+          "title": "Документация bash",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ],
+      "rootCause": "Без pipefail статус конвейера определяется последней командой."
+    },
+    {
+      "id": "linux-023",
+      "title": "Окружение дочернего процесса",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Докажи отличие переменной оболочки от экспортированной. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы bash; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "unset LAB_VAR; LAB_VAR=demo"
+      ],
+      "criteria": [
+        "Второй printenv выводит demo."
+      ],
+      "hints": [
+        "Определи объект наблюдения: bash.",
+        "Только экспортированные переменные наследуются дочерним процессом."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "bash -c 'printenv LAB_VAR'; export LAB_VAR; bash -c 'printenv LAB_VAR'"
+        },
+        {
+          "type": "text",
+          "content": "Только экспортированные переменные наследуются дочерним процессом."
+        }
+      ],
+      "verification": [
+        "Второй printenv выводит demo."
+      ],
+      "cleanup": [
+        "unset LAB_VAR"
+      ],
+      "resources": [
+        {
+          "title": "Документация bash",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "linux-024",
+      "title": "Рабочий каталог процесса",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Определи cwd работающего процесса через procfs. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); (cd \"$D\"; exec sleep 300) & P=$!"
+      ],
+      "criteria": [
+        "Путь совпадает с D."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "procfs отражает состояние процесса в ядре; дождись запуска sleep."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "readlink /proc/\"$P\"/cwd"
+        },
+        {
+          "type": "text",
+          "content": "procfs отражает состояние процесса в ядре; дождись запуска sleep."
+        }
+      ],
+      "verification": [
+        "Путь совпадает с D."
+      ],
+      "cleanup": [
+        "kill \"$P\"; rmdir \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ]
+    },
+    {
+      "id": "linux-025",
+      "title": "Открытые дескрипторы процесса",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Найди файл, открытый отдельным процессом. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); touch \"$D/data\"; bash -c 'exec 7<\"$1\"; exec sleep 300' _ \"$D/data\" & P=$!"
+      ],
+      "criteria": [
+        "FD 7 указывает на data после запуска sleep."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "Дескриптор сохраняется при exec, если не установлен close-on-exec."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ls -l /proc/\"$P\"/fd; readlink /proc/\"$P\"/fd/7"
+        },
+        {
+          "type": "text",
+          "content": "Дескриптор сохраняется при exec, если не установлен close-on-exec."
+        }
+      ],
+      "verification": [
+        "FD 7 указывает на data после запуска sleep."
+      ],
+      "cleanup": [
+        "kill \"$P\"; rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ]
+    },
+    {
+      "id": "linux-026",
+      "title": "Отображение памяти процесса",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Изучи виртуальные отображения собственного sleep. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "sleep 300 & P=$!"
+      ],
+      "criteria": [
+        "Найдены исполняемые отображения и stack."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "Карты содержат сегменты программы, библиотеки, стек; виртуальный размер не равен RSS."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cat /proc/\"$P\"/maps; pmap -x \"$P\""
+        },
+        {
+          "type": "text",
+          "content": "Карты содержат сегменты программы, библиотеки, стек; виртуальный размер не равен RSS."
+        }
+      ],
+      "verification": [
+        "Найдены исполняемые отображения и stack."
+      ],
+      "cleanup": [
+        "kill \"$P\""
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ]
+    },
+    {
+      "id": "linux-027",
+      "title": "Лимит размера создаваемого файла",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash"
+      ],
+      "estimatedMinutes": 15,
+      "description": "В дочерней оболочке ограничь размер файла. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы bash; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d)"
+      ],
+      "criteria": [
+        "dd не завершает полную запись 4096 байт."
+      ],
+      "hints": [
+        "Определи объект наблюдения: bash.",
+        "RLIMIT_FSIZE ограничивает размер файла, а не свободное место."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": " (ulimit -f 1; dd if=/dev/zero of=\"$D/data\" bs=4096 count=1); stat -c %s \"$D/data\""
+        },
+        {
+          "type": "text",
+          "content": "RLIMIT_FSIZE ограничивает размер файла, а не свободное место."
+        }
+      ],
+      "verification": [
+        "dd не завершает полную запись 4096 байт."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация bash",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "linux-028",
+      "title": "Изоляция переменных subshell",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Проверь влияние subshell на состояние родителя. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы bash; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "LAB_VAR=outer"
+      ],
+      "criteria": [
+        "Вывод inner затем outer."
+      ],
+      "hints": [
+        "Определи объект наблюдения: bash.",
+        "Подоболочка имеет отдельное состояние."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(LAB_VAR=inner; echo \"$LAB_VAR\"); echo \"$LAB_VAR\""
+        },
+        {
+          "type": "text",
+          "content": "Подоболочка имеет отдельное состояние."
+        }
+      ],
+      "verification": [
+        "Вывод inner затем outer."
+      ],
+      "cleanup": [
+        "unset LAB_VAR"
+      ],
+      "resources": [
+        {
+          "title": "Документация bash",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "linux-029",
+      "title": "Поиск системных вызовов ошибки",
+      "difficulty": "intermediate",
+      "type": "troubleshooting",
+      "tags": [
+        "strace"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Установи причину неудачного открытия отсутствующего файла. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы strace; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d)"
+      ],
+      "criteria": [
+        "В трассе найден ENOENT для missing."
+      ],
+      "hints": [
+        "Определи объект наблюдения: strace.",
+        "ENOENT возвращается ядром при отсутствии пути."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "strace -e trace=openat cat \"$D/missing\""
+        },
+        {
+          "type": "text",
+          "content": "ENOENT возвращается ядром при отсутствии пути."
+        }
+      ],
+      "verification": [
+        "В трассе найден ENOENT для missing."
+      ],
+      "cleanup": [
+        "rmdir \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация strace",
+          "url": "https://strace.io/"
+        }
+      ],
+      "rootCause": "ENOENT возвращается ядром при отсутствии пути."
+    },
+    {
+      "id": "linux-030",
+      "title": "Сравнение времени CPU и wall time",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Измерь время ожидания и процессорное время. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы bash; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "real около 2 секунд, user и sys близки к нулю."
+      ],
+      "hints": [
+        "Определи объект наблюдения: bash.",
+        "sleep почти не использует CPU, хотя проходит реальное время."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "time sleep 2"
+        },
+        {
+          "type": "text",
+          "content": "sleep почти не использует CPU, хотя проходит реальное время."
+        }
+      ],
+      "verification": [
+        "real около 2 секунд, user и sys близки к нулю."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация bash",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "linux-031",
+      "title": "Диагностика разрешения имени пользователя",
+      "difficulty": "intermediate",
+      "type": "troubleshooting",
+      "tags": [
+        "shadow"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Определи UID и группы текущего пользователя. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы shadow; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "UID в обоих выводах совпадает."
+      ],
+      "hints": [
+        "Определи объект наблюдения: shadow.",
+        "getent обращается к NSS, а не только к локальному файлу passwd."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "id; getent passwd \"$(id -un)\""
+        },
+        {
+          "type": "text",
+          "content": "getent обращается к NSS, а не только к локальному файлу passwd."
+        }
+      ],
+      "verification": [
+        "UID в обоих выводах совпадает."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация shadow",
+          "url": "https://man7.org/linux/man-pages/man1/getent.1.html"
+        }
+      ],
+      "rootCause": "getent обращается к NSS, а не только к локальному файлу passwd."
+    },
+    {
+      "id": "linux-032",
+      "title": "Создание transient unit",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Запусти временную службу пользователя. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Служба active при работающем user manager."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "Transient unit создаётся менеджером без постоянного unit-файла."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "systemd-run --user --unit=lab-sleep sleep 300; systemctl --user status lab-sleep"
+        },
+        {
+          "type": "text",
+          "content": "Transient unit создаётся менеджером без постоянного unit-файла."
+        }
+      ],
+      "verification": [
+        "Служба active при работающем user manager."
+      ],
+      "cleanup": [
+        "systemctl --user stop lab-sleep"
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-033",
+      "title": "Неудачная служба systemd",
+      "difficulty": "intermediate",
+      "type": "troubleshooting",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Диагностируй службу с ненулевым кодом выхода. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "systemd-run --user --unit=lab-fail /usr/bin/false"
+      ],
+      "criteria": [
+        "В журнале или status виден статус 1."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "Result exit-code отличается от ошибки запуска исполняемого файла."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "systemctl --user status lab-fail; journalctl --user -u lab-fail --no-pager"
+        },
+        {
+          "type": "text",
+          "content": "Result exit-code отличается от ошибки запуска исполняемого файла."
+        }
+      ],
+      "verification": [
+        "В журнале или status виден статус 1."
+      ],
+      "cleanup": [
+        "systemctl --user reset-failed lab-fail"
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ],
+      "rootCause": "Result exit-code отличается от ошибки запуска исполняемого файла."
+    },
+    {
+      "id": "linux-034",
+      "title": "Фильтрация журнала по приоритету",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Запиши тестовую ошибку и найди её в журнале. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "echo lab-priority-test | systemd-cat -t lab-priority -p err"
+      ],
+      "criteria": [
+        "Найдена тестовая строка при доступе к журналу."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "Приоритет err соответствует уровню 3; фильтр включает более серьёзные уровни."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "journalctl -t lab-priority -p err --since '5 minutes ago' --no-pager"
+        },
+        {
+          "type": "text",
+          "content": "Приоритет err соответствует уровню 3; фильтр включает более серьёзные уровни."
+        }
+      ],
+      "verification": [
+        "Найдена тестовая строка при доступе к журналу."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-035",
+      "title": "Таймер одноразового запуска",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Запланируй выполнение команды через 10 секунд. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "До срабатывания виден lab-timer.timer."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "Таймер активирует одноимённую службу."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "systemd-run --user --unit=lab-timer --on-active=10s /usr/bin/true; systemctl --user list-timers --all"
+        },
+        {
+          "type": "text",
+          "content": "Таймер активирует одноимённую службу."
+        }
+      ],
+      "verification": [
+        "До срабатывания виден lab-timer.timer."
+      ],
+      "cleanup": [
+        "systemctl --user stop lab-timer.timer lab-timer.service"
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-036",
+      "title": "Анализ зависимостей загрузки",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Найди критическую цепочку загрузки VM. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Названы узлы критической цепочки и их время."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "blame показывает длительности, но не доказывает блокировку критического пути."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "systemd-analyze critical-chain; systemd-analyze blame"
+        },
+        {
+          "type": "text",
+          "content": "blame показывает длительности, но не доказывает блокировку критического пути."
+        }
+      ],
+      "verification": [
+        "Названы узлы критической цепочки и их время."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-037",
+      "title": "Проверка синтаксиса unit-файла",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Исправь unit с неверной секцией. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "D=$(mktemp -d); printf '[Servce]\\nExecStart=/usr/bin/true\\n' > \"$D/lab.service\""
+      ],
+      "criteria": [
+        "Нет ошибки отсутствующего ExecStart."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "ExecStart должен находиться в Service; verify проверяет конфигурацию без запуска."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sed -i 's/Servce/Service/' \"$D/lab.service\"; systemd-analyze verify \"$D/lab.service\""
+        },
+        {
+          "type": "text",
+          "content": "ExecStart должен находиться в Service; verify проверяет конфигурацию без запуска."
+        }
+      ],
+      "verification": [
+        "Нет ошибки отсутствующего ExecStart."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-038",
+      "title": "Политика перезапуска службы",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Ограничь циклические перезапуски падающего сервиса. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Служба прекращает повторные запуски после лимита."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "StartLimit ограничивает частоту попыток запуска."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "systemd-run --user --unit=lab-restart -p Restart=on-failure -p RestartSec=1s -p StartLimitBurst=3 -p StartLimitIntervalSec=30s /usr/bin/false; sleep 5; systemctl --user status lab-restart"
+        },
+        {
+          "type": "text",
+          "content": "StartLimit ограничивает частоту попыток запуска."
+        }
+      ],
+      "verification": [
+        "Служба прекращает повторные запуски после лимита."
+      ],
+      "cleanup": [
+        "systemctl --user stop lab-restart; systemctl --user reset-failed lab-restart"
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-039",
+      "title": "Ограничение памяти службы",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Установи лимит памяти временной службы. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "MemoryMax=67108864."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "MemoryMax задаёт предел cgroup v2; нужна делегация контроллера памяти."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "systemd-run --user --unit=lab-memory -p MemoryMax=64M sleep 300; systemctl --user show lab-memory -p MemoryMax"
+        },
+        {
+          "type": "text",
+          "content": "MemoryMax задаёт предел cgroup v2; нужна делегация контроллера памяти."
+        }
+      ],
+      "verification": [
+        "MemoryMax=67108864."
+      ],
+      "cleanup": [
+        "systemctl --user stop lab-memory"
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-040",
+      "title": "Инвентаризация блочных устройств",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "util-linux"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Определи устройства, файловые системы и точки монтирования. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы util-linux; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Определён источник корневой ФС."
+      ],
+      "hints": [
+        "Определи объект наблюдения: util-linux.",
+        "lsblk показывает топологию, findmnt — фактические монтирования."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS; findmnt /"
+        },
+        {
+          "type": "text",
+          "content": "lsblk показывает топологию, findmnt — фактические монтирования."
+        }
+      ],
+      "verification": [
+        "Определён источник корневой ФС."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация util-linux",
+          "url": "https://www.kernel.org/pub/linux/utils/util-linux/"
+        }
+      ]
+    },
+    {
+      "id": "linux-041",
+      "title": "Поиск файловой системы по UUID",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "util-linux"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Сопоставь UUID и устройство корневой ФС в VM. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы util-linux; запускай каждый блок в одной оболочке.",
+        "Доступ sudo только в учебной VM. Не подставляй реальные диски вместо учебных образов."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Сопоставлен UUID одного существующего устройства."
+      ],
+      "hints": [
+        "Определи объект наблюдения: util-linux.",
+        "UUID принадлежит файловой системе, а не обязательно разделу."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "lsblk -f; sudo blkid"
+        },
+        {
+          "type": "text",
+          "content": "UUID принадлежит файловой системе, а не обязательно разделу."
+        }
+      ],
+      "verification": [
+        "Сопоставлен UUID одного существующего устройства."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация util-linux",
+          "url": "https://www.kernel.org/pub/linux/utils/util-linux/"
+        }
+      ]
+    },
+    {
+      "id": "linux-042",
+      "title": "Создание образа ext4",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "e2fsprogs"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Создай файловую систему в обычном файле. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы e2fsprogs; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); truncate -s 64M \"$D/disk.img\""
+      ],
+      "criteria": [
+        "dumpe2fs показывает magic EF53 и размер блока."
+      ],
+      "hints": [
+        "Определи объект наблюдения: e2fsprogs.",
+        "Форматируется только учебный файл, не физический диск."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "mkfs.ext4 -F \"$D/disk.img\"; dumpe2fs -h \"$D/disk.img\""
+        },
+        {
+          "type": "text",
+          "content": "Форматируется только учебный файл, не физический диск."
+        }
+      ],
+      "verification": [
+        "dumpe2fs показывает magic EF53 и размер блока."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация e2fsprogs",
+          "url": "https://e2fsprogs.sourceforge.net/"
+        }
+      ]
+    },
+    {
+      "id": "linux-043",
+      "title": "Монтирование loop-образа",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "util-linux"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Подключи учебный ext4 образ в режиме loop. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы util-linux; запускай каждый блок в одной оболочке.",
+        "Доступ sudo только в учебной VM. Не подставляй реальные диски вместо учебных образов."
+      ],
+      "initial": [
+        "D=$(mktemp -d); truncate -s 64M \"$D/disk.img\"; mkfs.ext4 -F \"$D/disk.img\"; mkdir \"$D/mnt\""
+      ],
+      "criteria": [
+        "findmnt показывает ext4 и loop."
+      ],
+      "hints": [
+        "Определи объект наблюдения: util-linux.",
+        "Loop-устройство представляет файл как блочное устройство."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo mount -o loop \"$D/disk.img\" \"$D/mnt\"; findmnt \"$D/mnt\""
+        },
+        {
+          "type": "text",
+          "content": "Loop-устройство представляет файл как блочное устройство."
+        }
+      ],
+      "verification": [
+        "findmnt показывает ext4 и loop."
+      ],
+      "cleanup": [
+        "sudo umount \"$D/mnt\"; rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация util-linux",
+          "url": "https://www.kernel.org/pub/linux/utils/util-linux/"
+        }
+      ]
+    },
+    {
+      "id": "linux-044",
+      "title": "Монтирование только для чтения",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "util-linux"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Докажи, что read-only mount запрещает запись даже root. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы util-linux; запускай каждый блок в одной оболочке.",
+        "Доступ sudo только в учебной VM. Не подставляй реальные диски вместо учебных образов."
+      ],
+      "initial": [
+        "D=$(mktemp -d); truncate -s 64M \"$D/disk.img\"; mkfs.ext4 -F \"$D/disk.img\"; mkdir \"$D/mnt\""
+      ],
+      "criteria": [
+        "touch сообщает Read-only file system."
+      ],
+      "hints": [
+        "Определи объект наблюдения: util-linux.",
+        "Флаг ro ограничивает запись на уровне VFS."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo mount -o loop,ro \"$D/disk.img\" \"$D/mnt\"; sudo touch \"$D/mnt/test\"; findmnt \"$D/mnt\""
+        },
+        {
+          "type": "text",
+          "content": "Флаг ro ограничивает запись на уровне VFS."
+        }
+      ],
+      "verification": [
+        "touch сообщает Read-only file system."
+      ],
+      "cleanup": [
+        "sudo umount \"$D/mnt\"; rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация util-linux",
+          "url": "https://www.kernel.org/pub/linux/utils/util-linux/"
+        }
+      ]
+    },
+    {
+      "id": "linux-045",
+      "title": "Bind mount каталога",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "util-linux"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Представь один каталог по двум путям. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы util-linux; запускай каждый блок в одной оболочке.",
+        "Доступ sudo только в учебной VM. Не подставляй реальные диски вместо учебных образов."
+      ],
+      "initial": [
+        "D=$(mktemp -d); mkdir \"$D/src\" \"$D/dst\"; touch \"$D/src/test\""
+      ],
+      "criteria": [
+        "test доступен через dst."
+      ],
+      "hints": [
+        "Определи объект наблюдения: util-linux.",
+        "Bind mount не копирует данные."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo mount --bind \"$D/src\" \"$D/dst\"; ls \"$D/dst\"; findmnt \"$D/dst\""
+        },
+        {
+          "type": "text",
+          "content": "Bind mount не копирует данные."
+        }
+      ],
+      "verification": [
+        "test доступен через dst."
+      ],
+      "cleanup": [
+        "sudo umount \"$D/dst\"; rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация util-linux",
+          "url": "https://www.kernel.org/pub/linux/utils/util-linux/"
+        }
+      ]
+    },
+    {
+      "id": "linux-046",
+      "title": "Диагностика занятой точки монтирования",
+      "difficulty": "advanced",
+      "type": "troubleshooting",
+      "tags": [
+        "util-linux"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Найди процесс, удерживающий mount через cwd. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы util-linux; запускай каждый блок в одной оболочке.",
+        "Доступ sudo только в учебной VM. Не подставляй реальные диски вместо учебных образов."
+      ],
+      "initial": [
+        "D=$(mktemp -d); mkdir \"$D/mnt\"; sudo mount -t tmpfs -o size=8M tmpfs \"$D/mnt\"; (cd \"$D/mnt\"; exec sleep 300) & P=$!"
+      ],
+      "criteria": [
+        "PID найден; после завершения umount успешен."
+      ],
+      "hints": [
+        "Определи объект наблюдения: util-linux.",
+        "Рабочий каталог процесса удерживает ссылку на mount."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo fuser -vm \"$D/mnt\"; kill \"$P\"; wait \"$P\"; sudo umount \"$D/mnt\""
+        },
+        {
+          "type": "text",
+          "content": "Рабочий каталог процесса удерживает ссылку на mount."
+        }
+      ],
+      "verification": [
+        "PID найден; после завершения umount успешен."
+      ],
+      "cleanup": [
+        "rmdir \"$D/mnt\" \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация util-linux",
+          "url": "https://www.kernel.org/pub/linux/utils/util-linux/"
+        }
+      ],
+      "rootCause": "Рабочий каталог процесса удерживает ссылку на mount."
+    },
+    {
+      "id": "linux-047",
+      "title": "Исчерпание inode",
+      "difficulty": "advanced",
+      "type": "troubleshooting",
+      "tags": [
+        "e2fsprogs"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Воспроизведи ENOSPC при наличии свободных блоков. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы e2fsprogs; запускай каждый блок в одной оболочке.",
+        "Доступ sudo только в учебной VM. Не подставляй реальные диски вместо учебных образов."
+      ],
+      "initial": [
+        "D=$(mktemp -d); truncate -s 32M \"$D/disk.img\"; mkfs.ext4 -F -N 128 \"$D/disk.img\"; mkdir \"$D/mnt\"; sudo mount -o loop \"$D/disk.img\" \"$D/mnt\""
+      ],
+      "criteria": [
+        "IUse% достигает 100%, блоки ещё свободны."
+      ],
+      "hints": [
+        "Определи объект наблюдения: e2fsprogs.",
+        "Каждый файл требует inode независимо от размера."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "for i in $(seq 1 200); do sudo touch \"$D/mnt/f$i\" || break; done; df -i \"$D/mnt\"; df -h \"$D/mnt\""
+        },
+        {
+          "type": "text",
+          "content": "Каждый файл требует inode независимо от размера."
+        }
+      ],
+      "verification": [
+        "IUse% достигает 100%, блоки ещё свободны."
+      ],
+      "cleanup": [
+        "sudo umount \"$D/mnt\"; rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация e2fsprogs",
+          "url": "https://e2fsprogs.sourceforge.net/"
+        }
+      ],
+      "rootCause": "Каждый файл требует inode независимо от размера."
+    },
+    {
+      "id": "linux-048",
+      "title": "Проверка fstab без монтирования",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "util-linux"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Проверь отдельный учебный fstab. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы util-linux; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); printf 'tmpfs /tmp tmpfs defaults 0 0\\n' > \"$D/fstab\""
+      ],
+      "criteria": [
+        "Нет ошибок синтаксиса."
+      ],
+      "hints": [
+        "Определи объект наблюдения: util-linux.",
+        "Проверка альтернативной таблицы не изменяет системный fstab."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "findmnt --verify --tab-file \"$D/fstab\""
+        },
+        {
+          "type": "text",
+          "content": "Проверка альтернативной таблицы не изменяет системный fstab."
+        }
+      ],
+      "verification": [
+        "Нет ошибок синтаксиса."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация util-linux",
+          "url": "https://www.kernel.org/pub/linux/utils/util-linux/"
+        }
+      ]
+    },
+    {
+      "id": "linux-049",
+      "title": "Проверка ext4 без исправления",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "e2fsprogs"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Проверь целостность отключённого образа. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы e2fsprogs; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); truncate -s 64M \"$D/disk.img\"; mkfs.ext4 -F \"$D/disk.img\""
+      ],
+      "criteria": [
+        "Проверка завершена без ошибок для свежего образа."
+      ],
+      "hints": [
+        "Определи объект наблюдения: e2fsprogs.",
+        "Флаг n запрещает исправления, f принуждает проверку."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "e2fsck -fn \"$D/disk.img\""
+        },
+        {
+          "type": "text",
+          "content": "Флаг n запрещает исправления, f принуждает проверку."
+        }
+      ],
+      "verification": [
+        "Проверка завершена без ошибок для свежего образа."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация e2fsprogs",
+          "url": "https://e2fsprogs.sourceforge.net/"
+        }
+      ]
+    },
+    {
+      "id": "linux-050",
+      "title": "Увеличение ext4 образа",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "e2fsprogs"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Увеличь файловую систему с 64 до 96 MiB. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы e2fsprogs; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); truncate -s 64M \"$D/disk.img\"; mkfs.ext4 -F \"$D/disk.img\""
+      ],
+      "criteria": [
+        "Block count × Block size равно 96 MiB."
+      ],
+      "hints": [
+        "Определи объект наблюдения: e2fsprogs.",
+        "Увеличение контейнера само по себе не меняет размер ФС."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "truncate -s 96M \"$D/disk.img\"; e2fsck -f \"$D/disk.img\"; resize2fs \"$D/disk.img\"; dumpe2fs -h \"$D/disk.img\""
+        },
+        {
+          "type": "text",
+          "content": "Увеличение контейнера само по себе не меняет размер ФС."
+        }
+      ],
+      "verification": [
+        "Block count × Block size равно 96 MiB."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация e2fsprogs",
+          "url": "https://e2fsprogs.sourceforge.net/"
+        }
+      ]
+    },
+    {
+      "id": "linux-051",
+      "title": "Восстановление файла из архива",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "tar"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Восстанови один файл, не перезаписывая остальные. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы tar; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); mkdir \"$D/src\" \"$D/restore\"; echo original > \"$D/src/a\"; echo other > \"$D/src/b\"; tar -cf \"$D/backup.tar\" -C \"$D/src\" a b"
+      ],
+      "criteria": [
+        "В restore только a с original."
+      ],
+      "hints": [
+        "Определи объект наблюдения: tar.",
+        "Выбор имени ограничивает набор извлекаемых членов архива."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "tar -xf \"$D/backup.tar\" -C \"$D/restore\" a; cat \"$D/restore/a\""
+        },
+        {
+          "type": "text",
+          "content": "Выбор имени ограничивает набор извлекаемых членов архива."
+        }
+      ],
+      "verification": [
+        "В restore только a с original."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация tar",
+          "url": "https://www.gnu.org/software/tar/manual/"
+        }
+      ]
+    },
+    {
+      "id": "linux-052",
+      "title": "Контроль целостности резервной копии",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "coreutils"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Обнаружь изменение файла после вычисления контрольной суммы. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы coreutils; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); cd \"$D\"; echo original > data; sha256sum data > SHA256SUMS; echo changed >> data"
+      ],
+      "criteria": [
+        "Проверка сообщает FAILED."
+      ],
+      "hints": [
+        "Определи объект наблюдения: coreutils.",
+        "Хеш обнаруживает изменение, но не подтверждает подлинность без доверенного источника."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sha256sum -c SHA256SUMS"
+        },
+        {
+          "type": "text",
+          "content": "Хеш обнаруживает изменение, но не подтверждает подлинность без доверенного источника."
+        }
+      ],
+      "verification": [
+        "Проверка сообщает FAILED."
+      ],
+      "cleanup": [
+        "cd /; rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация coreutils",
+          "url": "https://www.gnu.org/software/coreutils/manual/"
+        }
+      ]
+    },
+    {
+      "id": "linux-053",
+      "title": "Синхронизация с предварительным просмотром",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "rsync"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Покажи изменения перед синхронизацией. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы rsync; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); mkdir \"$D/src\" \"$D/dst\"; touch \"$D/src/new\" \"$D/dst/old\""
+      ],
+      "criteria": [
+        "old остаётся на месте, new не скопирован."
+      ],
+      "hints": [
+        "Определи объект наблюдения: rsync.",
+        "Dry run показывает удаление old без изменения данных."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "rsync -ani --delete \"$D/src/\" \"$D/dst/\""
+        },
+        {
+          "type": "text",
+          "content": "Dry run показывает удаление old без изменения данных."
+        }
+      ],
+      "verification": [
+        "old остаётся на месте, new не скопирован."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация rsync",
+          "url": "https://download.samba.org/pub/rsync/rsync.1"
+        }
+      ]
+    },
+    {
+      "id": "linux-054",
+      "title": "Инкрементальная копия с hard links",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "rsync"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Создай два снимка с общими inode неизменённых файлов. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы rsync; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); mkdir \"$D/src\"; echo a > \"$D/src/a\"; echo b > \"$D/src/b\"; rsync -a \"$D/src/\" \"$D/snap1/\"; echo changed > \"$D/src/b\""
+      ],
+      "criteria": [
+        "inode a совпадают, b различаются."
+      ],
+      "hints": [
+        "Определи объект наблюдения: rsync.",
+        "Неизменённый a использует общий inode; изменённый b копируется."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "rsync -a --link-dest=\"$D/snap1\" \"$D/src/\" \"$D/snap2/\"; ls -li \"$D\"/snap*/{a,b}"
+        },
+        {
+          "type": "text",
+          "content": "Неизменённый a использует общий inode; изменённый b копируется."
+        }
+      ],
+      "verification": [
+        "inode a совпадают, b различаются."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация rsync",
+          "url": "https://download.samba.org/pub/rsync/rsync.1"
+        }
+      ]
+    },
+    {
+      "id": "linux-055",
+      "title": "Проверка владельца пакета",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "pacman"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Определи пакет, предоставляющий bash в Arch Linux. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы pacman; запускай каждый блок в одной оболочке.",
+        "Arch Linux."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Обе команды идентифицируют bash."
+      ],
+      "hints": [
+        "Определи объект наблюдения: pacman.",
+        "Локальная база пакетов связывает установленные файлы с пакетами."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "pacman -Qo /usr/bin/bash; pacman -Q bash"
+        },
+        {
+          "type": "text",
+          "content": "Локальная база пакетов связывает установленные файлы с пакетами."
+        }
+      ],
+      "verification": [
+        "Обе команды идентифицируют bash."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация pacman",
+          "url": "https://man.archlinux.org/man/pacman.8"
+        }
+      ]
+    },
+    {
+      "id": "linux-056",
+      "title": "Проверка файлов установленного пакета",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "pacman"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Проверь целостность файлов bash без переустановки. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы pacman; запускай каждый блок в одной оболочке.",
+        "Arch Linux."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Получен отчёт о проверенных и изменённых файлах."
+      ],
+      "hints": [
+        "Определи объект наблюдения: pacman.",
+        "Двойной k проверяет дополнительные метаданные при наличии mtree."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "pacman -Qkk bash"
+        },
+        {
+          "type": "text",
+          "content": "Двойной k проверяет дополнительные метаданные при наличии mtree."
+        }
+      ],
+      "verification": [
+        "Получен отчёт о проверенных и изменённых файлах."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация pacman",
+          "url": "https://man.archlinux.org/man/pacman.8"
+        }
+      ]
+    },
+    {
+      "id": "linux-057",
+      "title": "Поиск зависимостей ELF",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "binutils"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Определи динамические зависимости доверенного bash. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы binutils; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Выведены записи NEEDED."
+      ],
+      "hints": [
+        "Определи объект наблюдения: binutils.",
+        "NEEDED содержит имена библиотек, но не полный транзитивный граф."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "readelf -d /usr/bin/bash | grep NEEDED"
+        },
+        {
+          "type": "text",
+          "content": "NEEDED содержит имена библиотек, но не полный транзитивный граф."
+        }
+      ],
+      "verification": [
+        "Выведены записи NEEDED."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация binutils",
+          "url": "https://sourceware.org/binutils/docs/"
+        }
+      ]
+    },
+    {
+      "id": "linux-058",
+      "title": "Диагностика отсутствующего интерпретатора",
+      "difficulty": "advanced",
+      "type": "troubleshooting",
+      "tags": [
+        "bash"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Исправь скрипт с CRLF в shebang. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы bash; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); printf '#!/bin/bash\\r\\necho ok\\r\\n' > \"$D/run\"; chmod +x \"$D/run\""
+      ],
+      "criteria": [
+        "Скрипт выводит ok."
+      ],
+      "hints": [
+        "Определи объект наблюдения: bash.",
+        "CR становится частью имени интерпретатора в shebang."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sed -i 's/\\r$//' \"$D/run\"; \"$D/run\""
+        },
+        {
+          "type": "text",
+          "content": "CR становится частью имени интерпретатора в shebang."
+        }
+      ],
+      "verification": [
+        "Скрипт выводит ok."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация bash",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ],
+      "rootCause": "CR становится частью имени интерпретатора в shebang."
+    },
+    {
+      "id": "linux-059",
+      "title": "Проверка конфигурации SSH",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "openssh"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Проверь эффективную конфигурацию клиента без подключения. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы openssh; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "hostname example.invalid и connecttimeout 5."
+      ],
+      "hints": [
+        "Определи объект наблюдения: openssh.",
+        "ssh -G раскрывает настройки без установления SSH-сессии."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ssh -G -o ConnectTimeout=5 example.invalid | grep -E '^(hostname|connecttimeout) '"
+        },
+        {
+          "type": "text",
+          "content": "ssh -G раскрывает настройки без установления SSH-сессии."
+        }
+      ],
+      "verification": [
+        "hostname example.invalid и connecttimeout 5."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация openssh",
+          "url": "https://www.openssh.com/manual.html"
+        }
+      ]
+    },
+    {
+      "id": "linux-060",
+      "title": "Права приватного SSH-ключа",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "openssh"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Исправь чрезмерно открытые права учебного ключа. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы openssh; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); ssh-keygen -q -t ed25519 -N '' -f \"$D/key\"; chmod 644 \"$D/key\""
+      ],
+      "criteria": [
+        "ssh-keygen выводит публичный ключ без предупреждения."
+      ],
+      "hints": [
+        "Определи объект наблюдения: openssh.",
+        "Приватный ключ не должен быть доступен другим пользователям."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "chmod 600 \"$D/key\"; ssh-keygen -y -f \"$D/key\""
+        },
+        {
+          "type": "text",
+          "content": "Приватный ключ не должен быть доступен другим пользователям."
+        }
+      ],
+      "verification": [
+        "ssh-keygen выводит публичный ключ без предупреждения."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация openssh",
+          "url": "https://www.openssh.com/manual.html"
+        }
+      ]
+    },
+    {
+      "id": "linux-061",
+      "title": "Диагностика cron окружения",
+      "difficulty": "advanced",
+      "type": "troubleshooting",
+      "tags": [
+        "bash"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Воспроизведи ошибку команды при минимальном PATH. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы bash; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); printf '#!/bin/bash\\necho ok\\n' > \"$D/labtool\"; chmod +x \"$D/labtool\""
+      ],
+      "criteria": [
+        "Первый запуск не находит команду, второй выводит ok."
+      ],
+      "hints": [
+        "Определи объект наблюдения: bash.",
+        "Планировщики не обязаны наследовать интерактивный PATH."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "env -i PATH=/usr/bin:/bin bash -c 'labtool'; env -i PATH=/usr/bin:/bin \"$D/labtool\""
+        },
+        {
+          "type": "text",
+          "content": "Планировщики не обязаны наследовать интерактивный PATH."
+        }
+      ],
+      "verification": [
+        "Первый запуск не находит команду, второй выводит ok."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация bash",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ],
+      "rootCause": "Планировщики не обязаны наследовать интерактивный PATH."
+    },
+    {
+      "id": "linux-062",
+      "title": "Поиск слушающего сокета",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "iproute2"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Найди локальный HTTP-сервер и его PID. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы iproute2; запускай каждый блок в одной оболочке.",
+        "Порт 18765 свободен; запускай из пустого учебного каталога."
+      ],
+      "initial": [
+        "python3 -m http.server 18765 --bind 127.0.0.1 & P=$!"
+      ],
+      "criteria": [
+        "Сокет 127.0.0.1:18765 и HTTP 200 после запуска."
+      ],
+      "hints": [
+        "Определи объект наблюдения: iproute2.",
+        "LISTEN означает готовность принимать TCP-соединения; bind ограничивает интерфейс."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ss -ltnp 'sport = :18765'; curl -I http://127.0.0.1:18765"
+        },
+        {
+          "type": "text",
+          "content": "LISTEN означает готовность принимать TCP-соединения; bind ограничивает интерфейс."
+        }
+      ],
+      "verification": [
+        "Сокет 127.0.0.1:18765 и HTTP 200 после запуска."
+      ],
+      "cleanup": [
+        "kill \"$P\""
+      ],
+      "resources": [
+        {
+          "title": "Документация iproute2",
+          "url": "https://www.kernel.org/pub/linux/utils/net/iproute2/"
+        }
+      ]
+    },
+    {
+      "id": "linux-063",
+      "title": "Диагностика занятого TCP-порта",
+      "difficulty": "advanced",
+      "type": "troubleshooting",
+      "tags": [
+        "iproute2"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Воспроизведи конфликт bind двух локальных серверов. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы iproute2; запускай каждый блок в одной оболочке.",
+        "Порт 18765 свободен; запускай из пустого учебного каталога."
+      ],
+      "initial": [
+        "python3 -m http.server 18765 --bind 127.0.0.1 & P=$!; sleep 1"
+      ],
+      "criteria": [
+        "Второй сервер завершается с ошибкой, первый найден через ss."
+      ],
+      "hints": [
+        "Определи объект наблюдения: iproute2.",
+        "EADDRINUSE возникает при конфликте адреса и порта."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "python3 -m http.server 18765 --bind 127.0.0.1; ss -ltnp 'sport = :18765'"
+        },
+        {
+          "type": "text",
+          "content": "EADDRINUSE возникает при конфликте адреса и порта."
+        }
+      ],
+      "verification": [
+        "Второй сервер завершается с ошибкой, первый найден через ss."
+      ],
+      "cleanup": [
+        "kill \"$P\""
+      ],
+      "resources": [
+        {
+          "title": "Документация iproute2",
+          "url": "https://www.kernel.org/pub/linux/utils/net/iproute2/"
+        }
+      ],
+      "rootCause": "EADDRINUSE возникает при конфликте адреса и порта."
+    },
+    {
+      "id": "linux-064",
+      "title": "Анализ маршрута без отправки пакета",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "iproute2"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Определи маршрут к тестовому адресу. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы iproute2; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Названы dev, src и gateway либо отсутствие маршрута."
+      ],
+      "hints": [
+        "Определи объект наблюдения: iproute2.",
+        "route get выполняет lookup маршрута без сетевого запроса."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ip route get 192.0.2.1"
+        },
+        {
+          "type": "text",
+          "content": "route get выполняет lookup маршрута без сетевого запроса."
+        }
+      ],
+      "verification": [
+        "Названы dev, src и gateway либо отсутствие маршрута."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация iproute2",
+          "url": "https://www.kernel.org/pub/linux/utils/net/iproute2/"
+        }
+      ]
+    },
+    {
+      "id": "linux-065",
+      "title": "Разрешение имён через NSS",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "glibc"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Сравни разрешение localhost с содержимым hosts. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы glibc; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Объяснён источник loopback адреса."
+      ],
+      "hints": [
+        "Определи объект наблюдения: glibc.",
+        "Порядок NSS определяет источники разрешения имён."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "getent ahosts localhost; cat /etc/nsswitch.conf; cat /etc/hosts"
+        },
+        {
+          "type": "text",
+          "content": "Порядок NSS определяет источники разрешения имён."
+        }
+      ],
+      "verification": [
+        "Объяснён источник loopback адреса."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация glibc",
+          "url": "https://www.gnu.org/software/libc/manual/"
+        }
+      ]
+    },
+    {
+      "id": "linux-066",
+      "title": "Анализ доступной памяти",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Объясни отличие free от available на текущей VM. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Названы оба значения и объяснена разница."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "Available оценивает память для новых приложений с учётом освобождаемого кеша."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "free -h; grep -E 'MemFree|MemAvailable|Cached' /proc/meminfo"
+        },
+        {
+          "type": "text",
+          "content": "Available оценивает память для новых приложений с учётом освобождаемого кеша."
+        }
+      ],
+      "verification": [
+        "Названы оба значения и объяснена разница."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ]
+    },
+    {
+      "id": "linux-067",
+      "title": "Измерение нагрузки CPU",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Сравни idle и runnable при ограниченной нагрузке одного ядра. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "timeout 8s bash -c 'while :; do :; done' & P=$!"
+      ],
+      "criteria": [
+        "Зафиксировано изменение us или r."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "Первый отчёт vmstat усреднён с загрузки, следующие интервальные."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "vmstat 1 4; ps -p \"$P\" -o pid,pcpu,comm"
+        },
+        {
+          "type": "text",
+          "content": "Первый отчёт vmstat усреднён с загрузки, следующие интервальные."
+        }
+      ],
+      "verification": [
+        "Зафиксировано изменение us или r."
+      ],
+      "cleanup": [
+        "wait \"$P\""
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ]
+    },
+    {
+      "id": "linux-068",
+      "title": "Диагностика swap",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Определи наличие swap и текущий обмен страницами. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Отдельно указаны объём swap и активность обмена."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "Занятый swap не означает активный swapping; смотри si и so."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "swapon --show; vmstat 1 4"
+        },
+        {
+          "type": "text",
+          "content": "Занятый swap не означает активный swapping; смотри si и so."
+        }
+      ],
+      "verification": [
+        "Отдельно указаны объём swap и активность обмена."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ],
+      "rootCause": "Занятый swap не означает активный swapping; смотри si и so."
+    },
+    {
+      "id": "linux-069",
+      "title": "Давление ресурсов PSI",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "kernel"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Измерь давление CPU, памяти и IO. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы kernel; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Интерпретированы avg10 и total."
+      ],
+      "hints": [
+        "Определи объект наблюдения: kernel.",
+        "some означает задержку хотя бы части задач; full — всех не простаивающих задач в соответствующем контексте."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cat /proc/pressure/{cpu,memory,io}"
+        },
+        {
+          "type": "text",
+          "content": "some означает задержку хотя бы части задач; full — всех не простаивающих задач в соответствующем контексте."
+        }
+      ],
+      "verification": [
+        "Интерпретированы avg10 и total."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация kernel",
+          "url": "https://docs.kernel.org/"
+        }
+      ]
+    },
+    {
+      "id": "linux-070",
+      "title": "Состояние потоков процесса",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Определи количество потоков Python-программы. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "python3 -c 'import threading,time; threading.Thread(target=time.sleep,args=(30,)).start(); time.sleep(30)' & P=$!"
+      ],
+      "criteria": [
+        "Видны два потока после запуска."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "Потоки имеют разные TID, но общий TGID."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ps -L -p \"$P\" -o pid,tid,stat,comm; grep Threads /proc/\"$P\"/status"
+        },
+        {
+          "type": "text",
+          "content": "Потоки имеют разные TID, но общий TGID."
+        }
+      ],
+      "verification": [
+        "Видны два потока после запуска."
+      ],
+      "cleanup": [
+        "kill \"$P\""
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ]
+    },
+    {
+      "id": "linux-071",
+      "title": "Анализ дискового IO",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Сними интервальные показатели записи учебного файла. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); dd if=/dev/zero of=\"$D/data\" bs=1M count=32 conv=fdatasync & P=$!"
+      ],
+      "criteria": [
+        "Файл 33554432 байта; объяснены bo и wa даже если всплеск не пойман."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "bo отражает системный вывод на блочные устройства, не только данный процесс."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "vmstat 1 4; wait \"$P\"; stat -c %s \"$D/data\""
+        },
+        {
+          "type": "text",
+          "content": "bo отражает системный вывод на блочные устройства, не только данный процесс."
+        }
+      ],
+      "verification": [
+        "Файл 33554432 байта; объяснены bo и wa даже если всплеск не пойман."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ]
+    },
+    {
+      "id": "linux-072",
+      "title": "Изоляция mount namespace",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "util-linux"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Создай tmpfs, невидимый в исходном mount namespace. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы util-linux; запускай каждый блок в одной оболочке.",
+        "Доступ sudo только в учебной VM. Не подставляй реальные диски вместо учебных образов."
+      ],
+      "initial": [
+        "D=$(mktemp -d)"
+      ],
+      "criteria": [
+        "Внутри mount есть, снаружи нет."
+      ],
+      "hints": [
+        "Определи объект наблюдения: util-linux.",
+        "Private propagation предотвращает распространение mount в родительское пространство."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo unshare --mount --propagation private bash -c 'mount -t tmpfs -o size=4M tmpfs \"$1\"; findmnt \"$1\"' _ \"$D\"; findmnt --mountpoint \"$D\""
+        },
+        {
+          "type": "text",
+          "content": "Private propagation предотвращает распространение mount в родительское пространство."
+        }
+      ],
+      "verification": [
+        "Внутри mount есть, снаружи нет."
+      ],
+      "cleanup": [
+        "rmdir \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация util-linux",
+          "url": "https://www.kernel.org/pub/linux/utils/util-linux/"
+        }
+      ]
+    },
+    {
+      "id": "linux-073",
+      "title": "Изоляция PID namespace",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "util-linux"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Сравни PID оболочки внутри и вне namespace. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы util-linux; запускай каждый блок в одной оболочке.",
+        "Доступ sudo только в учебной VM. Не подставляй реальные диски вместо учебных образов."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Внутри оболочка имеет PID 1."
+      ],
+      "hints": [
+        "Определи объект наблюдения: util-linux.",
+        "Первый процесс нового PID namespace получает PID 1."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo unshare --pid --fork --mount-proc bash -c 'echo $$; ps -ef'"
+        },
+        {
+          "type": "text",
+          "content": "Первый процесс нового PID namespace получает PID 1."
+        }
+      ],
+      "verification": [
+        "Внутри оболочка имеет PID 1."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация util-linux",
+          "url": "https://www.kernel.org/pub/linux/utils/util-linux/"
+        }
+      ]
+    },
+    {
+      "id": "linux-074",
+      "title": "Ограничение CPU через cgroup",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Ограничь однопоточный процесс четвертью ядра. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Свойство равно 250ms или эквиваленту."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "CPUQuota=25% соответствует 250 ms CPU за секунду."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "systemd-run --user --unit=lab-cpu -p CPUQuota=25% timeout 15s bash -c 'while :; do :; done'; systemctl --user show lab-cpu -p CPUQuotaPerSecUSec"
+        },
+        {
+          "type": "text",
+          "content": "CPUQuota=25% соответствует 250 ms CPU за секунду."
+        }
+      ],
+      "verification": [
+        "Свойство равно 250ms или эквиваленту."
+      ],
+      "cleanup": [
+        "systemctl --user stop lab-cpu"
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-075",
+      "title": "Ограничение числа задач cgroup",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Проверь лимит количества процессов и потоков службы. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "TasksMax=4, TasksCurrent не превышает 4."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "Контроллер pids учитывает потоки, а не только процессы."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "systemd-run --user --unit=lab-pids -p TasksMax=4 sleep 300; systemctl --user show lab-pids -p TasksMax -p TasksCurrent"
+        },
+        {
+          "type": "text",
+          "content": "Контроллер pids учитывает потоки, а не только процессы."
+        }
+      ],
+      "verification": [
+        "TasksMax=4, TasksCurrent не превышает 4."
+      ],
+      "cleanup": [
+        "systemctl --user stop lab-pids"
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-076",
+      "title": "Диагностика OOM внутри cgroup",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Вызови локальный OOM без исчерпания памяти хоста. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Служба завершена из-за OOM либо SIGKILL с подтверждением журнала."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "Лимит cgroup ограничивает область OOM; нужен делегированный контроллер memory."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "systemd-run --user --unit=lab-oom -p MemoryMax=32M -p MemorySwapMax=0 python3 -c 'x=bytearray(128*1024*1024)'; sleep 2; systemctl --user status lab-oom"
+        },
+        {
+          "type": "text",
+          "content": "Лимит cgroup ограничивает область OOM; нужен делегированный контроллер memory."
+        }
+      ],
+      "verification": [
+        "Служба завершена из-за OOM либо SIGKILL с подтверждением журнала."
+      ],
+      "cleanup": [
+        "systemctl --user reset-failed lab-oom"
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ],
+      "rootCause": "Лимит cgroup ограничивает область OOM; нужен делегированный контроллер memory."
+    },
+    {
+      "id": "linux-077",
+      "title": "Проверка capabilities процесса",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "kernel"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Изучи capabilities обычной оболочки и no_new_privs. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы kernel; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "В дочерней оболочке NoNewPrivs равен 1."
+      ],
+      "hints": [
+        "Определи объект наблюдения: kernel.",
+        "NoNewPrivs запрещает получение новых привилегий через exec."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "grep -E 'Cap(Inh|Prm|Eff|Bnd|Amb)|NoNewPrivs' /proc/$$/status; setpriv --no-new-privs sh -c 'grep NoNewPrivs /proc/$$/status'"
+        },
+        {
+          "type": "text",
+          "content": "NoNewPrivs запрещает получение новых привилегий через exec."
+        }
+      ],
+      "verification": [
+        "В дочерней оболочке NoNewPrivs равен 1."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация kernel",
+          "url": "https://docs.kernel.org/"
+        }
+      ]
+    },
+    {
+      "id": "linux-078",
+      "title": "Диагностика блокировки flock",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "util-linux"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Воспроизведи конкуренцию за файловую блокировку. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы util-linux; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); flock \"$D/lock\" sleep 30 & P=$!; sleep 1"
+      ],
+      "criteria": [
+        "Второй flock возвращает 1."
+      ],
+      "hints": [
+        "Определи объект наблюдения: util-linux.",
+        "Advisory lock действует для сотрудничающих процессов."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "flock -n \"$D/lock\" true; echo $?; lslocks"
+        },
+        {
+          "type": "text",
+          "content": "Advisory lock действует для сотрудничающих процессов."
+        }
+      ],
+      "verification": [
+        "Второй flock возвращает 1."
+      ],
+      "cleanup": [
+        "wait \"$P\"; rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация util-linux",
+          "url": "https://www.kernel.org/pub/linux/utils/util-linux/"
+        }
+      ],
+      "rootCause": "Advisory lock действует для сотрудничающих процессов."
+    },
+    {
+      "id": "linux-079",
+      "title": "Поиск ожидания системного вызова",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "strace"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Установи, где блокируется чтение FIFO. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы strace; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); mkfifo \"$D/pipe\""
+      ],
+      "criteria": [
+        "Трасса показывает незавершённый openat до timeout."
+      ],
+      "hints": [
+        "Определи объект наблюдения: strace.",
+        "Открытие FIFO на чтение блокируется до появления писателя."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "timeout 3s strace -e openat cat \"$D/pipe\""
+        },
+        {
+          "type": "text",
+          "content": "Открытие FIFO на чтение блокируется до появления писателя."
+        }
+      ],
+      "verification": [
+        "Трасса показывает незавершённый openat до timeout."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация strace",
+          "url": "https://strace.io/"
+        }
+      ]
+    },
+    {
+      "id": "linux-080",
+      "title": "Сохранение ACL в резервной копии",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "acl"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Перенеси ACL файла в отдельную копию. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы acl; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); touch \"$D/a\"; setfacl -m u:65534:r \"$D/a\""
+      ],
+      "criteria": [
+        "Обе ACL содержат user:65534:r--."
+      ],
+      "hints": [
+        "Определи объект наблюдения: acl.",
+        "GNU cp с preserve=mode сохраняет ACL при поддержке ФС."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cp --preserve=mode \"$D/a\" \"$D/b\"; getfacl -n \"$D/a\" \"$D/b\""
+        },
+        {
+          "type": "text",
+          "content": "GNU cp с preserve=mode сохраняет ACL при поддержке ФС."
+        }
+      ],
+      "verification": [
+        "Обе ACL содержат user:65534:r--."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация acl",
+          "url": "https://man7.org/linux/man-pages/man5/acl.5.html"
+        }
+      ]
+    },
+    {
+      "id": "linux-081",
+      "title": "Диагностика отказа исполнения noexec",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "util-linux"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Сравни прямой запуск скрипта и передачу интерпретатору. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы util-linux; запускай каждый блок в одной оболочке.",
+        "Доступ sudo только в учебной VM. Не подставляй реальные диски вместо учебных образов."
+      ],
+      "initial": [
+        "D=$(mktemp -d); mkdir \"$D/mnt\"; sudo mount -t tmpfs -o size=4M,noexec tmpfs \"$D/mnt\"; printf '#!/bin/sh\\necho ok\\n' | sudo tee \"$D/mnt/run\" >/dev/null; sudo chmod 755 \"$D/mnt/run\""
+      ],
+      "criteria": [
+        "Прямой запуск запрещён, bash выводит ok."
+      ],
+      "hints": [
+        "Определи объект наблюдения: util-linux.",
+        "noexec блокирует exec с mount, но не чтение скрипта интерпретатором."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "\"$D/mnt/run\"; bash \"$D/mnt/run\"; findmnt \"$D/mnt\""
+        },
+        {
+          "type": "text",
+          "content": "noexec блокирует exec с mount, но не чтение скрипта интерпретатором."
+        }
+      ],
+      "verification": [
+        "Прямой запуск запрещён, bash выводит ok."
+      ],
+      "cleanup": [
+        "sudo umount \"$D/mnt\"; rmdir \"$D/mnt\" \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация util-linux",
+          "url": "https://www.kernel.org/pub/linux/utils/util-linux/"
+        }
+      ],
+      "rootCause": "noexec блокирует exec с mount, но не чтение скрипта интерпретатором."
+    },
+    {
+      "id": "linux-082",
+      "title": "Аудит SUID без изменения системы",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "findutils"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Найди SUID-файлы в системном каталоге. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы findutils; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Список либо обоснованное отсутствие файлов; права не изменены."
+      ],
+      "hints": [
+        "Определи объект наблюдения: findutils.",
+        "SUID на исполняемом файле может менять effective UID при exec."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "find /usr/bin -xdev -type f -perm -4000 -printf '%m %u %p\\n'"
+        },
+        {
+          "type": "text",
+          "content": "SUID на исполняемом файле может менять effective UID при exec."
+        }
+      ],
+      "verification": [
+        "Список либо обоснованное отсутствие файлов; права не изменены."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация findutils",
+          "url": "https://www.gnu.org/software/findutils/manual/"
+        }
+      ]
+    },
+    {
+      "id": "linux-083",
+      "title": "Разница между soft и hard limit",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "bash"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Докажи невозможность поднять soft выше hard. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы bash; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Попытка 256 неудачна, soft 64 и hard 128."
+      ],
+      "hints": [
+        "Определи объект наблюдения: bash.",
+        "Непривилегированный процесс не может повысить hard limit; изменения изолированы subshell."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(ulimit -Hn 128; ulimit -Sn 64; ulimit -Sn 256; ulimit -Sn; ulimit -Hn)"
+        },
+        {
+          "type": "text",
+          "content": "Непривилегированный процесс не может повысить hard limit; изменения изолированы subshell."
+        }
+      ],
+      "verification": [
+        "Попытка 256 неудачна, soft 64 и hard 128."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация bash",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "linux-084",
+      "title": "Анализ загрузчика ELF",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "binutils"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Определи путь динамического загрузчика bash. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы binutils; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Указан путь существующего интерпретатора."
+      ],
+      "hints": [
+        "Определи объект наблюдения: binutils.",
+        "PT_INTERP задаёт загрузчик, необходимый для запуска динамического ELF."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "readelf -l /usr/bin/bash | grep 'Requesting program interpreter'"
+        },
+        {
+          "type": "text",
+          "content": "PT_INTERP задаёт загрузчик, необходимый для запуска динамического ELF."
+        }
+      ],
+      "verification": [
+        "Указан путь существующего интерпретатора."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация binutils",
+          "url": "https://sourceware.org/binutils/docs/"
+        }
+      ]
+    },
+    {
+      "id": "linux-085",
+      "title": "Диагностика удалённого executable",
+      "difficulty": "expert",
+      "type": "troubleshooting",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Запусти копию sleep и удали её имя. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); cp /usr/bin/sleep \"$D/run\"; \"$D/run\" 300 & P=$!; sleep 1; rm \"$D/run\""
+      ],
+      "criteria": [
+        "exe содержит deleted, процесс жив."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "Ядро удерживает inode исполняемого файла после unlink."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "readlink /proc/\"$P\"/exe; ps -p \"$P\""
+        },
+        {
+          "type": "text",
+          "content": "Ядро удерживает inode исполняемого файла после unlink."
+        }
+      ],
+      "verification": [
+        "exe содержит deleted, процесс жив."
+      ],
+      "cleanup": [
+        "kill \"$P\"; rmdir \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ],
+      "rootCause": "Ядро удерживает inode исполняемого файла после unlink."
+    },
+    {
+      "id": "linux-086",
+      "title": "Проверка sparse backup",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "coreutils"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Сохрани разреженность файла при копировании. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы coreutils; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); truncate -s 64M \"$D/a\""
+      ],
+      "criteria": [
+        "Размеры равны 67108864, блоков существенно меньше."
+      ],
+      "hints": [
+        "Определи объект наблюдения: coreutils.",
+        "Логический размер и число выделенных 512-байтовых блоков независимы."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cp --sparse=always \"$D/a\" \"$D/b\"; stat -c '%s %b' \"$D/a\" \"$D/b\""
+        },
+        {
+          "type": "text",
+          "content": "Логический размер и число выделенных 512-байтовых блоков независимы."
+        }
+      ],
+      "verification": [
+        "Размеры равны 67108864, блоков существенно меньше."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация coreutils",
+          "url": "https://www.gnu.org/software/coreutils/manual/"
+        }
+      ]
+    },
+    {
+      "id": "linux-087",
+      "title": "Восстановление прав из метаданных",
+      "difficulty": "expert",
+      "type": "practice",
+      "tags": [
+        "coreutils"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Восстанови режим файла по эталону. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы coreutils; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); touch \"$D/ref\" \"$D/data\"; chmod 640 \"$D/ref\"; chmod 777 \"$D/data\""
+      ],
+      "criteria": [
+        "Режим data равен 640."
+      ],
+      "hints": [
+        "Определи объект наблюдения: coreutils.",
+        "Reference копирует режим, не содержимое."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "chmod --reference=\"$D/ref\" \"$D/data\"; stat -c %a \"$D/data\""
+        },
+        {
+          "type": "text",
+          "content": "Reference копирует режим, не содержимое."
+        }
+      ],
+      "verification": [
+        "Режим data равен 640."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация coreutils",
+          "url": "https://www.gnu.org/software/coreutils/manual/"
+        }
+      ]
+    },
+    {
+      "id": "linux-088",
+      "title": "Анализ зависимостей systemd",
+      "difficulty": "master",
+      "type": "practice",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Различи порядок запуска и обязательность зависимости. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Приведён пример каждого найденного отношения либо указано отсутствие."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "After задаёт порядок, Requires и Wants — отношения активации разной силы."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "systemctl show multi-user.target -p Wants -p Requires -p After; systemctl list-dependencies multi-user.target"
+        },
+        {
+          "type": "text",
+          "content": "After задаёт порядок, Requires и Wants — отношения активации разной силы."
+        }
+      ],
+      "verification": [
+        "Приведён пример каждого найденного отношения либо указано отсутствие."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-089",
+      "title": "Диагностика загрузки предыдущего boot",
+      "difficulty": "master",
+      "type": "troubleshooting",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Найди ошибки предыдущей загрузки VM. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "Названы ошибки или доказано отсутствие сохранённого boot."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "Для предыдущего boot нужен сохранённый журнал; отсутствие записей не доказывает отсутствие ошибок."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "journalctl --list-boots; journalctl -b -1 -p err --no-pager"
+        },
+        {
+          "type": "text",
+          "content": "Для предыдущего boot нужен сохранённый журнал; отсутствие записей не доказывает отсутствие ошибок."
+        }
+      ],
+      "verification": [
+        "Названы ошибки или доказано отсутствие сохранённого boot."
+      ],
+      "cleanup": [
+        "Изменений, требующих очистки, нет."
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ],
+      "rootCause": "Для предыдущего boot нужен сохранённый журнал; отсутствие записей не доказывает отсутствие ошибок."
+    },
+    {
+      "id": "linux-090",
+      "title": "Проверка резервного восстановления службы",
+      "difficulty": "master",
+      "type": "practice",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Создай пользовательскую службу, сохрани unit и восстанови после удаления. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "D=$(mktemp -d); printf '[Service]\\nExecStart=/usr/bin/sleep 300\\n' > \"$D/lab-restore.service\"; mkdir -p \"$XDG_RUNTIME_DIR/systemd/user\"; test ! -e \"$XDG_RUNTIME_DIR/systemd/user/lab-restore.service\" || exit 1"
+      ],
+      "criteria": [
+        "Служба active после восстановления из учебной копии."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "Unit хранится отдельно от runtime; daemon-reload перечитывает определения."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cp \"$D/lab-restore.service\" \"$XDG_RUNTIME_DIR/systemd/user/\"; systemctl --user daemon-reload; systemctl --user start lab-restore; systemctl --user is-active lab-restore"
+        },
+        {
+          "type": "text",
+          "content": "Unit хранится отдельно от runtime; daemon-reload перечитывает определения."
+        }
+      ],
+      "verification": [
+        "Служба active после восстановления из учебной копии."
+      ],
+      "cleanup": [
+        "systemctl --user stop lab-restore; rm \"$XDG_RUNTIME_DIR/systemd/user/lab-restore.service\"; systemctl --user daemon-reload; rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-091",
+      "title": "Проект отчёта о состоянии хоста",
+      "difficulty": "master",
+      "type": "project",
+      "tags": [
+        "procps"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Собери воспроизводимый отчёт о CPU, RAM, дисках и службах без секретов. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы procps; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d)"
+      ],
+      "criteria": [
+        "Есть timestamp, load, RAM, ФС и failed units."
+      ],
+      "hints": [
+        "Определи объект наблюдения: procps.",
+        "Отчёт объединяет независимые показатели; не публикуй его без проверки имён устройств и служб."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "{ date -Is; uptime; free -h; df -hT; systemctl --failed --no-pager; } > \"$D/report\"; cat \"$D/report\""
+        },
+        {
+          "type": "text",
+          "content": "Отчёт объединяет независимые показатели; не публикуй его без проверки имён устройств и служб."
+        }
+      ],
+      "verification": [
+        "Есть timestamp, load, RAM, ФС и failed units."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация procps",
+          "url": "https://gitlab.com/procps-ng/procps"
+        }
+      ]
+    },
+    {
+      "id": "linux-092",
+      "title": "Проект проверяемого бэкапа",
+      "difficulty": "master",
+      "type": "project",
+      "tags": [
+        "tar"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Создай архив, контрольную сумму и проведи тестовое восстановление. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы tar; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); mkdir \"$D/src\" \"$D/restore\"; echo payload > \"$D/src/data\""
+      ],
+      "criteria": [
+        "Хеш OK, diff возвращает 0."
+      ],
+      "hints": [
+        "Определи объект наблюдения: tar.",
+        "Успешная запись архива не заменяет проверку восстановления."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "tar -cf \"$D/backup.tar\" -C \"$D/src\" .; (cd \"$D\"; sha256sum backup.tar > SHA256SUMS; sha256sum -c SHA256SUMS); tar -xf \"$D/backup.tar\" -C \"$D/restore\"; diff -r \"$D/src\" \"$D/restore\""
+        },
+        {
+          "type": "text",
+          "content": "Успешная запись архива не заменяет проверку восстановления."
+        }
+      ],
+      "verification": [
+        "Хеш OK, diff возвращает 0."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация tar",
+          "url": "https://www.gnu.org/software/tar/manual/"
+        }
+      ]
+    },
+    {
+      "id": "linux-093",
+      "title": "Проект диагностики деградации сервиса",
+      "difficulty": "master",
+      "type": "project",
+      "tags": [
+        "systemd"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Сопоставь ограничение CPU службы с фактическим потреблением. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы systemd; запускай каждый блок в одной оболочке.",
+        "Работающий systemd и пользовательский менеджер; для cgroup — v2 с нужными делегированными контроллерами. Имена lab-* должны быть свободны."
+      ],
+      "initial": [
+        "Начни с чистой учебной оболочки."
+      ],
+      "criteria": [
+        "За 5 секунд потребление порядка 0.5 CPU-секунды при отсутствии других ограничений."
+      ],
+      "hints": [
+        "Определи объект наблюдения: systemd.",
+        "Разность CPUUsageNSec за интервал показывает потребление; квота объясняет ограничение."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "systemd-run --user --unit=lab-degrade -p CPUQuota=10% timeout 20s bash -c 'while :; do :; done'; systemctl --user show lab-degrade -p CPUQuotaPerSecUSec -p CPUUsageNSec; sleep 5; systemctl --user show lab-degrade -p CPUUsageNSec"
+        },
+        {
+          "type": "text",
+          "content": "Разность CPUUsageNSec за интервал показывает потребление; квота объясняет ограничение."
+        }
+      ],
+      "verification": [
+        "За 5 секунд потребление порядка 0.5 CPU-секунды при отсутствии других ограничений."
+      ],
+      "cleanup": [
+        "systemctl --user stop lab-degrade"
+      ],
+      "resources": [
+        {
+          "title": "Документация systemd",
+          "url": "https://www.freedesktop.org/software/systemd/man/latest/"
+        }
+      ]
+    },
+    {
+      "id": "linux-094",
+      "title": "Проект расследования заполнения диска",
+      "difficulty": "master",
+      "type": "project",
+      "tags": [
+        "e2fsprogs"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Различи заполнение блоков и inode на отдельной ФС. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы e2fsprogs; запускай каждый блок в одной оболочке.",
+        "Доступ sudo только в учебной VM. Не подставляй реальные диски вместо учебных образов."
+      ],
+      "initial": [
+        "D=$(mktemp -d); truncate -s 32M \"$D/disk.img\"; mkfs.ext4 -F \"$D/disk.img\"; mkdir \"$D/mnt\"; sudo mount -o loop \"$D/disk.img\" \"$D/mnt\""
+      ],
+      "criteria": [
+        "ENOSPC, затем доступное место восстановлено."
+      ],
+      "hints": [
+        "Определи объект наблюдения: e2fsprogs.",
+        "Большой файл исчерпывает блоки, а не inode; удаление освобождает место."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo dd if=/dev/zero of=\"$D/mnt/fill\" bs=1M count=40; df -h \"$D/mnt\"; df -i \"$D/mnt\"; sudo du -ah \"$D/mnt\"; sudo rm \"$D/mnt/fill\"; df -h \"$D/mnt\""
+        },
+        {
+          "type": "text",
+          "content": "Большой файл исчерпывает блоки, а не inode; удаление освобождает место."
+        }
+      ],
+      "verification": [
+        "ENOSPC, затем доступное место восстановлено."
+      ],
+      "cleanup": [
+        "sudo umount \"$D/mnt\"; rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация e2fsprogs",
+          "url": "https://e2fsprogs.sourceforge.net/"
+        }
+      ]
+    },
+    {
+      "id": "linux-095",
+      "title": "Проект восстановления повреждённой конфигурации",
+      "difficulty": "master",
+      "type": "project",
+      "tags": [
+        "coreutils"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Реализуй проверку и откат текстовой конфигурации перед публикацией. Зафиксируй фактический результат и объясни механизм Linux.",
+      "requirements": [
+        "GNU/Linux; отдельная одноразовая VM со snapshot; Bash, не fish.",
+        "Установленные утилиты для темы coreutils; запускай каждый блок в одной оболочке."
+      ],
+      "initial": [
+        "D=$(mktemp -d); echo 'PORT=8080' > \"$D/current\"; echo 'PORT=bad' > \"$D/candidate\""
+      ],
+      "criteria": [
+        "Неверный кандидат не опубликован; cmp успешен."
+      ],
+      "hints": [
+        "Определи объект наблюдения: coreutils.",
+        "Проверка формата и диапазона предшествует атомарному rename в пределах ФС."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cp \"$D/current\" \"$D/backup\"; if grep -Eq '^PORT=[0-9]{1,5}$' \"$D/candidate\" && awk -F= '$2>=1 && $2<=65535 {ok=1} END{exit !ok}' \"$D/candidate\"; then mv \"$D/candidate\" \"$D/current\"; fi; cmp \"$D/current\" \"$D/backup\""
+        },
+        {
+          "type": "text",
+          "content": "Проверка формата и диапазона предшествует атомарному rename в пределах ФС."
+        }
+      ],
+      "verification": [
+        "Неверный кандидат не опубликован; cmp успешен."
+      ],
+      "cleanup": [
+        "rm -r -- \"$D\""
+      ],
+      "resources": [
+        {
+          "title": "Документация coreutils",
+          "url": "https://www.gnu.org/software/coreutils/manual/"
+        }
+      ]
+    },
+    {
+      "id": "linux-096",
+      "title": "Load average и загрузка CPU",
+      "difficulty": "expert",
+      "type": "interview",
+      "tags": [
+        "linux-internals"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Почему load average 8 не обязательно означает 800% CPU? Обоснуй ответ и назови способ проверки.",
+      "requirements": [
+        "GNU/Linux; Bash; команды только для наблюдения."
+      ],
+      "criteria": [
+        "Linux учитывает runnable и uninterruptible задачи; сравни load с числом CPU и состояниями D/R."
+      ],
+      "hints": [
+        "Раздели состояние ядра и представление пользовательских утилит."
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "content": "Linux учитывает runnable и uninterruptible задачи; сравни load с числом CPU и состояниями D/R."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "uptime; nproc; ps -eo stat,comm"
+        }
+      ],
+      "keyPoints": [
+        "Linux учитывает runnable и uninterruptible задачи; сравни load с числом CPU и состояниями D/R."
+      ],
+      "category": "Middle",
+      "questionType": "situational",
+      "resources": [
+        {
+          "title": "Linux kernel documentation",
+          "url": "https://docs.kernel.org/"
+        }
+      ]
+    },
+    {
+      "id": "linux-097",
+      "title": "SIGTERM и SIGKILL",
+      "difficulty": "advanced",
+      "type": "interview",
+      "tags": [
+        "linux-internals"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Почему нельзя всегда начинать с SIGKILL? Обоснуй ответ и назови способ проверки.",
+      "requirements": [
+        "GNU/Linux; Bash; команды только для наблюдения."
+      ],
+      "criteria": [
+        "SIGTERM допускает обработку и завершение; SIGKILL не перехватывается, ресурсы приложения могут остаться неконсистентными."
+      ],
+      "hints": [
+        "Раздели состояние ядра и представление пользовательских утилит."
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "content": "SIGTERM допускает обработку и завершение; SIGKILL не перехватывается, ресурсы приложения могут остаться неконсистентными."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "kill -l"
+        }
+      ],
+      "keyPoints": [
+        "SIGTERM допускает обработку и завершение; SIGKILL не перехватывается, ресурсы приложения могут остаться неконсистентными."
+      ],
+      "category": "Middle",
+      "questionType": "situational",
+      "resources": [
+        {
+          "title": "Linux kernel documentation",
+          "url": "https://docs.kernel.org/"
+        }
+      ]
+    },
+    {
+      "id": "linux-098",
+      "title": "Page cache и память",
+      "difficulty": "expert",
+      "type": "interview",
+      "tags": [
+        "linux-internals"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Почему низкий MemFree не является доказательством утечки? Обоснуй ответ и назови способ проверки.",
+      "requirements": [
+        "GNU/Linux; Bash; команды только для наблюдения."
+      ],
+      "criteria": [
+        "Кеш может освобождаться; оцени MemAvailable, RSS/PSS и динамику."
+      ],
+      "hints": [
+        "Раздели состояние ядра и представление пользовательских утилит."
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "content": "Кеш может освобождаться; оцени MemAvailable, RSS/PSS и динамику."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "free -h"
+        }
+      ],
+      "keyPoints": [
+        "Кеш может освобождаться; оцени MemAvailable, RSS/PSS и динамику."
+      ],
+      "category": "Middle",
+      "questionType": "situational",
+      "resources": [
+        {
+          "title": "Linux kernel documentation",
+          "url": "https://docs.kernel.org/"
+        }
+      ]
+    },
+    {
+      "id": "linux-099",
+      "title": "UID и effective UID",
+      "difficulty": "advanced",
+      "type": "interview",
+      "tags": [
+        "linux-internals"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Чем реальный UID отличается от эффективного? Обоснуй ответ и назови способ проверки.",
+      "requirements": [
+        "GNU/Linux; Bash; команды только для наблюдения."
+      ],
+      "criteria": [
+        "Реальный UID идентифицирует инициатора, effective UID участвует в проверках доступа."
+      ],
+      "hints": [
+        "Раздели состояние ядра и представление пользовательских утилит."
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "content": "Реальный UID идентифицирует инициатора, effective UID участвует в проверках доступа."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "grep Uid /proc/$$/status"
+        }
+      ],
+      "keyPoints": [
+        "Реальный UID идентифицирует инициатора, effective UID участвует в проверках доступа."
+      ],
+      "category": "Middle",
+      "questionType": "situational",
+      "resources": [
+        {
+          "title": "Linux kernel documentation",
+          "url": "https://docs.kernel.org/"
+        }
+      ]
+    },
+    {
+      "id": "linux-100",
+      "title": "Mount и superblock",
+      "difficulty": "expert",
+      "type": "interview",
+      "tags": [
+        "linux-internals"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Почему один источник может иметь несколько mount points? Обоснуй ответ и назови способ проверки.",
+      "requirements": [
+        "GNU/Linux; Bash; команды только для наблюдения."
+      ],
+      "criteria": [
+        "Mount связывает дерево ФС с путём в namespace; один superblock может использоваться несколькими mount."
+      ],
+      "hints": [
+        "Раздели состояние ядра и представление пользовательских утилит."
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "content": "Mount связывает дерево ФС с путём в namespace; один superblock может использоваться несколькими mount."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "findmnt"
+        }
+      ],
+      "keyPoints": [
+        "Mount связывает дерево ФС с путём в namespace; один superblock может использоваться несколькими mount."
+      ],
+      "category": "Middle",
+      "questionType": "situational",
+      "resources": [
+        {
+          "title": "Linux kernel documentation",
+          "url": "https://docs.kernel.org/"
+        }
+      ]
+    }
+  ]
+}
