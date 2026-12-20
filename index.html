@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="assets/css/themes.css">
     <link rel="stylesheet" href="assets/css/main.css">
     <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
 
     <script type="module" src="assets/js/app.js"></script>
 </head>
@@ -94,12 +95,119 @@
         </section>
 
         <section class="card activity">
-            <h2>Активность</h2>
+            <div class="section-heading">
+        <h2>Активность за год</h2>
 
-            <div id="activity-grid" class="activity-grid"></div>
+        <span id="activity-summary"
+              class="muted">
+            0 попыток
+        </span>
+    </div>
 
-            <p class="muted">Нет выполненных заданий</p>
+    <div class="activity-scroll">
+        <div class="activity-layout">
+            <div class="activity-weekdays">
+                <span>Пн</span>
+                <span></span>
+                <span>Ср</span>
+                <span></span>
+                <span>Пт</span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <div class="activity-content">
+                <div id="activity-months"
+                     class="activity-months"></div>
+
+                <div id="activity-grid"
+                     class="activity-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="activity-legend">
+        <span class="muted">Меньше</span>
+
+        <span class="activity-cell" data-level="0"></span>
+        <span class="activity-cell" data-level="1"></span>
+        <span class="activity-cell" data-level="2"></span>
+        <span class="activity-cell" data-level="3"></span>
+        <span class="activity-cell" data-level="4"></span>
+
+        <span class="muted">Больше</span>
+    </div>
         </section>
+
+        
+<section class="dashboard-grid">
+    <article class="card dashboard-panel">
+        <h2>Результаты обучения</h2>
+
+        <dl class="metrics-list">
+            <div>
+                <dt>За последние 7 дней</dt>
+                <dd id="stat-week">0</dd>
+            </div>
+
+            <div>
+                <dt>За последние 30 дней</dt>
+                <dd id="stat-month">0</dd>
+            </div>
+
+            <div>
+                <dt>За последние 365 дней</dt>
+                <dd id="stat-year">0</dd>
+            </div>
+
+            <div>
+                <dt>Всего попыток</dt>
+                <dd id="stat-attempts">0</dd>
+            </div>
+
+            <div>
+                <dt>Заданий в процессе</dt>
+                <dd id="stat-in-progress">0</dd>
+            </div>
+
+            <div>
+                <dt>Максимальная серия</dt>
+                <dd id="stat-longest-streak">0</dd>
+            </div>
+
+            <div>
+                <dt>Средняя оценка</dt>
+                <dd id="stat-average-rating">—</dd>
+            </div>
+
+            <div>
+                <dt>Самостоятельность</dt>
+                <dd id="stat-independence">—</dd>
+            </div>
+        </dl>
+    </article>
+
+    <article class="card dashboard-panel">
+        <h2>Прогресс по сложности</h2>
+
+        <div id="difficulty-statistics"
+             class="difficulty-statistics"></div>
+    </article>
+</section>
+
+<section class="card dashboard-panel">
+    <div class="section-heading">
+        <h2>Последняя активность</h2>
+
+        <span class="muted">
+            Последние 10 попыток
+        </span>
+    </div>
+
+    <div id="recent-activity"
+         class="recent-activity"></div>
+</section>
+
 
         <section id="practices">
             <div class="section-heading">

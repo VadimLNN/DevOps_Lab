@@ -1,14 +1,10 @@
-
 import { initTheme } from "./core/theme.js";
 
-import {
-    loadManifest,
-    loadTasks
-} from "./core/content.js";
+import { loadManifest, loadTasks } from "./core/content.js";
 
-import {
-    getStatistics
-} from "./core/progress.js";
+import { getStatistics } from "./core/progress.js";
+
+import { renderDashboard } from "./pages/dashboard.js";
 
 function createTopicCard(topic, tasks) {
     const stats = getStatistics(tasks);
@@ -50,12 +46,7 @@ function createTopicCard(topic, tasks) {
     target.className = "muted";
     target.textContent = `Цель: ${topic.target} заданий`;
 
-    card.append(
-        header,
-        progress,
-        description,
-        target
-    );
+    card.append(header, progress, description, target);
 
     return card;
 }
@@ -65,61 +56,45 @@ function renderTopics(collections) {
     const count = document.querySelector("#topics-count");
 
     const cards = collections.map(({ topic, tasks }) =>
-        createTopicCard(topic, tasks)
+        createTopicCard(topic, tasks),
     );
 
     grid.replaceChildren(...cards);
 
-    count.textContent =
-        `${collections.length} направлений`;
-}
-
-function renderStatistics(tasks) {
-    const stats = getStatistics(tasks);
-
-    document.querySelector("#stat-completed")
-        .textContent = stats.completed;
-
-    document.querySelector("#stat-progress")
-        .textContent = `${stats.percentage}%`;
-}
-
-function renderActivity() {
-    const grid = document.querySelector("#activity-grid");
-    const fragment = document.createDocumentFragment();
-
-    for (let i = 0; i < 53 * 7; i++) {
-        const cell = document.createElement("div");
-
-        cell.className = "activity-cell";
-        cell.dataset.level = "0";
-
-        fragment.append(cell);
-    }
-
-    grid.replaceChildren(fragment);
+    count.textContent = `${collections.length} направлений`;
 }
 
 async function init() {
     initTheme();
-    renderActivity();
 
     try {
         const manifest = await loadManifest();
 
         const collections = await Promise.all(
-            manifest.topics.map(async topic => ({
+            manifest.topics.map(async (topic) => ({
                 topic,
-                tasks: await loadTasks(topic.id)
-            }))
+                tasks: await loadTasks(topic.id),
+            })),
         );
 
-        const allTasks = collections.flatMap(
-            collection => collection.tasks
-        );
+        function refresh() {
+            renderTopics(collections);
+            renderDashboard(collections);
+        }
 
-        renderTopics(collections);
-        renderStatistics(allTasks);
+        refresh();
+
+        window.addEventListener("storage", (event) => {
+            if (event.key === "devops-lab:progress" || event.key === null) {
+                refresh();
+            }
+        });
+
+        window.addEventListener("pageshow", (event) => {
+            if (event.persisted) {
+                refresh();
+            }
+        });
     } catch (error) {
         console.error(error);
 
