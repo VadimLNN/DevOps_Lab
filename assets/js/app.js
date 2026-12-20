@@ -1,24 +1,18 @@
 
 import { initTheme } from "./core/theme.js";
 
-const manifestUrl = new URL(
-    "../../content/manifest.json",
-    import.meta.url
-);
+import {
+    loadManifest,
+    loadTasks
+} from "./core/content.js";
 
-async function loadManifest() {
-    const response = await fetch(manifestUrl);
+import {
+    getStatistics
+} from "./core/progress.js";
 
-    if (!response.ok) {
-        throw new Error(
-            `Manifest loading failed: ${response.status}`
-        );
-    }
+function createTopicCard(topic, tasks) {
+    const stats = getStatistics(tasks);
 
-    return response.json();
-}
-
-function createTopicCard(topic) {
     const card = document.createElement("a");
 
     card.className = "card topic-card";
@@ -41,28 +35,53 @@ function createTopicCard(topic) {
 
     const fill = document.createElement("div");
     fill.className = "progress-fill";
-    fill.style.width = "0%";
+    fill.style.width = `${stats.percentage}%`;
 
     progress.append(fill);
 
     const description = document.createElement("span");
     description.className = "muted";
-    description.textContent = `Цель: ${topic.target} заданий`;
 
-    card.append(header, progress, description);
+    description.textContent = stats.total
+        ? `${stats.completed} / ${stats.total} · ${stats.percentage}%`
+        : "Практикум пока не опубликован";
+
+    const target = document.createElement("span");
+    target.className = "muted";
+    target.textContent = `Цель: ${topic.target} заданий`;
+
+    card.append(
+        header,
+        progress,
+        description,
+        target
+    );
 
     return card;
 }
 
-function renderTopics(topics) {
+function renderTopics(collections) {
     const grid = document.querySelector("#topics-grid");
     const count = document.querySelector("#topics-count");
 
-    const cards = topics.map(createTopicCard);
+    const cards = collections.map(({ topic, tasks }) =>
+        createTopicCard(topic, tasks)
+    );
 
     grid.replaceChildren(...cards);
 
-    count.textContent = `${topics.length} направлений`;
+    count.textContent =
+        `${collections.length} направлений`;
+}
+
+function renderStatistics(tasks) {
+    const stats = getStatistics(tasks);
+
+    document.querySelector("#stat-completed")
+        .textContent = stats.completed;
+
+    document.querySelector("#stat-progress")
+        .textContent = `${stats.percentage}%`;
 }
 
 function renderActivity() {
@@ -88,7 +107,19 @@ async function init() {
     try {
         const manifest = await loadManifest();
 
-        renderTopics(manifest.topics);
+        const collections = await Promise.all(
+            manifest.topics.map(async topic => ({
+                topic,
+                tasks: await loadTasks(topic.id)
+            }))
+        );
+
+        const allTasks = collections.flatMap(
+            collection => collection.tasks
+        );
+
+        renderTopics(collections);
+        renderStatistics(allTasks);
     } catch (error) {
         console.error(error);
 

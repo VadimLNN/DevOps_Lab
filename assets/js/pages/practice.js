@@ -1,4 +1,3 @@
-
 import { initTheme } from "../core/theme.js";
 
 import {
@@ -6,6 +5,15 @@ import {
     loadTopic,
     loadTasks
 } from "../core/content.js";
+
+import {
+    getTaskProgress,
+    setCriterion,
+    markHintUsed,
+    markSolutionUsed,
+    completeTask,
+    restartTask
+} from "../core/progress.js";
 
 const DIFFICULTIES = {
     beginner: "Beginner",
@@ -151,14 +159,27 @@ function createSolution(blocks) {
     return fragment;
 }
 
-function createCriteria(items) {
+function createCriteria(task) {
     const list = el("div", "criteria-list");
+    const progress = getTaskProgress(task.id);
 
-    for (const item of items) {
+    task.criteria.forEach((item, index) => {
         const label = el("label", "criterion");
         const checkbox = el("input");
 
         checkbox.type = "checkbox";
+        checkbox.checked = progress.criteria[index] === true;
+        checkbox.disabled = progress.status === "completed";
+
+        checkbox.addEventListener("change", () => {
+            setCriterion(
+                task.id,
+                index,
+                checkbox.checked
+            );
+
+            refreshTaskCard(task);
+        });
 
         label.append(
             checkbox,
@@ -166,7 +187,7 @@ function createCriteria(items) {
         );
 
         list.append(label);
-    }
+    });
 
     return list;
 }
@@ -206,6 +227,10 @@ function createTaskCard(task) {
 
     card.id = task.id;
 
+    const progress = getTaskProgress(task.id);
+
+    card.dataset.status = progress.status;
+
     const header = el("header", "task-header");
     const heading = el("div");
 
@@ -230,7 +255,23 @@ function createTaskCard(task) {
         el("span", "muted", `~${task.estimatedMinutes} мин`)
     );
 
-    header.append(heading, meta);
+    const statusLabels = {
+    not_started: "Не начато",
+    in_progress: "В процессе",
+    completed: "Выполнено"
+};
+
+const status = el(
+    "span",
+    "task-status",
+    statusLabels[progress.status]
+);
+
+status.dataset.status = progress.status;
+
+meta.append(status);  
+
+  header.append(heading, meta);
 
     const tags = el("div", "task-tags");
 
@@ -260,27 +301,41 @@ function createTaskCard(task) {
         card.append(
             createSection(
                 "Критерии выполнения",
-                createCriteria(task.criteria)
+                createCriteria(task)
             )
         );
     }
 
     if (task.hints?.length) {
-        card.append(
-            createDetails(
-                "Подсказки",
-                createList(task.hints)
-            )
+        const details = createDetails(
+          "Подсказки",
+          createList(task.hints)
         );
+
+        details.addEventListener("toggle", () => {
+          if (details.open) {
+            markHintUsed(task.id);
+            refreshTaskCard(task);
+          }
+        });
+
+        card.append(details);
     }
 
     if (task.solution?.length) {
-        card.append(
-            createDetails(
-                "Решение и объяснение",
-                createSolution(task.solution)
-            )
-        );
+    const details = createDetails(
+        "Решение и объяснение",
+        createSolution(task.solution)
+    );
+
+    details.addEventListener("toggle", () => {
+        if (details.open) {
+            markSolutionUsed(task.id);
+            refreshTaskCard(task);
+        }
+    });
+
+    card.append(details);
     }
 
     if (task.resources?.length) {
@@ -304,6 +359,8 @@ function createTaskCard(task) {
 
     footer.append(permalink);
     card.append(footer);
+
+card.append(createTaskActions(task));
 
     return card;
 }
@@ -363,6 +420,130 @@ function renderTasks() {
         })
     );
 }
+
+
+function refreshTaskCard(task) {
+    const card = taskCards.get(task.id);
+
+    if (!card) return;
+
+    const progress = getTaskProgress(task.id);
+
+    card.dataset.status = progress.status;
+
+    const status = card.querySelector(".task-status");
+
+    if (status) {
+        const labels = {
+            not_started: "Не начато",
+            in_progress: "В процессе",
+            completed: "Выполнено"
+        };
+
+        status.textContent = labels[progress.status];
+        status.dataset.status = progress.status;
+    }
+
+    const button = card.querySelector(".complete-button");
+
+    if (button) {
+        const ready = (task.criteria || [])
+            .every((_, index) =>
+                progress.criteria[index] === true
+            );
+
+        button.disabled = !ready;
+    }
+}
+
+
+function createTaskActions(task) {
+    const wrapper = el("div", "task-actions");
+    const progress = getTaskProgress(task.id);
+
+    if (progress.status === "completed") {
+        const lastAttempt = progress.attempts.at(-1);
+
+        const result = el(
+            "span",
+            "completion-result",
+            `Выполнено · Оценка ${lastAttempt.rating}/5`
+        );
+
+        const restart = el(
+            "button",
+            "button",
+            "Пройти повторно"
+        );
+
+        restart.type = "button";
+
+        restart.addEventListener("click", () => {
+            if (!confirm("Начать новую попытку?")) {
+                return;
+            }
+
+            restartTask(task.id);
+            replaceTaskCard(task);
+        });
+
+        wrapper.append(result, restart);
+
+        return wrapper;
+    }
+
+    const rating = el("select", "field");
+    rating.setAttribute("aria-label", "Самооценка");
+
+    const options = [
+        [1, "1 — Не освоил"],
+        [2, "2 — Сложно"],
+        [3, "3 — Нормально"],
+        [4, "4 — Хорошо"],
+        [5, "5 — Уверенно"]
+    ];
+
+    for (const [value, label] of options) {
+        const option = el("option", "", label);
+
+        option.value = value;
+        rating.append(option);
+    }
+
+    rating.value = "3";
+
+    const button = el(
+        "button",
+        "button complete-button",
+        "Завершить задание"
+    );
+
+    button.type = "button";
+
+    button.disabled = !(task.criteria || [])
+        .every((_, index) =>
+            progress.criteria[index] === true
+        );
+
+    button.addEventListener("click", () => {
+        completeTask(task, Number(rating.value));
+        replaceTaskCard(task);
+    });
+
+    wrapper.append(rating, button);
+
+    return wrapper;
+}
+
+function replaceTaskCard(task) {
+    const oldCard = taskCards.get(task.id);
+    const newCard = createTaskCard(task);
+
+    taskCards.set(task.id, newCard);
+
+    oldCard?.replaceWith(newCard);
+}
+
 
 async function renderNavigation() {
     const manifest = await loadManifest();

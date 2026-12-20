@@ -39,6 +39,10 @@ export async function loadTasks(topicId) {
         throw new Error("Unknown topic");
     }
 
+    if (!topic.published) {
+      return [];
+    }
+
     try {
         const data = await loadJSON(
             `${encodeURIComponent(topicId)}/tasks.json`
