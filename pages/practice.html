@@ -3,13 +3,18 @@
 <html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Практикум | DevOps Lab</title>
 
     <link rel="stylesheet" href="../assets/css/themes.css">
     <link rel="stylesheet" href="../assets/css/main.css">
     <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/practice.css">
+
+    <script type="module"
+            src="../assets/js/pages/practice.js"></script>
 </head>
 <body>
     <aside class="sidebar">
@@ -18,49 +23,87 @@
             DevOps Lab
         </a>
 
-        <a class="nav-link" href="../index.html">
-            ← На главную
-        </a>
+        <nav class="navigation">
+            <span class="nav-label">WORKSPACE</span>
+
+            <a class="nav-link" href="../index.html">
+                Главная
+            </a>
+
+            <a class="nav-link"
+               href="../index.html#practices">
+                Все практикумы
+            </a>
+
+            <span class="nav-label">TECHNOLOGIES</span>
+
+            <div id="topic-navigation"
+                 class="navigation"></div>
+        </nav>
     </aside>
 
     <main class="workspace">
-        <h1 id="topic-title">Практикум</h1>
+        <header class="topbar">
+            <a href="../index.html">← На главную</a>
 
-        <article class="card">
-            <p class="muted">
-                Практикум пока не опубликован.
-            </p>
-        </article>
+            <button id="theme-toggle"
+                    class="button"
+                    type="button">
+                Тема
+            </button>
+        </header>
+
+        <section class="page-heading">
+            <h1 id="topic-title">Практикум</h1>
+            <p id="topic-description" class="muted"></p>
+        </section>
+
+        <section class="card filters">
+            <input id="task-search"
+                   class="field"
+                   type="search"
+                   aria-label="Поиск заданий"
+                   placeholder="Поиск заданий...">
+
+            <select id="difficulty-filter"
+                    class="field"
+                    aria-label="Сложность">
+                <option value="all">Любая сложность</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+                <option value="expert">Expert</option>
+                <option value="master">Master</option>
+            </select>
+
+            <select id="type-filter"
+                    class="field"
+                    aria-label="Тип задания">
+                <option value="all">Все типы</option>
+                <option value="practice">Практика</option>
+                <option value="troubleshooting">
+                    Troubleshooting
+                </option>
+                <option value="project">Проект</option>
+                <option value="interview">Собеседование</option>
+                <option value="command">CLI Trainer</option>
+            </select>
+        </section>
+
+        <div class="section-heading">
+            <h2>Задания</h2>
+            <span id="tasks-count" class="muted"></span>
+        </div>
+
+        <section id="tasks-list"
+                 class="tasks-list"
+                 aria-live="polite">
+            Загрузка...
+        </section>
+
+        <footer class="footer muted">
+            DevOps Lab · Practice Engine
+        </footer>
     </main>
-
-    <script type="module">
-        import { initTheme } from "../assets/js/core/theme.js";
-
-        initTheme();
-
-        const params = new URLSearchParams(location.search);
-        const topicId = params.get("topic");
-
-        try {
-            const response = await fetch("../content/manifest.json");
-
-            if (!response.ok) {
-                throw new Error("Manifest loading failed");
-            }
-
-            const manifest = await response.json();
-
-            const topic = manifest.topics.find(
-                item => item.id === topicId
-            );
-
-            document.querySelector("#topic-title").textContent =
-                topic ? topic.title : "Практикум не найден";
-        } catch (error) {
-            console.error(error);
-            document.querySelector("#topic-title").textContent =
-                "Ошибка загрузки практикума";
-        }
-    </script>
 </body>
 </html>

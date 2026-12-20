@@ -1,0 +1,89 @@
+
+{
+  "version": 1,
+  "topic": "git",
+  "tasks": [
+    {
+      "id": "git-001",
+      "title": "Создание локального репозитория",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": ["init", "commit", "status"],
+      "estimatedMinutes": 10,
+      "description": "Создай отдельный учебный репозиторий. Добавь README.md, выполни первоначальный коммит и проверь состояние рабочего дерева.",
+      "requirements": [
+        "Установленный Git",
+        "Настроенные user.name и user.email"
+      ],
+      "criteria": [
+        "Репозиторий успешно инициализирован",
+        "Создан файл README.md",
+        "В истории присутствует один коммит",
+        "Рабочее дерево чистое"
+      ],
+      "hints": [
+        "Используй git init для инициализации.",
+        "Перед коммитом добавь файл в staging area."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "mkdir -p /tmp/git-lab-001\ncd /tmp/git-lab-001\ngit init\nprintf '# Git Lab\\n' > README.md\ngit add README.md\ngit commit -m \"chore: initialize repository\"\ngit status\ngit log --oneline"
+        },
+        {
+          "type": "text",
+          "content": "git add помещает изменения в индекс. git commit сохраняет состояние индекса в истории репозитория."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Git Basics",
+          "url": "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository"
+        }
+      ]
+    },
+    {
+      "id": "git-002",
+      "title": "Восстановление потерянного коммита",
+      "difficulty": "advanced",
+      "type": "troubleshooting",
+      "tags": ["reflog", "reset", "recovery"],
+      "estimatedMinutes": 20,
+      "description": "В отдельном учебном репозитории создай несколько коммитов. Выполни git reset --hard HEAD~1, после чего восстанови потерянный коммит без использования удалённого репозитория.",
+      "requirements": [
+        "Понимание HEAD",
+        "Знание git reset",
+        "Отдельный учебный репозиторий"
+      ],
+      "criteria": [
+        "Создано не менее трёх коммитов",
+        "Последний коммит удалён из текущей ветки",
+        "Найден хеш потерянного коммита",
+        "Создана ветка с восстановленным коммитом",
+        "Содержимое потерянного коммита восстановлено"
+      ],
+      "hints": [
+        "Git хранит историю перемещений HEAD.",
+        "Изучи вывод git reflog."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "git reflog\ngit branch recovered <commit-hash>\ngit switch recovered\ngit log --oneline"
+        },
+        {
+          "type": "text",
+          "content": "Reflog позволяет найти коммиты, которые больше не достижимы из текущей ветки. Восстановление через новую ветку сохраняет текущее состояние исходной ветки."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Git Reflog",
+          "url": "https://git-scm.com/docs/git-reflog"
+        }
+      ]
+    }
+  ]
+}

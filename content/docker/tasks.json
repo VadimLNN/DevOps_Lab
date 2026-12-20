@@ -1,0 +1,50 @@
+
+{
+  "version": 1,
+  "topic": "docker",
+  "tasks": [
+    {
+      "id": "docker-001",
+      "title": "Запуск Nginx в контейнере",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": ["run", "ports", "nginx"],
+      "estimatedMinutes": 10,
+      "description": "Запусти контейнер Nginx в фоновом режиме. Опубликуй HTTP-порт контейнера на локальном порту 8081 и проверь доступность сервиса.",
+      "requirements": [
+        "Установленный Docker",
+        "Запущенный Docker daemon",
+        "Свободный порт 8081"
+      ],
+      "criteria": [
+        "Контейнер работает в фоновом режиме",
+        "Контейнер имеет имя lab-nginx",
+        "HTTP-сервис доступен через localhost:8081",
+        "Получен HTTP-ответ 200",
+        "После проверки контейнер удалён"
+      ],
+      "hints": [
+        "Используй флаг -d.",
+        "Для публикации порта используется -p.",
+        "Проверь доступность сервиса через curl."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "docker run -d --name lab-nginx -p 127.0.0.1:8081:80 nginx:alpine\ndocker ps\ncurl -I http://localhost:8081\ndocker rm -f lab-nginx"
+        },
+        {
+          "type": "text",
+          "content": "Публикация порта связывает порт хоста с портом контейнера. Привязка к 127.0.0.1 ограничивает доступ локальной машиной."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Docker Run",
+          "url": "https://docs.docker.com/reference/cli/docker/container/run/"
+        }
+      ]
+    }
+  ]
+}
