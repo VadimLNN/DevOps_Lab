@@ -4,7 +4,7 @@ import { loadManifest, loadTasks } from "./core/content.js";
 
 import { getStatistics } from "./core/progress.js";
 
-import { renderDashboard } from "./pages/dashboard.js";
+import { renderDashboard, renderDailyWidget } from "./pages/dashboard.js";
 
 function createTopicCard(topic, tasks) {
     const stats = getStatistics(tasks);
@@ -80,6 +80,7 @@ async function init() {
         function refresh() {
             renderTopics(collections);
             renderDashboard(collections);
+            renderDailyWidget(collections);
         }
 
         refresh();
@@ -101,6 +102,16 @@ async function init() {
         document.querySelector("#topics-grid").textContent =
             "Не удалось загрузить каталог практикумов.";
     }
+
+    window.addEventListener("storage", (event) => {
+        if (
+            event.key === "devops-lab:progress" ||
+            event.key === "devops-lab:daily" ||
+            event.key === null
+        ) {
+            refresh();
+        }
+    });
 }
 
 init();

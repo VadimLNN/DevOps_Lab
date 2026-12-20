@@ -1,109 +1,98 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru" data-theme="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Практикум | DevOps Lab</title>
+        <title>Практикум | DevOps Lab</title>
 
-    <link rel="stylesheet" href="../assets/css/themes.css">
-    <link rel="stylesheet" href="../assets/css/main.css">
-    <link rel="stylesheet" href="../assets/css/components.css">
-    <link rel="stylesheet" href="../assets/css/practice.css">
+        <link rel="stylesheet" href="../assets/css/themes.css" />
+        <link rel="stylesheet" href="../assets/css/main.css" />
+        <link rel="stylesheet" href="../assets/css/components.css" />
+        <link rel="stylesheet" href="../assets/css/practice.css" />
 
-    <script type="module"
-            src="../assets/js/pages/practice.js"></script>
-</head>
-<body>
-    <aside class="sidebar">
-        <a class="brand" href="../index.html">
-            <span class="brand-icon">&gt;_</span>
-            DevOps Lab
-        </a>
-
-        <nav class="navigation">
-            <span class="nav-label">WORKSPACE</span>
-
-            <a class="nav-link" href="../index.html">
-                Главная
+        <script type="module" src="../assets/js/pages/practice.js"></script>
+    </head>
+    <body>
+        <aside class="sidebar">
+            <a class="brand" href="../index.html">
+                <span class="brand-icon">&gt;_</span>
+                DevOps Lab
             </a>
 
-            <a class="nav-link"
-               href="../index.html#practices">
-                Все практикумы
-            </a>
+            <nav class="navigation">
+                <span class="nav-label">WORKSPACE</span>
 
-            <span class="nav-label">TECHNOLOGIES</span>
+                <a class="nav-link" href="../index.html"> Главная </a>
 
-            <div id="topic-navigation"
-                 class="navigation"></div>
-        </nav>
-    </aside>
+                <a class="nav-link" href="../index.html#practices">
+                    Все практикумы
+                </a>
 
-    <main class="workspace">
-        <header class="topbar">
-            <a href="../index.html">← На главную</a>
+                <a class="nav-link" href="./daily.html"> Задания дня </a>
 
-            <button id="theme-toggle"
-                    class="button"
-                    type="button">
-                Тема
-            </button>
-        </header>
+                <span class="nav-label">TECHNOLOGIES</span>
 
-        <section class="page-heading">
-            <h1 id="topic-title">Практикум</h1>
-            <p id="topic-description" class="muted"></p>
-        </section>
+                <div id="topic-navigation" class="navigation"></div>
+            </nav>
+        </aside>
 
-        <section class="card filters">
-            <input id="task-search"
-                   class="field"
-                   type="search"
-                   aria-label="Поиск заданий"
-                   placeholder="Поиск заданий...">
+        <main class="workspace">
+            <header class="topbar">
+                <a href="../index.html">← На главную</a>
 
-            <select id="difficulty-filter"
+                <button id="theme-toggle" class="button" type="button">
+                    Тема
+                </button>
+            </header>
+
+            <section class="page-heading">
+                <h1 id="topic-title">Практикум</h1>
+                <p id="topic-description" class="muted"></p>
+            </section>
+
+            <section class="card filters">
+                <input
+                    id="task-search"
                     class="field"
-                    aria-label="Сложность">
-                <option value="all">Любая сложность</option>
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-                <option value="expert">Expert</option>
-                <option value="master">Master</option>
-            </select>
+                    type="search"
+                    aria-label="Поиск заданий"
+                    placeholder="Поиск заданий..."
+                />
 
-            <select id="type-filter"
+                <select
+                    id="difficulty-filter"
                     class="field"
-                    aria-label="Тип задания">
-                <option value="all">Все типы</option>
-                <option value="practice">Практика</option>
-                <option value="troubleshooting">
-                    Troubleshooting
-                </option>
-                <option value="project">Проект</option>
-                <option value="interview">Собеседование</option>
-                <option value="command">CLI Trainer</option>
-            </select>
-        </section>
+                    aria-label="Сложность"
+                >
+                    <option value="all">Любая сложность</option>
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                    <option value="expert">Expert</option>
+                    <option value="master">Master</option>
+                </select>
 
-        <div class="section-heading">
-            <h2>Задания</h2>
-            <span id="tasks-count" class="muted"></span>
-        </div>
+                <select id="type-filter" class="field" aria-label="Тип задания">
+                    <option value="all">Все типы</option>
+                    <option value="practice">Практика</option>
+                    <option value="troubleshooting">Troubleshooting</option>
+                    <option value="project">Проект</option>
+                    <option value="interview">Собеседование</option>
+                    <option value="command">CLI Trainer</option>
+                </select>
+            </section>
 
-        <section id="tasks-list"
-                 class="tasks-list"
-                 aria-live="polite">
-            Загрузка...
-        </section>
+            <div class="section-heading">
+                <h2>Задания</h2>
+                <span id="tasks-count" class="muted"></span>
+            </div>
 
-        <footer class="footer muted">
-            DevOps Lab · Practice Engine
-        </footer>
-    </main>
-</body>
+            <section id="tasks-list" class="tasks-list" aria-live="polite">
+                Загрузка...
+            </section>
+
+            <footer class="footer muted">DevOps Lab · Practice Engine</footer>
+        </main>
+    </body>
 </html>

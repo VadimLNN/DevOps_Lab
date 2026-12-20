@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Задания дня | DevOps Lab</title>
+
+    <link rel="stylesheet" href="../assets/css/themes.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/daily.css">
+
+    <script type="module"
+            src="../assets/js/pages/daily.js"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="../index.html">
+            <span class="brand-icon">&gt;_</span>
+            DevOps Lab
+        </a>
+
+        <nav class="navigation">
+            <span class="nav-label">WORKSPACE</span>
+
+            <a class="nav-link" href="../index.html">
+                Главная
+            </a>
+
+            <a class="nav-link"
+               href="../index.html#practices">
+                Практикумы
+            </a>
+
+            <a class="nav-link active" href="./daily.html">
+                Задания дня
+            </a>
+
+            <span class="nav-link disabled">Roadmap</span>
+            <span class="nav-link disabled">Статистика</span>
+
+            <span class="nav-label">TRAINING</span>
+
+            <span class="nav-link disabled">
+                Troubleshooting
+            </span>
+
+            <span class="nav-link disabled">Экзамен</span>
+            <span class="nav-link disabled">Собеседования</span>
+            <span class="nav-link disabled">CLI Trainer</span>
+        </nav>
+    </aside>
+
+    <main class="workspace">
+        <header class="topbar">
+            <a href="../index.html">← На главную</a>
+
+            <button id="theme-toggle"
+                    type="button"
+                    class="button">
+                Тема
+            </button>
+        </header>
+
+        <section class="page-heading">
+            <h1>Задания дня</h1>
+            <p id="daily-date" class="muted"></p>
+        </section>
+
+        <section class="stats-grid">
+            <article class="card">
+                <span class="muted">Всего заданий</span>
+                <strong id="daily-total"
+                        class="stat-value">0</strong>
+            </article>
+
+            <article class="card">
+                <span class="muted">Выполнено</span>
+                <strong id="daily-completed"
+                        class="stat-value">0</strong>
+            </article>
+
+            <article class="card">
+                <span class="muted">Осталось</span>
+                <strong id="daily-remaining"
+                        class="stat-value">0</strong>
+            </article>
+
+            <article class="card">
+                <span class="muted">Прогресс</span>
+                <strong id="daily-percentage"
+                        class="stat-value">0%</strong>
+            </article>
+        </section>
+
+        <section class="card daily-progress">
+            <div class="section-heading">
+                <h2>Цель дня</h2>
+                <span id="daily-progress-label"
+                      class="muted"></span>
+            </div>
+
+            <div class="progress-bar">
+                <div id="daily-progress-fill"
+                     class="progress-fill"></div>
+            </div>
+
+            <p id="daily-message" class="muted"></p>
+        </section>
+
+        <section id="daily-list"
+                 class="daily-list"
+                 aria-live="polite">
+            Загрузка...
+        </section>
+
+        <section class="card daily-history">
+            <h2>История ежедневных подборок</h2>
+
+            <div id="daily-history-list"></div>
+        </section>
+
+        <footer class="footer muted">
+            DevOps Lab · Daily Tasks
+        </footer>
+    </main>
+</body>
+</html>

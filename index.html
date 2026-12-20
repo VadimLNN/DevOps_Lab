@@ -1,226 +1,240 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru" data-theme="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>DevOps Lab</title>
+        <title>DevOps Lab</title>
 
-    <link rel="stylesheet" href="assets/css/themes.css">
-    <link rel="stylesheet" href="assets/css/main.css">
-    <link rel="stylesheet" href="assets/css/components.css">
-    <link rel="stylesheet" href="assets/css/dashboard.css">
+        <link rel="stylesheet" href="assets/css/themes.css" />
+        <link rel="stylesheet" href="assets/css/main.css" />
+        <link rel="stylesheet" href="assets/css/components.css" />
+        <link rel="stylesheet" href="assets/css/dashboard.css" />
 
-    <script type="module" src="assets/js/app.js"></script>
-</head>
-<body>
-    <aside class="sidebar">
-        <a class="brand" href="./index.html">
-            <span class="brand-icon">&gt;_</span>
-            DevOps Lab
-        </a>
-
-        <nav class="navigation">
-            <span class="nav-label">WORKSPACE</span>
-
-            <a class="nav-link active" href="./index.html">
-                Главная
+        <script type="module" src="assets/js/app.js"></script>
+    </head>
+    <body>
+        <aside class="sidebar">
+            <a class="brand" href="./index.html">
+                <span class="brand-icon">&gt;_</span>
+                DevOps Lab
             </a>
 
-            <a class="nav-link" href="#practices">
-                Практикумы
-            </a>
+            <nav class="navigation">
+                <span class="nav-label">WORKSPACE</span>
 
-            <span class="nav-link disabled">Задания дня</span>
-            <span class="nav-link disabled">Roadmap</span>
-            <span class="nav-link disabled">Статистика</span>
+                <a class="nav-link active" href="./index.html"> Главная </a>
 
-            <span class="nav-label">TRAINING</span>
+                <a class="nav-link" href="#practices"> Практикумы </a>
 
-            <span class="nav-link disabled">Troubleshooting</span>
-            <span class="nav-link disabled">Экзамен</span>
-            <span class="nav-link disabled">Собеседования</span>
-            <span class="nav-link disabled">CLI Trainer</span>
-        </nav>
+                <a class="nav-link" href="pages/daily.html"> Задания дня </a>
+                <span class="nav-link disabled">Roadmap</span>
+                <span class="nav-link disabled">Статистика</span>
 
-        <div class="sidebar-footer">
-            <a href="https://github.com/VadimLNN/DevOps_Lab"
-               target="_blank"
-               rel="noopener noreferrer">
-                GitHub
-            </a>
-        </div>
-    </aside>
+                <span class="nav-label">TRAINING</span>
 
-    <main class="workspace">
-        <header class="topbar">
-            <span class="muted">Workspace / Dashboard</span>
+                <span class="nav-link disabled">Troubleshooting</span>
+                <span class="nav-link disabled">Экзамен</span>
+                <span class="nav-link disabled">Собеседования</span>
+                <span class="nav-link disabled">CLI Trainer</span>
+            </nav>
 
-            <button id="theme-toggle"
+            <div class="sidebar-footer">
+                <a
+                    href="https://github.com/VadimLNN/DevOps_Lab"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    GitHub
+                </a>
+            </div>
+        </aside>
+
+        <main class="workspace">
+            <header class="topbar">
+                <span class="muted">Workspace / Dashboard</span>
+
+                <button
+                    id="theme-toggle"
                     type="button"
                     class="button"
-                    aria-label="Переключить тему">
-                Тема
-            </button>
-        </header>
+                    aria-label="Переключить тему"
+                >
+                    Тема
+                </button>
+            </header>
 
-        <section class="page-heading">
-            <h1>Dashboard</h1>
-            <p class="muted">
-                Персональная среда практической подготовки
-            </p>
-        </section>
+            <section class="page-heading">
+                <h1>Dashboard</h1>
+                <p class="muted">Персональная среда практической подготовки</p>
+            </section>
 
-        <section class="stats-grid">
-            <article class="card">
-                <span class="muted">Выполнено заданий</span>
-                <strong id="stat-completed" class="stat-value">0</strong>
-            </article>
+            <section class="stats-grid">
+                <article class="card">
+                    <span class="muted">Выполнено заданий</span>
+                    <strong id="stat-completed" class="stat-value">0</strong>
+                </article>
 
-            <article class="card">
-                <span class="muted">Активных дней</span>
-                <strong id="stat-active-days" class="stat-value">0</strong>
-            </article>
+                <article class="card">
+                    <span class="muted">Активных дней</span>
+                    <strong id="stat-active-days" class="stat-value">0</strong>
+                </article>
 
-            <article class="card">
-                <span class="muted">Текущая серия</span>
-                <strong id="stat-streak" class="stat-value">0</strong>
-            </article>
+                <article class="card">
+                    <span class="muted">Текущая серия</span>
+                    <strong id="stat-streak" class="stat-value">0</strong>
+                </article>
 
-            <article class="card">
-                <span class="muted">Общий прогресс</span>
-                <strong id="stat-progress" class="stat-value">0%</strong>
-            </article>
-        </section>
+                <article class="card">
+                    <span class="muted">Общий прогресс</span>
+                    <strong id="stat-progress" class="stat-value">0%</strong>
+                </article>
+            </section>
 
-        <section class="card activity">
-            <div class="section-heading">
-        <h2>Активность за год</h2>
+            <section class="card activity">
+                <div class="section-heading">
+                    <h2>Активность за год</h2>
 
-        <span id="activity-summary"
-              class="muted">
-            0 попыток
-        </span>
-    </div>
+                    <span id="activity-summary" class="muted"> 0 попыток </span>
+                </div>
 
-    <div class="activity-scroll">
-        <div class="activity-layout">
-            <div class="activity-weekdays">
-                <span>Пн</span>
-                <span></span>
-                <span>Ср</span>
-                <span></span>
-                <span>Пт</span>
-                <span></span>
-                <span></span>
-            </div>
+                <div class="activity-scroll">
+                    <div class="activity-layout">
+                        <div class="activity-weekdays">
+                            <span>Пн</span>
+                            <span></span>
+                            <span>Ср</span>
+                            <span></span>
+                            <span>Пт</span>
+                            <span></span>
+                            <span></span>
+                        </div>
 
-            <div class="activity-content">
-                <div id="activity-months"
-                     class="activity-months"></div>
+                        <div class="activity-content">
+                            <div
+                                id="activity-months"
+                                class="activity-months"
+                            ></div>
 
-                <div id="activity-grid"
-                     class="activity-grid"></div>
-            </div>
-        </div>
-    </div>
+                            <div id="activity-grid" class="activity-grid"></div>
+                        </div>
+                    </div>
+                </div>
 
-    <div class="activity-legend">
-        <span class="muted">Меньше</span>
+                <div class="activity-legend">
+                    <span class="muted">Меньше</span>
 
-        <span class="activity-cell" data-level="0"></span>
-        <span class="activity-cell" data-level="1"></span>
-        <span class="activity-cell" data-level="2"></span>
-        <span class="activity-cell" data-level="3"></span>
-        <span class="activity-cell" data-level="4"></span>
+                    <span class="activity-cell" data-level="0"></span>
+                    <span class="activity-cell" data-level="1"></span>
+                    <span class="activity-cell" data-level="2"></span>
+                    <span class="activity-cell" data-level="3"></span>
+                    <span class="activity-cell" data-level="4"></span>
 
-        <span class="muted">Больше</span>
-    </div>
-        </section>
+                    <span class="muted">Больше</span>
+                </div>
+            </section>
 
-        
-<section class="dashboard-grid">
-    <article class="card dashboard-panel">
-        <h2>Результаты обучения</h2>
+            <section class="dashboard-grid">
+                <article class="card dashboard-panel">
+                    <h2>Результаты обучения</h2>
 
-        <dl class="metrics-list">
-            <div>
-                <dt>За последние 7 дней</dt>
-                <dd id="stat-week">0</dd>
-            </div>
+                    <dl class="metrics-list">
+                        <div>
+                            <dt>За последние 7 дней</dt>
+                            <dd id="stat-week">0</dd>
+                        </div>
 
-            <div>
-                <dt>За последние 30 дней</dt>
-                <dd id="stat-month">0</dd>
-            </div>
+                        <div>
+                            <dt>За последние 30 дней</dt>
+                            <dd id="stat-month">0</dd>
+                        </div>
 
-            <div>
-                <dt>За последние 365 дней</dt>
-                <dd id="stat-year">0</dd>
-            </div>
+                        <div>
+                            <dt>За последние 365 дней</dt>
+                            <dd id="stat-year">0</dd>
+                        </div>
 
-            <div>
-                <dt>Всего попыток</dt>
-                <dd id="stat-attempts">0</dd>
-            </div>
+                        <div>
+                            <dt>Всего попыток</dt>
+                            <dd id="stat-attempts">0</dd>
+                        </div>
 
-            <div>
-                <dt>Заданий в процессе</dt>
-                <dd id="stat-in-progress">0</dd>
-            </div>
+                        <div>
+                            <dt>Заданий в процессе</dt>
+                            <dd id="stat-in-progress">0</dd>
+                        </div>
 
-            <div>
-                <dt>Максимальная серия</dt>
-                <dd id="stat-longest-streak">0</dd>
-            </div>
+                        <div>
+                            <dt>Максимальная серия</dt>
+                            <dd id="stat-longest-streak">0</dd>
+                        </div>
 
-            <div>
-                <dt>Средняя оценка</dt>
-                <dd id="stat-average-rating">—</dd>
-            </div>
+                        <div>
+                            <dt>Средняя оценка</dt>
+                            <dd id="stat-average-rating">—</dd>
+                        </div>
 
-            <div>
-                <dt>Самостоятельность</dt>
-                <dd id="stat-independence">—</dd>
-            </div>
-        </dl>
-    </article>
+                        <div>
+                            <dt>Самостоятельность</dt>
+                            <dd id="stat-independence">—</dd>
+                        </div>
+                    </dl>
+                </article>
 
-    <article class="card dashboard-panel">
-        <h2>Прогресс по сложности</h2>
+                <article class="card dashboard-panel">
+                    <h2>Прогресс по сложности</h2>
 
-        <div id="difficulty-statistics"
-             class="difficulty-statistics"></div>
-    </article>
-</section>
+                    <div
+                        id="difficulty-statistics"
+                        class="difficulty-statistics"
+                    ></div>
+                </article>
+            </section>
 
-<section class="card dashboard-panel">
-    <div class="section-heading">
-        <h2>Последняя активность</h2>
+            <section class="card daily-widget">
+                <div class="section-heading">
+                    <h2>Задания дня</h2>
 
-        <span class="muted">
-            Последние 10 попыток
-        </span>
-    </div>
+                    <a class="button" href="pages/daily.html"> Перейти </a>
+                </div>
 
-    <div id="recent-activity"
-         class="recent-activity"></div>
-</section>
+                <div class="daily-widget-content">
+                    <strong id="daily-widget-count" class="stat-value">
+                        0 / 0
+                    </strong>
 
+                    <span id="daily-widget-percentage" class="muted"> 0% </span>
+                </div>
 
-        <section id="practices">
-            <div class="section-heading">
-                <h2>Практикумы</h2>
-                <span id="topics-count" class="muted"></span>
-            </div>
+                <div class="progress-bar">
+                    <div id="daily-widget-fill" class="progress-fill"></div>
+                </div>
 
-            <div id="topics-grid" class="topics-grid"></div>
-        </section>
+                <p id="daily-widget-message" class="muted">Загрузка...</p>
+            </section>
 
-        <footer class="footer muted">
-            DevOps Lab · Personal Learning Platform
-        </footer>
-    </main>
-</body>
+            <section class="card dashboard-panel">
+                <div class="section-heading">
+                    <h2>Последняя активность</h2>
+
+                    <span class="muted"> Последние 10 попыток </span>
+                </div>
+
+                <div id="recent-activity" class="recent-activity"></div>
+            </section>
+
+            <section id="practices">
+                <div class="section-heading">
+                    <h2>Практикумы</h2>
+                    <span id="topics-count" class="muted"></span>
+                </div>
+
+                <div id="topics-grid" class="topics-grid"></div>
+            </section>
+
+            <footer class="footer muted">
+                DevOps Lab · Personal Learning Platform
+            </footer>
+        </main>
+    </body>
 </html>

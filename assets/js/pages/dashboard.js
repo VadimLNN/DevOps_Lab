@@ -1,29 +1,35 @@
+import { getCalendar } from "../core/activity.js";
 
-import {
-    getCalendar
-} from "../core/activity.js";
+import { getDashboardStatistics } from "../core/statistics.js";
 
-import {
-    getDashboardStatistics
-} from "../core/statistics.js";
+import { getDaily, getDailyStatistics } from "../core/daily.js";
 
 const MONTHS = [
-    "Янв", "Фев", "Мар", "Апр",
-    "Май", "Июн", "Июл", "Авг",
-    "Сен", "Окт", "Ноя", "Дек"
+    "Янв",
+    "Фев",
+    "Мар",
+    "Апр",
+    "Май",
+    "Июн",
+    "Июл",
+    "Авг",
+    "Сен",
+    "Окт",
+    "Ноя",
+    "Дек",
 ];
 
 const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
     day: "numeric",
     month: "long",
-    year: "numeric"
+    year: "numeric",
 });
 
 const timeFormatter = new Intl.DateTimeFormat("ru-RU", {
     day: "numeric",
     month: "short",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
 });
 
 function el(tag, className = "", text = "") {
@@ -66,8 +72,7 @@ function renderMetrics(stats) {
                 ? "—"
                 : `${stats.independentPercentage}%`,
 
-        "activity-summary":
-            `Попыток за год: ${stats.year}`
+        "activity-summary": `Попыток за год: ${stats.year}`,
     };
 
     for (const [id, value] of Object.entries(values)) {
@@ -96,13 +101,10 @@ function renderCalendar(activity) {
         if (cell.outside) {
             node.classList.add("outside");
         } else {
-            const date = new Date(
-                `${cell.date}T12:00:00`
-            );
+            const date = new Date(`${cell.date}T12:00:00`);
 
             const label =
-                `${dateFormatter.format(date)} — ` +
-                `попыток: ${cell.count}`;
+                `${dateFormatter.format(date)} — ` + `попыток: ${cell.count}`;
 
             node.title = label;
             node.setAttribute("aria-label", label);
@@ -111,18 +113,10 @@ function renderCalendar(activity) {
             const month = date.getMonth();
             const column = Math.floor(index / 7);
 
-            if (
-                month !== previousMonth &&
-                column - previousColumn >= 3
-            ) {
-                const monthLabel = el(
-                    "span",
-                    "activity-month",
-                    MONTHS[month]
-                );
+            if (month !== previousMonth && column - previousColumn >= 3) {
+                const monthLabel = el("span", "activity-month", MONTHS[month]);
 
-                monthLabel.style.left =
-                    `${column * 14}px`;
+                monthLabel.style.left = `${column * 14}px`;
 
                 monthFragment.append(monthLabel);
 
@@ -139,11 +133,9 @@ function renderCalendar(activity) {
 }
 
 function renderDifficulties(difficulties) {
-    const container = document.getElementById(
-        "difficulty-statistics"
-    );
+    const container = document.getElementById("difficulty-statistics");
 
-    const rows = difficulties.map(item => {
+    const rows = difficulties.map((item) => {
         const row = el("div", "difficulty-row");
 
         row.dataset.difficulty = item.difficulty;
@@ -151,16 +143,11 @@ function renderDifficulties(difficulties) {
         const header = el("div", "difficulty-header");
 
         const title =
-            item.difficulty[0].toUpperCase() +
-            item.difficulty.slice(1);
+            item.difficulty[0].toUpperCase() + item.difficulty.slice(1);
 
         header.append(
             el("span", "", title),
-            el(
-                "span",
-                "muted",
-                `${item.completed} / ${item.total}`
-            )
+            el("span", "muted", `${item.completed} / ${item.total}`),
         );
 
         const bar = el("div", "progress-bar");
@@ -179,40 +166,26 @@ function renderDifficulties(difficulties) {
 }
 
 function renderRecent(attempts) {
-    const container = document.getElementById(
-        "recent-activity"
-    );
+    const container = document.getElementById("recent-activity");
 
     if (!attempts.length) {
         container.replaceChildren(
-            el(
-                "p",
-                "dashboard-empty",
-                "Пока нет выполненных заданий."
-            )
+            el("p", "dashboard-empty", "Пока нет выполненных заданий."),
         );
 
         return;
     }
 
-    const items = attempts.map(attempt => {
+    const items = attempts.map((attempt) => {
         const row = el("div", "recent-item");
         const info = el("div", "recent-info");
 
-        const icon = el(
-            "span",
-            "recent-icon",
-            "✓"
-        );
+        const icon = el("span", "recent-icon", "✓");
 
         let title;
 
         if (attempt.task) {
-            title = el(
-                "a",
-                "recent-title",
-                attempt.task.title
-            );
+            title = el("a", "recent-title", attempt.task.title);
 
             title.href =
                 "pages/practice.html?topic=" +
@@ -220,11 +193,7 @@ function renderRecent(attempts) {
                 "#" +
                 encodeURIComponent(attempt.taskId);
         } else {
-            title = el(
-                "span",
-                "recent-title",
-                attempt.taskId
-            );
+            title = el("span", "recent-title", attempt.taskId);
         }
 
         const meta = el(
@@ -232,17 +201,11 @@ function renderRecent(attempts) {
             "recent-meta",
             [
                 attempt.task?.topicTitle || "Архив",
-                timeFormatter.format(
-                    new Date(attempt.completedAt)
-                )
-            ].join(" · ")
+                timeFormatter.format(new Date(attempt.completedAt)),
+            ].join(" · "),
         );
 
-        const rating = el(
-            "span",
-            "recent-rating",
-            `${attempt.rating}/5`
-        );
+        const rating = el("span", "recent-rating", `${attempt.rating}/5`);
 
         info.append(title, meta);
         row.append(icon, info, rating);
@@ -260,4 +223,41 @@ export function renderDashboard(collections) {
     renderCalendar(stats.activity);
     renderDifficulties(stats.difficulties);
     renderRecent(stats.recent);
+}
+
+export async function renderDailyWidget(collections) {
+    try {
+        const catalog = collections.flatMap(({ topic, tasks }) =>
+            tasks.map((task) => ({
+                ...task,
+                topicId: topic.id,
+                topicTitle: topic.title,
+                topicIcon: topic.icon,
+            })),
+        );
+
+        const daily = await getDaily(new Date(), catalog);
+
+        const stats = getDailyStatistics(daily);
+
+        setText("daily-widget-count", `${stats.completed} / ${stats.total}`);
+
+        setText("daily-widget-percentage", `${stats.percentage}%`);
+
+        document.getElementById("daily-widget-fill").style.width =
+            `${stats.percentage}%`;
+
+        setText(
+            "daily-widget-message",
+            !stats.total
+                ? "Нет опубликованных заданий."
+                : stats.finished
+                  ? "Ежедневная цель выполнена."
+                  : `Осталось заданий: ${stats.remaining}`,
+        );
+    } catch (error) {
+        console.error(error);
+
+        setText("daily-widget-message", "Не удалось загрузить подборку.");
+    }
 }
