@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Практикум | DevOps Lab</title>
+
+    <link rel="stylesheet" href="../assets/css/themes.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="../index.html">
+            <span class="brand-icon">&gt;_</span>
+            DevOps Lab
+        </a>
+
+        <a class="nav-link" href="../index.html">
+            ← На главную
+        </a>
+    </aside>
+
+    <main class="workspace">
+        <h1 id="topic-title">Практикум</h1>
+
+        <article class="card">
+            <p class="muted">
+                Практикум пока не опубликован.
+            </p>
+        </article>
+    </main>
+
+    <script type="module">
+        import { initTheme } from "../assets/js/core/theme.js";
+
+        initTheme();
+
+        const params = new URLSearchParams(location.search);
+        const topicId = params.get("topic");
+
+        try {
+            const response = await fetch("../content/manifest.json");
+
+            if (!response.ok) {
+                throw new Error("Manifest loading failed");
+            }
+
+            const manifest = await response.json();
+
+            const topic = manifest.topics.find(
+                item => item.id === topicId
+            );
+
+            document.querySelector("#topic-title").textContent =
+                topic ? topic.title : "Практикум не найден";
+        } catch (error) {
+            console.error(error);
+            document.querySelector("#topic-title").textContent =
+                "Ошибка загрузки практикума";
+        }
+    </script>
+</body>
+</html>

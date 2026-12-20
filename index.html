@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DevOps Lab</title>
+
+    <link rel="stylesheet" href="assets/css/themes.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+
+    <script type="module" src="assets/js/app.js"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="./index.html">
+            <span class="brand-icon">&gt;_</span>
+            DevOps Lab
+        </a>
+
+        <nav class="navigation">
+            <span class="nav-label">WORKSPACE</span>
+
+            <a class="nav-link active" href="./index.html">
+                Главная
+            </a>
+
+            <a class="nav-link" href="#practices">
+                Практикумы
+            </a>
+
+            <span class="nav-link disabled">Задания дня</span>
+            <span class="nav-link disabled">Roadmap</span>
+            <span class="nav-link disabled">Статистика</span>
+
+            <span class="nav-label">TRAINING</span>
+
+            <span class="nav-link disabled">Troubleshooting</span>
+            <span class="nav-link disabled">Экзамен</span>
+            <span class="nav-link disabled">Собеседования</span>
+            <span class="nav-link disabled">CLI Trainer</span>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="https://github.com/VadimLNN/DevOps_Lab"
+               target="_blank"
+               rel="noopener noreferrer">
+                GitHub
+            </a>
+        </div>
+    </aside>
+
+    <main class="workspace">
+        <header class="topbar">
+            <span class="muted">Workspace / Dashboard</span>
+
+            <button id="theme-toggle"
+                    type="button"
+                    class="button"
+                    aria-label="Переключить тему">
+                Тема
+            </button>
+        </header>
+
+        <section class="page-heading">
+            <h1>Dashboard</h1>
+            <p class="muted">
+                Персональная среда практической подготовки
+            </p>
+        </section>
+
+        <section class="stats-grid">
+            <article class="card">
+                <span class="muted">Выполнено заданий</span>
+                <strong class="stat-value">0</strong>
+            </article>
+
+            <article class="card">
+                <span class="muted">Активных дней</span>
+                <strong class="stat-value">0</strong>
+            </article>
+
+            <article class="card">
+                <span class="muted">Текущая серия</span>
+                <strong class="stat-value">0</strong>
+            </article>
+
+            <article class="card">
+                <span class="muted">Общий прогресс</span>
+                <strong class="stat-value">0%</strong>
+            </article>
+        </section>
+
+        <section class="card activity">
+            <h2>Активность</h2>
+
+            <div id="activity-grid" class="activity-grid"></div>
+
+            <p class="muted">Нет выполненных заданий</p>
+        </section>
+
+        <section id="practices">
+            <div class="section-heading">
+                <h2>Практикумы</h2>
+                <span id="topics-count" class="muted"></span>
+            </div>
+
+            <div id="topics-grid" class="topics-grid"></div>
+        </section>
+
+        <footer class="footer muted">
+            DevOps Lab · Personal Learning Platform
+        </footer>
+    </main>
+</body>
+</html>
