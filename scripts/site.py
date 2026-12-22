@@ -17,7 +17,7 @@ def clean():
 def build():
     errors=validate()
     if errors:raise ValueError('\n'.join(errors))
-    files=[ROOT/'index.html']
+    files=[ROOT/'index.html', ROOT/'favicon.svg']
     for directory,suffixes in [('pages',{'.html'}),('assets',{'.css','.js','.svg','.png','.webp','.ico'})]:
         files.extend(p for p in (ROOT/directory).rglob('*') if p.is_file() and p.suffix in suffixes)
     files.extend(ROOT/'content'/name for name in ['manifest.json','roadmap.json','achievements.json','public-schema.json','solutions.json','labs.json'])
