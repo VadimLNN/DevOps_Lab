@@ -5,7 +5,7 @@ import {
     createDetails,
     createSolution,
     createTaskSolution,
-    createRichContenti,
+    createRichContent,
 } from "../core/task-view.js";
 import { personalControls } from "../core/task-personal.js";
 import { repetition, LEVELS } from "../core/repetition.js";
