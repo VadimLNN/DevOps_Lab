@@ -1,25 +1,24 @@
-import { el, safe, notify } from "../core/dom.js";
+import { el, notify, safe } from "../core/dom.js";
+import { LEVELS, repetition } from "../core/repetition.js";
+import { personalControls } from "../core/task-personal.js";
 import {
-    createList,
-    createSection,
     createDetails,
+    createRichContent,
+    createSection,
     createSolution,
     createTaskSolution,
-    createRichContent,
 } from "../core/task-view.js";
-import { personalControls } from "../core/task-personal.js";
-import { repetition, LEVELS } from "../core/repetition.js";
 import { initTheme } from "../core/theme.js";
 
-import { loadManifest, loadTopic, loadTasks } from "../core/content.js";
+import { loadManifest, loadTasks, loadTopic } from "../core/content.js";
 
 import {
+    completeTask,
     getTaskProgress,
-    setCriterion,
     markHintUsed,
     markSolutionUsed,
-    completeTask,
     restartTask,
+    setCriterion,
 } from "../core/progress.js";
 
 const DIFFICULTIES = {
@@ -187,11 +186,16 @@ function createTaskCard(task) {
         ["expected", "Ожидаемый результат"],
         ["cleanup", "Очистка"],
     ]) {
-        if (task[key]?.length) {
-            card.append(
-                createSection(label, createRichContent(task[key], key)),
-            );
-        }
+        if (!task[key]?.length) continue;
+
+        const content = createRichContent(task[key], key);
+        const collapsed = ["verification", "cleanup"].includes(key);
+
+        card.append(
+            collapsed
+                ? createDetails(label, content)
+                : createSection(label, content),
+        );
     }
 
     for (const [key, label] of [
@@ -203,8 +207,8 @@ function createTaskCard(task) {
     }
     if (task.requirements?.length) {
         card.append(
-            createSection(
-                "Предварительные требования",
+            createDetails(
+                "Предварительные требования и окружение",
                 createRichContent(task.requirements, "requirements"),
             ),
         );
