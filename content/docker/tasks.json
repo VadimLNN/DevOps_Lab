@@ -3049,55 +3049,54 @@
     },
     {
       "id": "docker-055",
-      "title": "Сравнение save и export",
+      "title": "Публикация образа в Docker Hub",
       "difficulty": "intermediate",
       "type": "practice",
       "tags": [
         "docker",
-        "oci"
+        "registry"
       ],
       "estimatedMinutes": 25,
-      "description": "Сравни перенос образа и снимок файловой системы контейнера. Зафиксируй фактический результат и объясни механизм Docker.",
+      "description": "Создай собственный образ, опубликуй версионный тег в личном приватном репозитории Docker Hub и проверь загрузку по digest.",
       "requirements": [
         "Локальный учебный Docker Engine на Linux; Bash (из fish сначала запусти bash), Compose v2 и Buildx; доступ к Docker Hub.",
         "Используй только свободные имена d75-* и отдельный рабочий каталог. Не запускай на производственном демоне.",
-        "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
+        "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику.",
+        "Аккаунт Docker Hub, приватный репозиторий devops-lab-docker и право push."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/55; предыдущие задания не требуются."
+        "Отдельный рабочий каталог ~/docker-75/55. Начни с чистого учебного стенда."
       ],
       "criteria": [
-        "Импортированный образ не сохраняет исходные CMD и MODE."
+        "Push и pull успешны; запуск загруженного digest выводит release-v1."
       ],
       "hints": [
-        "Начни с документации по теме oci и выдели состояние, которое требуется сравнить.",
-        "Export переносит файловую систему, а не конфигурацию образа."
+        "Проверь namespace, tag и RepoDigests."
       ],
       "solution": [
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/55\" && cd \"$HOME/docker-75/55\"\nprintf 'FROM alpine:3.22\\nENV MODE=demo\\nCMD [\"echo\",\"hello\"]\\n' > Dockerfile\ndocker build -t d75-55:original .\ndocker create --name d75-55 d75-55:original\ndocker export d75-55 -o rootfs.tar\ndocker import rootfs.tar d75-55:flat\ndocker image inspect -f '{{json .Config.Cmd}} {{json .Config.Env}}' d75-55:original d75-55:flat\ndocker run --rm d75-55:flat /bin/echo explicit"
+          "content": "mkdir -p \"$HOME/docker-75/55\" && cd \"$HOME/docker-75/55\"\nread -rp 'Docker Hub username: ' HUB_USER\nref=\"docker.io/$HUB_USER/devops-lab-docker:v1\"\ndocker login -u \"$HUB_USER\"\nprintf 'FROM alpine:3.22\\nCMD [\"echo\",\"release-v1\"]\\n' > Dockerfile\ndocker build -t \"$ref\" .\ndocker push \"$ref\"\ndigest=$(docker image inspect -f '{{index .RepoDigests 0}}' \"$ref\")\nprintf '%s\\n' \"$digest\"\ndocker image rm \"$ref\"\ndocker pull \"$digest\"\ndocker run --rm \"$digest\""
         },
         {
           "type": "text",
-          "content": "Export переносит файловую систему, а не конфигурацию образа."
+          "content": "Создай приватный репозиторий devops-lab-docker в Docker Hub заранее. Для login используй персональный токен через интерактивный запрос, не записывай его в файл или историю. Digest фиксирует содержимое."
         }
       ],
       "verification": [
-        "Импортированный образ не сохраняет исходные CMD и MODE.",
-        "Сохрани вывод проверочных команд из решения до очистки."
+        "Push и pull успешны; запуск загруженного digest выводит release-v1."
       ],
       "expected": [
-        "Импортированный образ не сохраняет исходные CMD и MODE."
+        "Push и pull успешны; запуск загруженного digest выводит release-v1."
       ],
       "cleanup": [
-        "docker rm d75-55; docker image rm d75-55:original d75-55:flat; rm -f rootfs.tar"
+        "Удали учебный тег в Docker Hub при необходимости. Не удаляй общие образы. docker logout только если не нужна текущая авторизация."
       ],
       "resources": [
         {
           "title": "Docker documentation",
-          "url": "https://docs.docker.com/reference/cli/docker/container/export/"
+          "url": "https://docs.docker.com/"
         }
       ]
     },
@@ -3592,7 +3591,7 @@
     },
     {
       "id": "docker-065",
-      "title": "Изоляция сети none",
+      "title": "Сетевые режимы bridge, host и none",
       "difficulty": "intermediate",
       "type": "practice",
       "tags": [
@@ -3600,47 +3599,46 @@
         "network"
       ],
       "estimatedMinutes": 25,
-      "description": "Сравни сетевые интерфейсы обычного контейнера и контейнера без сети. Зафиксируй фактический результат и объясни механизм Docker.",
+      "description": "Сравни сетевые namespaces, интерфейсы и маршруты в трёх режимах.",
       "requirements": [
         "Локальный учебный Docker Engine на Linux; Bash (из fish сначала запусти bash), Compose v2 и Buildx; доступ к Docker Hub.",
         "Используй только свободные имена d75-* и отдельный рабочий каталог. Не запускай на производственном демоне.",
-        "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
+        "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику.",
+        "Обычный rootful Docker Engine на Linux для сравнения с namespace хоста."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/65; предыдущие задания не требуются."
+        "Отдельный рабочий каталог ~/docker-75/65. Начни с чистого учебного стенда."
       ],
       "criteria": [
-        "В none есть loopback, нет обычного eth0 и default route."
+        "bridge и none имеют отдельные сетевые namespaces; host совпадает с namespace хоста на обычном rootful Linux Engine. В none нет default route."
       ],
       "hints": [
-        "Начни с документации по теме network и выдели состояние, которое требуется сравнить.",
-        "Network none оставляет локальный сетевой namespace без внешнего интерфейса."
+        "Сравни inode namespace и default route."
       ],
       "solution": [
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/65\" && cd \"$HOME/docker-75/65\"\ndocker run --rm alpine:3.22 ip addr\ndocker run --rm --network none alpine:3.22 sh -c 'ip addr; ip route'"
+          "content": "mkdir -p \"$HOME/docker-75/65\" && cd \"$HOME/docker-75/65\"\nreadlink /proc/self/ns/net\nfor mode in bridge host none; do\n  echo \"=== $mode ===\"\n  docker run --rm --network \"$mode\" alpine:3.22 sh -c 'readlink /proc/self/ns/net; ip addr; ip route'\ndone"
         },
         {
           "type": "text",
-          "content": "Network none оставляет локальный сетевой namespace без внешнего интерфейса."
+          "content": "Host разделяет сетевой namespace хоста на обычном rootful Linux. Не запускай слушающие сервисы в host mode без необходимости. Rootless и Desktop могут отличаться."
         }
       ],
       "verification": [
-        "В none есть loopback, нет обычного eth0 и default route.",
-        "Сохрани вывод проверочных команд из решения до очистки."
+        "bridge и none имеют отдельные сетевые namespaces; host совпадает с namespace хоста на обычном rootful Linux Engine. В none нет default route."
       ],
       "expected": [
-        "В none есть loopback, нет обычного eth0 и default route."
+        "bridge и none имеют отдельные сетевые namespaces; host совпадает с namespace хоста на обычном rootful Linux Engine. В none нет default route."
       ],
       "cleanup": [
-        "Контейнеры запускаются с --rm; отдельная очистка ресурсов не нужна."
+        "Контейнеры удаляются автоматически."
       ],
       "resources": [
         {
           "title": "Docker documentation",
-          "url": "https://docs.docker.com/engine/network/drivers/none/"
+          "url": "https://docs.docker.com/"
         }
       ]
     },
@@ -3863,55 +3861,55 @@
     },
     {
       "id": "docker-070",
-      "title": "Сборка с отключённой сетью RUN",
+      "title": "Production Compose: отдельная сборка и эксплуатация",
       "difficulty": "advanced",
       "type": "troubleshooting",
       "tags": [
         "docker",
-        "buildkit"
+        "compose",
+        "deployment"
       ],
       "estimatedMinutes": 25,
-      "description": "Докажи, что локальная обработка работает без сети, а загрузка по HTTP нет. Зафиксируй фактический результат и объясни механизм Docker.",
+      "description": "Собери версионный HTTP-образ отдельно, запусти production Compose без bind mount исходников, с healthcheck, restart policy и ограничениями.",
       "requirements": [
         "Локальный учебный Docker Engine на Linux; Bash (из fish сначала запусти bash), Compose v2 и Buildx; доступ к Docker Hub.",
         "Используй только свободные имена d75-* и отдельный рабочий каталог. Не запускай на производственном демоне.",
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/70; предыдущие задания не требуются."
+        "Отдельный рабочий каталог ~/docker-75/70. Начни с чистого учебного стенда."
       ],
       "criteria": [
-        "Первая сборка успешна, вторая падает на RUN."
+        "Compose запускается с --no-build; HTTP возвращает v1; сервис healthy; restart policy unless-stopped; память ограничена 64 MiB."
       ],
       "hints": [
-        "Начни с документации по теме buildkit и выдели состояние, которое требуется сравнить.",
-        "Сетевое ограничение RUN не запрещает сборщику загрузить базовый образ."
+        "Раздели build и runtime; проверь итоговую модель через config."
       ],
       "solution": [
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/70\" && cd \"$HOME/docker-75/70\"\nprintf 'FROM alpine:3.22\\nRUN --network=none echo offline >/result\\n' > Dockerfile\ndocker build -t d75-70:ok .\nprintf 'FROM alpine:3.22\\nRUN --network=none wget -T 3 -O /tmp/page http://example.com\\n' > Dockerfile\ndocker build --no-cache -t d75-70:bad ."
+          "content": "mkdir -p \"$HOME/docker-75/70\" && cd \"$HOME/docker-75/70\"\ncat > Dockerfile <<'EOF'\nFROM alpine:3.22\nRUN mkdir /site && echo v1 >/site/index.html\nUSER 65532:65532\nEXPOSE 8080\nCMD [\"httpd\",\"-f\",\"-p\",\"8080\",\"-h\",\"/site\"]\nEOF\ndocker build -t d75-70:v1 .\ncat > compose.prod.yaml <<'EOF'\nname: d75-70\nservices:\n  web:\n    image: d75-70:v1\n    pull_policy: never\n    ports: [\"127.0.0.1:18570:8080\"]\n    restart: unless-stopped\n    read_only: true\n    cap_drop: [ALL]\n    security_opt: [\"no-new-privileges:true\"]\n    mem_limit: 64m\n    pids_limit: 32\n    healthcheck:\n      test: [\"CMD\", \"wget\", \"-qO-\", \"http://127.0.0.1:8080/\"]\n      interval: 2s\n      timeout: 2s\n      retries: 10\n    logging:\n      driver: json-file\n      options:\n        max-size: \"10m\"\n        max-file: \"3\"\nEOF\ndocker compose -f compose.prod.yaml config\ndocker compose -f compose.prod.yaml up -d --no-build --wait --wait-timeout 60\ncurl -fsS http://127.0.0.1:18570/\nid=$(docker compose -f compose.prod.yaml ps -q web)\ndocker inspect -f '{{.State.Health.Status}} {{.HostConfig.RestartPolicy.Name}} {{.HostConfig.Memory}}' \"$id\""
         },
         {
           "type": "text",
-          "content": "Сетевое ограничение RUN не запрещает сборщику загрузить базовый образ."
+          "content": "Это локальная репетиция production: образ собирается отдельно, pull_policy never выбран для локального артефакта. На сервере используй опубликованный digest, TLS и внешнее управление секретами по необходимости."
         }
       ],
       "verification": [
-        "Первая сборка успешна, вторая падает на RUN.",
-        "Сохрани вывод проверочных команд из решения до очистки."
+        "Compose запускается с --no-build; HTTP возвращает v1; сервис healthy; restart policy unless-stopped; память ограничена 64 MiB."
       ],
       "expected": [
-        "Первая сборка успешна, вторая падает на RUN."
+        "Compose запускается с --no-build; HTTP возвращает v1; сервис healthy; restart policy unless-stopped; память ограничена 64 MiB."
       ],
       "cleanup": [
-        "docker image rm d75-70:ok"
+        "docker compose -f compose.prod.yaml down",
+        "docker image rm d75-70:v1"
       ],
       "resources": [
         {
           "title": "Docker documentation",
-          "url": "https://docs.docker.com/reference/dockerfile/"
+          "url": "https://docs.docker.com/"
         }
       ]
     },
