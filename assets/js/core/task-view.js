@@ -143,7 +143,71 @@ export function createTaskSolution(task) {
     return body;
 }
 
+function createDockerInitial(items) {
+    const wrapper = el("div", "stack");
+    const table = el("table", "task-params");
+    const tbody = el("tbody");
+
+    const labels = [
+        "Образ",
+        "Среда выполнения",
+        "Имя контейнера",
+        "Режим запуска",
+        "Рабочий каталог",
+    ];
+
+    const remaining = [];
+
+    for (const item of items) {
+        const label =
+            typeof item === "string"
+                ? labels.find((key) => item.startsWith(`${key}: `))
+                : undefined;
+
+        if (!label) {
+            remaining.push(item);
+            continue;
+        }
+
+        const value = item.slice(label.length + 2);
+        const row = el("tr");
+
+        row.append(el("td", "", label), el("td", "", value));
+
+        tbody.append(row);
+    }
+
+    table.append(tbody);
+    wrapper.append(table);
+
+    for (const item of remaining) {
+        if (typeof item === "string" && item.startsWith("Подготовка:\n")) {
+            wrapper.append(
+                el("h3", "", "Подготовка"),
+                createCodeBlock({
+                    type: "code",
+                    language: "shell",
+                    content: item.slice("Подготовка:\n".length),
+                }),
+            );
+        } else {
+            wrapper.append(createRichContent([item]));
+        }
+    }
+
+    return wrapper;
+}
+
 export function createRichContent(items, field = "") {
+    if (
+        field === "initial" &&
+        items.some(
+            (item) => typeof item === "string" && item.startsWith("Образ: "),
+        )
+    ) {
+        return createDockerInitial(items);
+    }
+
     const wrapper = el("div", "stack");
 
     for (const item of items) {

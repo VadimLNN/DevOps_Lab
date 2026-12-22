@@ -19,7 +19,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/01. Создай его, если он ещё не существует."
+        "Образ: Не требуется",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Не требуется",
+        "Режим запуска: Не требуется",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/01",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/01\" && cd \"$PRACTICE_DIR/docker-50/01\"",
+        "Запуск контейнера на этапе подготовки не требуется."
       ],
       "criteria": [
         "Есть секции Client и Server. Ты нашёл адрес локального сокета и можешь объяснить, где появится контейнер."
@@ -31,7 +37,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/01\" && cd \"$HOME/docker-50/01\"\ndocker context show\ndocker context inspect \"$(docker context show)\" -f '{{.Endpoints.docker.Host}}'\nenv | grep -E '^DOCKER_(HOST|CONTEXT)=' || true\ndocker version\ndocker info -f '{{.Architecture}} / {{.Driver}}'\ndocker compose version\ndocker buildx version"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/01\" && cd \"$PRACTICE_DIR/docker-50/01\"\ndocker context show\ndocker context inspect \"$(docker context show)\" -f '{{.Endpoints.docker.Host}}'\nenv | grep -E '^DOCKER_(HOST|CONTEXT)=' || true\ndocker version\ndocker info -f '{{.Architecture}} / {{.Driver}}'\ndocker compose version\ndocker buildx version"
         },
         {
           "type": "text",
@@ -75,7 +81,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/02. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-02",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/02",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/02\" && cd \"$PRACTICE_DIR/docker-50/02\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "После второго запуска тот же ID, состояние exited, код 0. В обычном ps его нет."
@@ -87,7 +99,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/02\" && cd \"$HOME/docker-50/02\"\ndocker run --name d50-02 alpine:3.22 cat /etc/alpine-release\ndocker ps\ndocker ps -a --filter name=d50-02\ndocker start -a d50-02\ndocker inspect -f '{{.Id}} {{.State.Status}} {{.State.ExitCode}}' d50-02"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/02\" && cd \"$PRACTICE_DIR/docker-50/02\"\ndocker run --name d50-02 alpine:3.22 cat /etc/alpine-release\ndocker ps\ndocker ps -a --filter name=d50-02\ndocker start -a d50-02\ndocker inspect -f '{{.Id}} {{.State.Status}} {{.State.ExitCode}}' d50-02"
         },
         {
           "type": "text",
@@ -131,7 +143,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/03. Создай его, если он ещё не существует."
+        "Образ: nginx:alpine",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-03",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/03",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/03\" && cd \"$PRACTICE_DIR/docker-50/03\"\ndocker pull nginx:alpine",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "До остановки и после запуска приходит HTTP 200. В паузе соединение не устанавливается."
@@ -143,7 +161,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/03\" && cd \"$HOME/docker-50/03\"\ndocker run -d --name d50-03 -p 127.0.0.1:18003:80 nginx:alpine\ndocker port d50-03\ncurl --retry 5 --retry-connrefused -I http://127.0.0.1:18003\ndocker stop d50-03\ncurl -I http://127.0.0.1:18003\ndocker start d50-03\ncurl --retry 5 --retry-connrefused -I http://127.0.0.1:18003"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/03\" && cd \"$PRACTICE_DIR/docker-50/03\"\ndocker run -d --name d50-03 -p 127.0.0.1:18003:80 nginx:alpine\ndocker port d50-03\ncurl --retry 5 --retry-connrefused -I http://127.0.0.1:18003\ndocker stop d50-03\ncurl -I http://127.0.0.1:18003\ndocker start d50-03\ncurl --retry 5 --retry-connrefused -I http://127.0.0.1:18003"
         },
         {
           "type": "text",
@@ -187,7 +205,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/04. Создай его, если он ещё не существует."
+        "Образ: nginx:alpine",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-04",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/04",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/04\" && cd \"$PRACTICE_DIR/docker-50/04\"\ndocker pull nginx:alpine\ndocker run -d --name d50-04 nginx:alpine",
+        "Контейнер уже запущен; переходи к диагностике."
       ],
       "criteria": [
         "В журнале есть GET /missing и 404. Проверка конфигурации успешна. Контейнер продолжает работать."
@@ -199,7 +223,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/04\" && cd \"$HOME/docker-50/04\"\ndocker run -d --name d50-04 nginx:alpine\ndocker exec d50-04 nginx -t\ndocker exec d50-04 wget -O - http://127.0.0.1/missing\ndocker logs --tail 15 --timestamps d50-04\ndocker top d50-04"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/04\" && cd \"$PRACTICE_DIR/docker-50/04\"\ndocker run -d --name d50-04 nginx:alpine\ndocker exec d50-04 nginx -t\ndocker exec d50-04 wget -O - http://127.0.0.1/missing\ndocker logs --tail 15 --timestamps d50-04\ndocker top d50-04"
         },
         {
           "type": "text",
@@ -243,7 +267,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/05. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-05",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/05",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/05\" && cd \"$PRACTICE_DIR/docker-50/05\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "И Bash, и Docker показывают 17. Сообщение доступно после завершения."
@@ -255,7 +285,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/05\" && cd \"$HOME/docker-50/05\"\ndocker run --name d50-05 alpine:3.22 sh -c 'echo bad-input >&2; exit 17'\necho \"$?\"\ndocker inspect -f '{{.State.ExitCode}}' d50-05\ndocker logs d50-05"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/05\" && cd \"$PRACTICE_DIR/docker-50/05\"\ndocker run --name d50-05 alpine:3.22 sh -c 'echo bad-input >&2; exit 17'\necho \"$?\"\ndocker inspect -f '{{.State.ExitCode}}' d50-05\ndocker logs d50-05"
         },
         {
           "type": "text",
@@ -299,7 +329,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/06. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/06",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/06\" && cd \"$PRACTICE_DIR/docker-50/06\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Получены dev, test и local. В третьем запуске файл больше не влияет на результат."
@@ -311,7 +347,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/06\" && cd \"$HOME/docker-50/06\"\nprintf 'MODE=test\\n' > mode.env\ndocker run --rm -e MODE=dev alpine:3.22 sh -c 'echo \"$MODE\"'\ndocker run --rm --env-file mode.env alpine:3.22 sh -c 'echo \"$MODE\"'\ndocker run --rm alpine:3.22 sh -c 'echo \"${MODE:-local}\"'"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/06\" && cd \"$PRACTICE_DIR/docker-50/06\"\nprintf 'MODE=test\\n' > mode.env\ndocker run --rm -e MODE=dev alpine:3.22 sh -c 'echo \"$MODE\"'\ndocker run --rm --env-file mode.env alpine:3.22 sh -c 'echo \"$MODE\"'\ndocker run --rm alpine:3.22 sh -c 'echo \"${MODE:-local}\"'"
         },
         {
           "type": "text",
@@ -355,7 +391,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/07. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-07",
+        "Режим запуска: Фоновый и одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/07",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/07\" && cd \"$PRACTICE_DIR/docker-50/07\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "После restart файл читается. Новый экземпляр его не видит. Локальная копия осталась."
@@ -367,7 +409,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/07\" && cd \"$HOME/docker-50/07\"\ndocker run -d --name d50-07 alpine:3.22 sleep 900\ndocker exec d50-07 sh -c 'echo 42 >/tmp/answer'\ndocker diff d50-07\ndocker restart d50-07\ndocker cp d50-07:/tmp/answer ./answer.txt\ndocker rm -f d50-07\ndocker run --rm alpine:3.22 test ! -e /tmp/answer && cat answer.txt"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/07\" && cd \"$PRACTICE_DIR/docker-50/07\"\ndocker run -d --name d50-07 alpine:3.22 sleep 900\ndocker exec d50-07 sh -c 'echo 42 >/tmp/answer'\ndocker diff d50-07\ndocker restart d50-07\ndocker cp d50-07:/tmp/answer ./answer.txt\ndocker rm -f d50-07\ndocker run --rm alpine:3.22 test ! -e /tmp/answer && cat answer.txt"
         },
         {
           "type": "text",
@@ -411,7 +453,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/08. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-08-api, d50-08-worker",
+        "Режим запуска: Создание без запуска",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/08",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/08\" && cd \"$PRACTICE_DIR/docker-50/08\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "До очистки две строки с ролями api и worker, после выборка пустая."
@@ -423,7 +471,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/08\" && cd \"$HOME/docker-50/08\"\nfor role in api worker; do\n  docker create --name \"d50-08-$role\" --label course=d50-08 --label role=\"$role\" alpine:3.22 true\ndone\ndocker ps -a --filter label=course=d50-08 --format '{{.Names}} {{.Label \"role\"}}'\ndocker rm d50-08-api d50-08-worker\ndocker ps -aq --filter label=course=d50-08"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/08\" && cd \"$PRACTICE_DIR/docker-50/08\"\nfor role in api worker; do\n  docker create --name \"d50-08-$role\" --label course=d50-08 --label role=\"$role\" alpine:3.22 true\ndone\ndocker ps -a --filter label=course=d50-08 --format '{{.Names}} {{.Label \"role\"}}'\ndocker rm d50-08-api d50-08-worker\ndocker ps -aq --filter label=course=d50-08"
         },
         {
           "type": "text",
@@ -467,7 +515,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/09. Создай его, если он ещё не существует."
+        "Образ: nginx:alpine",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-09",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/09",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/09\" && cd \"$PRACTICE_DIR/docker-50/09\"\ndocker pull nginx:alpine",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Ответ меняется с v1 на v2 без перезапуска. touch внутри получает ошибку read-only."
@@ -479,7 +533,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/09\" && cd \"$HOME/docker-50/09\"\nmkdir -p site\necho v1 > site/index.html\ndocker run -d --name d50-09 -p 127.0.0.1:18009:80 \\\n  --mount \"type=bind,src=$PWD/site,dst=/usr/share/nginx/html,readonly\" nginx:alpine\ncurl -fsS --retry 5 --retry-connrefused http://127.0.0.1:18009/\necho v2 > site/index.html\ncurl -fsS http://127.0.0.1:18009/\ndocker exec d50-09 touch /usr/share/nginx/html/new"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/09\" && cd \"$PRACTICE_DIR/docker-50/09\"\nmkdir -p site\necho v1 > site/index.html\ndocker run -d --name d50-09 -p 127.0.0.1:18009:80 \\\n  --mount \"type=bind,src=$PWD/site,dst=/usr/share/nginx/html,readonly\" nginx:alpine\ncurl -fsS --retry 5 --retry-connrefused http://127.0.0.1:18009/\necho v2 > site/index.html\ncurl -fsS http://127.0.0.1:18009/\ndocker exec d50-09 touch /usr/share/nginx/html/new"
         },
         {
           "type": "text",
@@ -523,7 +577,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/10. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/10",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/10\" && cd \"$PRACTICE_DIR/docker-50/10\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Первый контейнер уже удалён, второй выводит 73. У тома остаётся собственное имя."
@@ -535,7 +595,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/10\" && cd \"$HOME/docker-50/10\"\ndocker volume create d50-10\ndocker run --rm -v d50-10:/out alpine:3.22 sh -c 'echo 73 >/out/result'\ndocker run --rm -v d50-10:/in:ro alpine:3.22 cat /in/result\ndocker volume inspect d50-10"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/10\" && cd \"$PRACTICE_DIR/docker-50/10\"\ndocker volume create d50-10\ndocker run --rm -v d50-10:/out alpine:3.22 sh -c 'echo 73 >/out/result'\ndocker run --rm -v d50-10:/in:ro alpine:3.22 cat /in/result\ndocker volume inspect d50-10"
         },
         {
           "type": "text",
@@ -579,7 +639,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/11. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/11",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/11\" && cd \"$PRACTICE_DIR/docker-50/11\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "В обычном rootful Docker без remap владелец совпал. Ты можешь изменить файл через редактор без sudo."
@@ -591,7 +657,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/11\" && cd \"$HOME/docker-50/11\"\nmkdir -p out\nid\ndocker run --rm --user \"$(id -u):$(id -g)\" -v \"$PWD/out:/out\" alpine:3.22 \\\n  sh -c 'id; echo built >/out/app.txt'\nstat -c '%u:%g %n' out/app.txt\necho checked >> out/app.txt"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/11\" && cd \"$PRACTICE_DIR/docker-50/11\"\nmkdir -p out\nid\ndocker run --rm --user \"$(id -u):$(id -g)\" -v \"$PWD/out:/out\" alpine:3.22 \\\n  sh -c 'id; echo built >/out/app.txt'\nstat -c '%u:%g %n' out/app.txt\necho checked >> out/app.txt"
         },
         {
           "type": "text",
@@ -635,7 +701,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/12. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-12",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/12",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/12\" && cd \"$PRACTICE_DIR/docker-50/12\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "После restart исчез только /work/a. В /tmp/b остался текст disk."
@@ -647,7 +719,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/12\" && cd \"$HOME/docker-50/12\"\ndocker run -d --name d50-12 --tmpfs /work:size=16m alpine:3.22 sleep 900\ndocker exec d50-12 sh -c 'mount | grep /work; echo ram >/work/a; echo disk >/tmp/b'\ndocker restart d50-12\ndocker exec d50-12 sh -c 'test ! -e /work/a && cat /tmp/b'"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/12\" && cd \"$PRACTICE_DIR/docker-50/12\"\ndocker run -d --name d50-12 --tmpfs /work:size=16m alpine:3.22 sleep 900\ndocker exec d50-12 sh -c 'mount | grep /work; echo ram >/work/a; echo disk >/tmp/b'\ndocker restart d50-12\ndocker exec d50-12 sh -c 'test ! -e /work/a && cat /tmp/b'"
         },
         {
           "type": "text",
@@ -691,7 +763,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/13. Создай его, если он ещё не существует."
+        "Образ: nginx:alpine; alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-13-web",
+        "Режим запуска: Фоновый и одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/13",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/13\" && cd \"$PRACTICE_DIR/docker-50/13\"\ndocker pull nginx:alpine\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Клиент видит HTML, docker port не выводит привязок. Найди адрес сервера в inspect."
@@ -703,7 +781,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/13\" && cd \"$HOME/docker-50/13\"\ndocker network create d50-13\ndocker run -d --network d50-13 --network-alias origin --name d50-13-web nginx:alpine\ndocker network inspect d50-13\ndocker run --rm --network d50-13 alpine:3.22 wget -qO- http://origin:80/\ndocker port d50-13-web"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/13\" && cd \"$PRACTICE_DIR/docker-50/13\"\ndocker network create d50-13\ndocker run -d --network d50-13 --network-alias origin --name d50-13-web nginx:alpine\ndocker network inspect d50-13\ndocker run --rm --network d50-13 alpine:3.22 wget -qO- http://origin:80/\ndocker port d50-13-web"
         },
         {
           "type": "text",
@@ -747,7 +825,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/14. Создай его, если он ещё не существует."
+        "Образ: nginx:alpine; alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-14-web",
+        "Режим запуска: Фоновый и одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/14",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/14\" && cd \"$PRACTICE_DIR/docker-50/14\"\ndocker pull nginx:alpine\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Первый запрос отклонён, следующие два возвращают одну страницу."
@@ -759,7 +843,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/14\" && cd \"$HOME/docker-50/14\"\ndocker network create d50-14\ndocker run -d --name d50-14-web --network d50-14 nginx:alpine\ndocker run --rm --network d50-14 alpine:3.22 wget -O- http://127.0.0.1/\ndocker run --rm --network d50-14 alpine:3.22 wget -qO- http://d50-14-web/\ndocker run --rm --network container:d50-14-web alpine:3.22 wget -qO- http://127.0.0.1/"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/14\" && cd \"$PRACTICE_DIR/docker-50/14\"\ndocker network create d50-14\ndocker run -d --name d50-14-web --network d50-14 nginx:alpine\ndocker run --rm --network d50-14 alpine:3.22 wget -O- http://127.0.0.1/\ndocker run --rm --network d50-14 alpine:3.22 wget -qO- http://d50-14-web/\ndocker run --rm --network container:d50-14-web alpine:3.22 wget -qO- http://127.0.0.1/"
         },
         {
           "type": "text",
@@ -803,7 +887,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/15. Создай его, если он ещё не существует."
+        "Образ: nginx:alpine",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-15a, d50-15b",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/15",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/15\" && cd \"$PRACTICE_DIR/docker-50/15\"\ndocker pull nginx:alpine",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Первый продолжает работать. Второй отвечает на отдельном порту. Остатка неудачного запуска нет."
@@ -815,7 +905,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/15\" && cd \"$HOME/docker-50/15\"\ndocker run -d --name d50-15a -p 127.0.0.1:18015:80 nginx:alpine\ndocker run -d --name d50-15b -p 127.0.0.1:18015:80 nginx:alpine\ndocker ps -a --filter name=d50-15\ndocker port d50-15a\ndocker rm d50-15b\ndocker run -d --name d50-15b -p 127.0.0.1::80 nginx:alpine\naddr=$(docker port d50-15b 80/tcp)\ncurl -fsS --retry 5 --retry-connrefused \"http://$addr/\""
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/15\" && cd \"$PRACTICE_DIR/docker-50/15\"\ndocker run -d --name d50-15a -p 127.0.0.1:18015:80 nginx:alpine\ndocker run -d --name d50-15b -p 127.0.0.1:18015:80 nginx:alpine\ndocker ps -a --filter name=d50-15\ndocker port d50-15a\ndocker rm d50-15b\ndocker run -d --name d50-15b -p 127.0.0.1::80 nginx:alpine\naddr=$(docker port d50-15b 80/tcp)\ncurl -fsS --retry 5 --retry-connrefused \"http://$addr/\""
         },
         {
           "type": "text",
@@ -859,7 +949,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/16. Создай его, если он ещё не существует."
+        "Образ: nginx:alpine",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/16",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/16\" && cd \"$PRACTICE_DIR/docker-50/16\"\ndocker pull nginx:alpine",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "На хосте видна версия two, в образе осталась one. Найди слой COPY в истории."
@@ -871,7 +967,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/16\" && cd \"$HOME/docker-50/16\"\necho one > index.html\ncat > Dockerfile <<'EOF'\nFROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/index.html\nEOF\ndocker build -t d50-page:one .\necho two > index.html\ncat index.html\ndocker run --rm d50-page:one cat /usr/share/nginx/html/index.html\ndocker history d50-page:one"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/16\" && cd \"$PRACTICE_DIR/docker-50/16\"\necho one > index.html\ncat > Dockerfile <<'EOF'\nFROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/index.html\nEOF\ndocker build -t d50-page:one .\necho two > index.html\ncat index.html\ndocker run --rm d50-page:one cat /usr/share/nginx/html/index.html\ndocker history d50-page:one"
         },
         {
           "type": "text",
@@ -915,7 +1011,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/17. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/17",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/17\" && cd \"$PRACTICE_DIR/docker-50/17\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Три запуска дают hello, Docker и сведения о пользователе."
@@ -927,7 +1029,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/17\" && cd \"$HOME/docker-50/17\"\ncat > Dockerfile <<'EOF'\nFROM alpine:3.22\nENTRYPOINT [\"/bin/echo\"]\nCMD [\"hello\"]\nEOF\ndocker build -t d50-17:cli .\ndocker run --rm d50-17:cli\ndocker run --rm d50-17:cli Docker\ndocker run --rm --entrypoint /usr/bin/id d50-17:cli"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/17\" && cd \"$PRACTICE_DIR/docker-50/17\"\ncat > Dockerfile <<'EOF'\nFROM alpine:3.22\nENTRYPOINT [\"/bin/echo\"]\nCMD [\"hello\"]\nEOF\ndocker build -t d50-17:cli .\ndocker run --rm d50-17:cli\ndocker run --rm d50-17:cli Docker\ndocker run --rm --entrypoint /usr/bin/id d50-17:cli"
         },
         {
           "type": "text",
@@ -971,7 +1073,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/18. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/18",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/18\" && cd \"$PRACTICE_DIR/docker-50/18\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Метка равна 1.4, MODE меняется с prod на dev. В среде запущенного процесса REV отсутствует."
@@ -983,7 +1091,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/18\" && cd \"$HOME/docker-50/18\"\ncat > Dockerfile <<'EOF'\nFROM alpine:3.22\nARG REV=unknown\nLABEL org.opencontainers.image.version=$REV\nENV MODE=prod\nCMD [\"sh\",\"-c\",\"echo $MODE; printenv REV || echo absent\"]\nEOF\ndocker build --build-arg REV=1.4 -t d50-18:v1 .\ndocker image inspect -f '{{json .Config.Labels}}' d50-18:v1\ndocker run --rm d50-18:v1\ndocker run --rm -e MODE=dev d50-18:v1"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/18\" && cd \"$PRACTICE_DIR/docker-50/18\"\ncat > Dockerfile <<'EOF'\nFROM alpine:3.22\nARG REV=unknown\nLABEL org.opencontainers.image.version=$REV\nENV MODE=prod\nCMD [\"sh\",\"-c\",\"echo $MODE; printenv REV || echo absent\"]\nEOF\ndocker build --build-arg REV=1.4 -t d50-18:v1 .\ndocker image inspect -f '{{json .Config.Labels}}' d50-18:v1\ndocker run --rm d50-18:v1\ndocker run --rm -e MODE=dev d50-18:v1"
         },
         {
           "type": "text",
@@ -1027,7 +1135,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/19. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/19",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/19\" && cd \"$PRACTICE_DIR/docker-50/19\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Включая скрытые файлы, в /app есть только main.txt кроме . и .."
@@ -1039,7 +1153,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/19\" && cd \"$HOME/docker-50/19\"\necho dummy > .env\necho trace > debug.log\necho code > main.txt\nprintf '*\\n!main.txt\\n' > .dockerignore\nprintf 'FROM alpine:3.22\\nCOPY . /app/\\n' > Dockerfile\ndocker build -t d50-19:small .\ndocker run --rm d50-19:small ls -la /app"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/19\" && cd \"$PRACTICE_DIR/docker-50/19\"\necho dummy > .env\necho trace > debug.log\necho code > main.txt\nprintf '*\\n!main.txt\\n' > .dockerignore\nprintf 'FROM alpine:3.22\\nCOPY . /app/\\n' > Dockerfile\ndocker build -t d50-19:small .\ndocker run --rm d50-19:small ls -la /app"
         },
         {
           "type": "text",
@@ -1083,7 +1197,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/20. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/20",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/20\" && cd \"$PRACTICE_DIR/docker-50/20\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "На второй сборке RUN помечен CACHED. На третьей он выполняется заново. Предскажи эффект переноса COPY main выше RUN."
@@ -1095,7 +1215,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/20\" && cd \"$HOME/docker-50/20\"\ncat > Dockerfile <<'EOF'\nFROM alpine:3.22\nWORKDIR /app\nCOPY deps .\nRUN sleep 2 && cp deps installed\nCOPY main .\nEOF\necho a > deps\necho v1 > main\ndocker build --progress=plain -t d50-20:cache .\necho v2 > main\ndocker build --progress=plain -t d50-20:cache .\necho b > deps\ndocker build --progress=plain -t d50-20:cache .\ndocker run --rm d50-20:cache cat /app/installed /app/main"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/20\" && cd \"$PRACTICE_DIR/docker-50/20\"\ncat > Dockerfile <<'EOF'\nFROM alpine:3.22\nWORKDIR /app\nCOPY deps .\nRUN sleep 2 && cp deps installed\nCOPY main .\nEOF\necho a > deps\necho v1 > main\ndocker build --progress=plain -t d50-20:cache .\necho v2 > main\ndocker build --progress=plain -t d50-20:cache .\necho b > deps\ndocker build --progress=plain -t d50-20:cache .\ndocker run --rm d50-20:cache cat /app/installed /app/main"
         },
         {
           "type": "text",
@@ -1139,7 +1259,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/21. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-21-old",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/21",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/21\" && cd \"$PRACTICE_DIR/docker-50/21\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Старый экземпляр печатает red, новый blue. Значение .Image старого отличается от .Id текущего образа."
@@ -1151,7 +1277,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/21\" && cd \"$HOME/docker-50/21\"\nprintf 'FROM alpine:3.22\\nCOPY color /color\\nCMD [\"cat\",\"/color\"]\\n' > Dockerfile\nfor c in red blue; do echo \"$c\" > color; docker build -t \"d50-21:$c\" .; done\ndocker tag d50-21:red d50-21:current\ndocker create --name d50-21-old d50-21:current\ndocker tag d50-21:blue d50-21:current\ndocker start -a d50-21-old\ndocker run --rm d50-21:current\ndocker inspect -f '{{.Image}}' d50-21-old\ndocker image inspect -f '{{.Id}}' d50-21:current"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/21\" && cd \"$PRACTICE_DIR/docker-50/21\"\nprintf 'FROM alpine:3.22\\nCOPY color /color\\nCMD [\"cat\",\"/color\"]\\n' > Dockerfile\nfor c in red blue; do echo \"$c\" > color; docker build -t \"d50-21:$c\" .; done\ndocker tag d50-21:red d50-21:current\ndocker create --name d50-21-old d50-21:current\ndocker tag d50-21:blue d50-21:current\ndocker start -a d50-21-old\ndocker run --rm d50-21:current\ndocker inspect -f '{{.Image}}' d50-21-old\ndocker image inspect -f '{{.Id}}' d50-21:current"
         },
         {
           "type": "text",
@@ -1195,7 +1321,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/22. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/22",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/22\" && cd \"$PRACTICE_DIR/docker-50/22\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Проверка суммы успешна. Восстановленный образ с исходным тегом печатает offline, ID совпадает."
@@ -1207,7 +1339,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/22\" && cd \"$HOME/docker-50/22\"\nprintf 'FROM alpine:3.22\\nCMD [\"echo\",\"offline\"]\\n' > Dockerfile\ndocker build -t d50-22:pack .\nbefore=$(docker image inspect -f '{{.Id}}' d50-22:pack)\ndocker save -o pack.tar d50-22:pack\nsha256sum pack.tar > pack.sha256\ndocker image rm d50-22:pack\nsha256sum -c pack.sha256 && docker load -i pack.tar\ntest \"$before\" = \"$(docker image inspect -f '{{.Id}}' d50-22:pack)\" && echo MATCH\ndocker run --rm d50-22:pack"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/22\" && cd \"$PRACTICE_DIR/docker-50/22\"\nprintf 'FROM alpine:3.22\\nCMD [\"echo\",\"offline\"]\\n' > Dockerfile\ndocker build -t d50-22:pack .\nbefore=$(docker image inspect -f '{{.Id}}' d50-22:pack)\ndocker save -o pack.tar d50-22:pack\nsha256sum pack.tar > pack.sha256\ndocker image rm d50-22:pack\nsha256sum -c pack.sha256 && docker load -i pack.tar\ntest \"$before\" = \"$(docker image inspect -f '{{.Id}}' d50-22:pack)\" && echo MATCH\ndocker run --rm d50-22:pack"
         },
         {
           "type": "text",
@@ -1251,7 +1383,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/23. Создай его, если он ещё не существует."
+        "Образ: nginx:alpine; alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: web, probe",
+        "Режим запуска: Фоновый и одноразовый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/23",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/23\" && cd \"$PRACTICE_DIR/docker-50/23\"\ndocker pull nginx:alpine\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "config выводит два сервиса, клиент получает HTML. У web нет опубликованных портов."
@@ -1263,7 +1401,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/23\" && cd \"$HOME/docker-50/23\"\ncat > compose.yaml <<'EOF'\nname: d50-23\nservices:\n  web:\n    image: nginx:alpine\n  probe:\n    image: alpine:3.22\n    command: [\"wget\",\"-qO-\",\"http://web/\"]\nEOF\ndocker compose config\ndocker compose up -d web\ndocker compose ps\ndocker compose run --rm probe"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/23\" && cd \"$PRACTICE_DIR/docker-50/23\"\ncat > compose.yaml <<'EOF'\nname: d50-23\nservices:\n  web:\n    image: nginx:alpine\n  probe:\n    image: alpine:3.22\n    command: [\"wget\",\"-qO-\",\"http://web/\"]\nEOF\ndocker compose config\ndocker compose up -d web\ndocker compose ps\ndocker compose run --rm probe"
         },
         {
           "type": "text",
@@ -1307,7 +1445,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/24. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: job",
+        "Режим запуска: Одноразовый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/24",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/24\" && cd \"$PRACTICE_DIR/docker-50/24\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Базовый вывод green и absent. С переопределением получены blue и absent."
@@ -1319,7 +1463,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/24\" && cd \"$HOME/docker-50/24\"\necho D50_COLOR=green > .env\ncat > compose.yaml <<'EOF'\nname: d50-24\nservices:\n  job:\n    image: alpine:3.22\n    environment:\n      COLOR: ${D50_COLOR:?choose color}\n    command: [\"sh\",\"-c\",\"echo $$COLOR; printenv D50_COLOR || echo absent\"]\nEOF\nunset D50_COLOR\ndocker compose config\ndocker compose run --rm job\nD50_COLOR=blue docker compose run --rm job"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/24\" && cd \"$PRACTICE_DIR/docker-50/24\"\necho D50_COLOR=green > .env\ncat > compose.yaml <<'EOF'\nname: d50-24\nservices:\n  job:\n    image: alpine:3.22\n    environment:\n      COLOR: ${D50_COLOR:?choose color}\n    command: [\"sh\",\"-c\",\"echo $$COLOR; printenv D50_COLOR || echo absent\"]\nEOF\nunset D50_COLOR\ndocker compose config\ndocker compose run --rm job\nD50_COLOR=blue docker compose run --rm job"
         },
         {
           "type": "text",
@@ -1363,7 +1507,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/25. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-25",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/25",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/25\" && cd \"$PRACTICE_DIR/docker-50/25\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "В inspect видны 134217728, 500000000 и 64. Объясни, почему у sleep почти нулевая загрузка."
@@ -1375,7 +1525,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/25\" && cd \"$HOME/docker-50/25\"\ndocker run -d --name d50-25 --memory 128m --cpus 0.5 --pids-limit 64 alpine:3.22 sleep 900\ndocker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}} {{.HostConfig.PidsLimit}}' d50-25\ndocker stats --no-stream d50-25"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/25\" && cd \"$PRACTICE_DIR/docker-50/25\"\ndocker run -d --name d50-25 --memory 128m --cpus 0.5 --pids-limit 64 alpine:3.22 sleep 900\ndocker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}} {{.HostConfig.PidsLimit}}' d50-25\ndocker stats --no-stream d50-25"
         },
         {
           "type": "text",
@@ -1419,7 +1569,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/26. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-26",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/26",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/26\" && cd \"$PRACTICE_DIR/docker-50/26\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "В конце виден event-2000. Часть ранних строк исчезла. Укажи параметры драйвера через inspect."
@@ -1431,7 +1587,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/26\" && cd \"$HOME/docker-50/26\"\ndocker run --name d50-26 -d --log-driver json-file --log-opt max-size=20k --log-opt max-file=2 \\\n  alpine:3.22 sh -c 'for i in $(seq 1 2000); do echo event-$i; done'\ndocker wait d50-26\ndocker logs --tail 3 d50-26\ndocker logs d50-26 | wc -l\ndocker inspect -f '{{json .HostConfig.LogConfig}}' d50-26"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/26\" && cd \"$PRACTICE_DIR/docker-50/26\"\ndocker run --name d50-26 -d --log-driver json-file --log-opt max-size=20k --log-opt max-file=2 \\\n  alpine:3.22 sh -c 'for i in $(seq 1 2000); do echo event-$i; done'\ndocker wait d50-26\ndocker logs --tail 3 d50-26\ndocker logs d50-26 | wc -l\ndocker inspect -f '{{json .HostConfig.LogConfig}}' d50-26"
         },
         {
           "type": "text",
@@ -1475,7 +1631,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/27. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-27",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/27",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/27\" && cd \"$PRACTICE_DIR/docker-50/27\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Три состояния зафиксированы при одном ID и RestartCount 0. В истории проверки есть код выхода."
@@ -1487,7 +1649,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/27\" && cd \"$HOME/docker-50/27\"\ndocker run -d --name d50-27 --health-cmd='test -f /tmp/ready' \\\n  --health-interval=2s --health-retries=2 alpine:3.22 sleep 900\nhealth27() { docker inspect -f '{{.Id}} {{.State.Health.Status}} {{.RestartCount}}' d50-27; }\nsleep 6; health27\ndocker exec d50-27 touch /tmp/ready\nsleep 4; health27\ndocker exec d50-27 rm /tmp/ready\nsleep 6; health27\ndocker inspect -f '{{json .State.Health.Log}}' d50-27"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/27\" && cd \"$PRACTICE_DIR/docker-50/27\"\ndocker run -d --name d50-27 --health-cmd='test -f /tmp/ready' \\\n  --health-interval=2s --health-retries=2 alpine:3.22 sleep 900\nhealth27() { docker inspect -f '{{.Id}} {{.State.Health.Status}} {{.RestartCount}}' d50-27; }\nsleep 6; health27\ndocker exec d50-27 touch /tmp/ready\nsleep 4; health27\ndocker exec d50-27 rm /tmp/ready\nsleep 6; health27\ndocker inspect -f '{{json .State.Health.Log}}' d50-27"
         },
         {
           "type": "text",
@@ -1532,7 +1694,13 @@
         "Не удаляй файлы и ресурсы, необходимые для следующих заданий серии."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/28. Создай его, если он ещё не существует."
+        "Образ: golang:1.25-alpine; scratch (финальный этап; не скачивается)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-28",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/28",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/28\" && cd \"$PRACTICE_DIR/docker-50/28\"\ndocker pull golang:1.25-alpine",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Ответы ok и v1. UID задан в конфигурации, запуск sh завершается ошибкой. Запиши отношение размеров."
@@ -1544,7 +1712,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/28\" && cd \"$HOME/docker-50/28\"\ncat > main.go <<'EOF'\npackage main\nimport (\"fmt\"; \"net/http\"; \"log\")\nvar version = \"dev\"\nfunc main() {\n    http.HandleFunc(\"/healthz\", func(w http.ResponseWriter, r *http.Request) {\n        fmt.Fprintln(w, \"ok\")\n    })\n    http.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n        fmt.Fprintln(w, version)\n    })\n    log.Fatal(http.ListenAndServe(\":8080\", nil))\n}\nEOF\ncat > Dockerfile <<'EOF'\nFROM golang:1.25-alpine AS build\nWORKDIR /src\nCOPY main.go .\nARG VERSION=v1\nRUN CGO_ENABLED=0 go build -ldflags=\"-s -w -X main.version=$VERSION\" -o /api main.go\nFROM scratch\nCOPY --from=build /api /api\nUSER 65532:65532\nEXPOSE 8080\nENTRYPOINT [\"/api\"]\nEOF\ndocker build --target build -t d50-builder:lab .\ndocker build -t d50-api:v1 .\ndocker image inspect -f '{{.Size}} {{.Config.User}}' d50-builder:lab d50-api:v1\ndocker run -d --name d50-28 -p 127.0.0.1:18028:8080 d50-api:v1\ncurl -fsS --retry 5 --retry-connrefused http://127.0.0.1:18028/healthz\ncurl -fsS http://127.0.0.1:18028/\ndocker exec d50-28 sh"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/28\" && cd \"$PRACTICE_DIR/docker-50/28\"\ncat > main.go <<'EOF'\npackage main\nimport (\"fmt\"; \"net/http\"; \"log\")\nvar version = \"dev\"\nfunc main() {\n    http.HandleFunc(\"/healthz\", func(w http.ResponseWriter, r *http.Request) {\n        fmt.Fprintln(w, \"ok\")\n    })\n    http.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n        fmt.Fprintln(w, version)\n    })\n    log.Fatal(http.ListenAndServe(\":8080\", nil))\n}\nEOF\ncat > Dockerfile <<'EOF'\nFROM golang:1.25-alpine AS build\nWORKDIR /src\nCOPY main.go .\nARG VERSION=v1\nRUN CGO_ENABLED=0 go build -ldflags=\"-s -w -X main.version=$VERSION\" -o /api main.go\nFROM scratch\nCOPY --from=build /api /api\nUSER 65532:65532\nEXPOSE 8080\nENTRYPOINT [\"/api\"]\nEOF\ndocker build --target build -t d50-builder:lab .\ndocker build -t d50-api:v1 .\ndocker image inspect -f '{{.Size}} {{.Config.User}}' d50-builder:lab d50-api:v1\ndocker run -d --name d50-28 -p 127.0.0.1:18028:8080 d50-api:v1\ncurl -fsS --retry 5 --retry-connrefused http://127.0.0.1:18028/healthz\ncurl -fsS http://127.0.0.1:18028/\ndocker exec d50-28 sh"
         },
         {
           "type": "text",
@@ -1590,7 +1758,14 @@
         "Не удаляй файлы и ресурсы, необходимые для следующих заданий серии."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/29. Создай его, если он ещё не существует."
+        "Образ: golang:1.25-alpine; scratch (финальный этап; не скачивается)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Не требуется",
+        "Режим запуска: Не требуется",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/29",
+        "Зависимости: Выполни №28; сохрани исходники.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/29\" && cd \"$PRACTICE_DIR/docker-50/29\"\ndocker pull golang:1.25-alpine",
+        "Запуск контейнера на этапе подготовки не требуется."
       ],
       "criteria": [
         "С ошибочным ожиданием build падает. После исправления образ собирается. По цепочке FROM объясни, почему тест нельзя пропустить при обычной сборке финала."
@@ -1602,7 +1777,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/29\" && cd \"$HOME/docker-50/29\"\ncp ../28/main.go .\ncat > main_test.go <<'EOF'\npackage main\nimport \"testing\"\nfunc TestDefault(t *testing.T) {\n    if version != \"wrong\" { t.Fatal(version) }\n}\nEOF\ncat > Dockerfile <<'EOF'\nFROM golang:1.25-alpine AS test\nWORKDIR /src\nCOPY main.go main_test.go ./\nRUN go test main.go main_test.go\nFROM test AS build\nARG VERSION=v1\nRUN CGO_ENABLED=0 go build -ldflags=\"-X main.version=$VERSION\" -o /api main.go\nFROM scratch\nCOPY --from=build /api /api\nUSER 65532:65532\nENTRYPOINT [\"/api\"]\nEOF\ndocker build -t d50-29:tested .\nsed -i 's/\"wrong\"/\"dev\"/' main_test.go\ndocker build --progress=plain -t d50-29:tested ."
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/29\" && cd \"$PRACTICE_DIR/docker-50/29\"\ncp ../28/main.go .\ncat > main_test.go <<'EOF'\npackage main\nimport \"testing\"\nfunc TestDefault(t *testing.T) {\n    if version != \"wrong\" { t.Fatal(version) }\n}\nEOF\ncat > Dockerfile <<'EOF'\nFROM golang:1.25-alpine AS test\nWORKDIR /src\nCOPY main.go main_test.go ./\nRUN go test main.go main_test.go\nFROM test AS build\nARG VERSION=v1\nRUN CGO_ENABLED=0 go build -ldflags=\"-X main.version=$VERSION\" -o /api main.go\nFROM scratch\nCOPY --from=build /api /api\nUSER 65532:65532\nENTRYPOINT [\"/api\"]\nEOF\ndocker build -t d50-29:tested .\nsed -i 's/\"wrong\"/\"dev\"/' main_test.go\ndocker build --progress=plain -t d50-29:tested ."
         },
         {
           "type": "text",
@@ -1647,7 +1822,14 @@
         "Предварительно выполни docker-029. Сохрани необходимые файлы и образы."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/30. Создай его, если он ещё не существует."
+        "Образ: golang:1.25-alpine; scratch (финальный этап; не скачивается)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Не требуется",
+        "Режим запуска: Не требуется",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/30",
+        "Зависимости: Выполни №29; сохрани исходники и Dockerfile.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/30\" && cd \"$PRACTICE_DIR/docker-50/30\"\ndocker pull golang:1.25-alpine",
+        "Запуск контейнера на этапе подготовки не требуется."
       ],
       "criteria": [
         "После изменения COPY и RUN выполняются. Во втором журнале меньше путей стандартной библиотеки при компиляции. Сравни также длительность."
@@ -1659,7 +1841,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/30\" && cd \"$HOME/docker-50/30\"\ncp ../29/{main.go,main_test.go,Dockerfile} .\nsed -i -e '/^WORKDIR/a ENV GOCACHE=/gocache' \\\n  -e 's/^RUN /RUN --mount=type=cache,id=d50go,target=\\/gocache /' \\\n  -e 's/go test /go test -v /;s/go build /go build -v /' Dockerfile\ndocker build --progress=plain -t d50-30:fast . > first.log 2>&1 && echo built\nsed -i 's/\"ok\"/\"ready\"/' main.go\ndocker build --progress=plain -t d50-30:fast . > second.log 2>&1 && echo rebuilt\ngrep -cE ' [a-z]+/[a-zA-Z0-9/]+$' first.log second.log\ntail -15 second.log"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/30\" && cd \"$PRACTICE_DIR/docker-50/30\"\ncp ../29/{main.go,main_test.go,Dockerfile} .\nsed -i -e '/^WORKDIR/a ENV GOCACHE=/gocache' \\\n  -e 's/^RUN /RUN --mount=type=cache,id=d50go,target=\\/gocache /' \\\n  -e 's/go test /go test -v /;s/go build /go build -v /' Dockerfile\ndocker build --progress=plain -t d50-30:fast . > first.log 2>&1 && echo built\nsed -i 's/\"ok\"/\"ready\"/' main.go\ndocker build --progress=plain -t d50-30:fast . > second.log 2>&1 && echo rebuilt\ngrep -cE ' [a-z]+/[a-zA-Z0-9/]+$' first.log second.log\ntail -15 second.log"
         },
         {
           "type": "text",
@@ -1703,7 +1885,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/31. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/31",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/31\" && cd \"$PRACTICE_DIR/docker-50/31\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Без токена ошибка. С токеном вывод granted. Файл секрета отсутствует в запущенном контейнере. Объясни необходимость --no-cache в отрицательном тесте."
@@ -1715,7 +1903,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/31\" && cd \"$HOME/docker-50/31\"\nmkdir -p ctx\nprintf demo-only > token\ncat > ctx/Dockerfile <<'EOF'\n# syntax=docker/dockerfile:1\nFROM alpine:3.22\nRUN --mount=type=secret,id=key,required=true test -s /run/secrets/key && echo granted >/result\nCMD [\"cat\",\"/result\"]\nEOF\ndocker build --secret id=key,src=token -t d50-31:ok ctx\ndocker run --rm d50-31:ok\ndocker run --rm d50-31:ok test ! -e /run/secrets/key && echo absent\ndocker history --no-trunc d50-31:ok\ndocker build --no-cache ctx"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/31\" && cd \"$PRACTICE_DIR/docker-50/31\"\nmkdir -p ctx\nprintf demo-only > token\ncat > ctx/Dockerfile <<'EOF'\n# syntax=docker/dockerfile:1\nFROM alpine:3.22\nRUN --mount=type=secret,id=key,required=true test -s /run/secrets/key && echo granted >/result\nCMD [\"cat\",\"/result\"]\nEOF\ndocker build --secret id=key,src=token -t d50-31:ok ctx\ndocker run --rm d50-31:ok\ndocker run --rm d50-31:ok test ! -e /run/secrets/key && echo absent\ndocker history --no-trunc d50-31:ok\ndocker build --no-cache ctx"
         },
         {
           "type": "text",
@@ -1760,7 +1948,14 @@
         "Предварительно выполни docker-028. Сохрани необходимые файлы и образы."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/32. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22; d50-api:v1 (локальный)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-32",
+        "Режим запуска: Фоновый и одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/32",
+        "Зависимости: Нужен локальный образ d50-api:v1 из №28.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/32\" && cd \"$PRACTICE_DIR/docker-50/32\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Внутренний клиент видит ok. В inspect видны true, ALL, no-new-privileges и UID. У сервиса нет привязки порта."
@@ -1772,7 +1967,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/32\" && cd \"$HOME/docker-50/32\"\ndocker run -d --name d50-32 --read-only --cap-drop ALL \\\n  --security-opt no-new-privileges=true d50-api:v1\ndocker run --rm --network container:d50-32 alpine:3.22 wget -qO- http://127.0.0.1:8080/healthz\ndocker inspect -f '{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.HostConfig.SecurityOpt}} {{.Config.User}}' d50-32\ndocker port d50-32"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/32\" && cd \"$PRACTICE_DIR/docker-50/32\"\ndocker run -d --name d50-32 --read-only --cap-drop ALL \\\n  --security-opt no-new-privileges=true d50-api:v1\ndocker run --rm --network container:d50-32 alpine:3.22 wget -qO- http://127.0.0.1:8080/healthz\ndocker inspect -f '{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.HostConfig.SecurityOpt}} {{.Config.User}}' d50-32\ndocker port d50-32"
         },
         {
           "type": "text",
@@ -1816,7 +2011,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/33. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-33a, d50-33b",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/33",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/33\" && cd \"$PRACTICE_DIR/docker-50/33\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "У первого есть saved и код 0. Второй ждёт тайм-аут, получает 137 при OOMKilled=false. Объясни, почему одного кода мало."
@@ -1828,7 +2029,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/33\" && cd \"$HOME/docker-50/33\"\ndocker run -d --name d50-33a alpine:3.22 sh -c 'trap \"echo saved; exit 0\" TERM; echo ready; while :; do sleep 1; done'\ndocker run -d --name d50-33b alpine:3.22 sh -c 'trap \"\" TERM; echo ready; while :; do sleep 1; done'\nsleep 2\nfor n in d50-33a d50-33b; do\n  docker logs \"$n\"\n  time docker stop -t 3 \"$n\"\n  docker logs \"$n\"\n  docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' \"$n\"\ndone"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/33\" && cd \"$PRACTICE_DIR/docker-50/33\"\ndocker run -d --name d50-33a alpine:3.22 sh -c 'trap \"echo saved; exit 0\" TERM; echo ready; while :; do sleep 1; done'\ndocker run -d --name d50-33b alpine:3.22 sh -c 'trap \"\" TERM; echo ready; while :; do sleep 1; done'\nsleep 2\nfor n in d50-33a d50-33b; do\n  docker logs \"$n\"\n  time docker stop -t 3 \"$n\"\n  docker logs \"$n\"\n  docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' \"$n\"\ndone"
         },
         {
           "type": "text",
@@ -1872,7 +2073,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/34. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-34",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/34",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/34\" && cd \"$PRACTICE_DIR/docker-50/34\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Примерно через 30 секунд в логах три попытки, RestartCount равен 2. После stop четвёртой попытки нет."
@@ -1884,7 +2091,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/34\" && cd \"$HOME/docker-50/34\"\ndocker run -d --name d50-34 --restart on-failure:2 alpine:3.22 sh -c '\nn=$(cat /tmp/n 2>/dev/null || echo 0)\nn=$((n+1)); echo \"$n\" >/tmp/n; echo \"attempt $n\"\nif [ \"$n\" -lt 3 ]; then sleep 11; exit 9; fi\nexec sleep 900'\nsleep 30\ndocker logs d50-34\ndocker inspect -f '{{.RestartCount}} {{.State.Status}}' d50-34\ndocker stop d50-34\nsleep 2\ndocker inspect -f '{{.RestartCount}} {{.State.Status}}' d50-34"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/34\" && cd \"$PRACTICE_DIR/docker-50/34\"\ndocker run -d --name d50-34 --restart on-failure:2 alpine:3.22 sh -c '\nn=$(cat /tmp/n 2>/dev/null || echo 0)\nn=$((n+1)); echo \"$n\" >/tmp/n; echo \"attempt $n\"\nif [ \"$n\" -lt 3 ]; then sleep 11; exit 9; fi\nexec sleep 900'\nsleep 30\ndocker logs d50-34\ndocker inspect -f '{{.RestartCount}} {{.State.Status}}' d50-34\ndocker stop d50-34\nsleep 2\ndocker inspect -f '{{.RestartCount}} {{.State.Status}}' d50-34"
         },
         {
           "type": "text",
@@ -1928,7 +2135,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/35. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/35",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/35\" && cd \"$PRACTICE_DIR/docker-50/35\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Первый diff пустой. Второй показывает отличие одного файла. Оригинал цел. Объясни, почему такой способ рискован для активной БД."
@@ -1940,7 +2153,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/35\" && cd \"$HOME/docker-50/35\"\ndocker volume create d50-35a\ndocker volume create d50-35b\ndocker run --rm -v d50-35a:/d alpine:3.22 sh -c 'echo 1 >/d/x; echo 2 >/d/.y'\ndocker run --rm -v d50-35a:/d:ro alpine:3.22 tar -C /d -cf - . > data.tar\ndocker run --rm -i -v d50-35b:/d alpine:3.22 tar -C /d -xf - < data.tar\nsums35() { docker run --rm -v \"$1:/d:ro\" alpine:3.22 sh -c 'cd /d && sha256sum .y x'; }\ndiff <(sums35 d50-35a) <(sums35 d50-35b) && echo MATCH\ndocker run --rm -v d50-35b:/d alpine:3.22 sh -c 'echo 3 >/d/x'\ndiff <(sums35 d50-35a) <(sums35 d50-35b)"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/35\" && cd \"$PRACTICE_DIR/docker-50/35\"\ndocker volume create d50-35a\ndocker volume create d50-35b\ndocker run --rm -v d50-35a:/d alpine:3.22 sh -c 'echo 1 >/d/x; echo 2 >/d/.y'\ndocker run --rm -v d50-35a:/d:ro alpine:3.22 tar -C /d -cf - . > data.tar\ndocker run --rm -i -v d50-35b:/d alpine:3.22 tar -C /d -xf - < data.tar\nsums35() { docker run --rm -v \"$1:/d:ro\" alpine:3.22 sh -c 'cd /d && sha256sum .y x'; }\ndiff <(sums35 d50-35a) <(sums35 d50-35b) && echo MATCH\ndocker run --rm -v d50-35b:/d alpine:3.22 sh -c 'echo 3 >/d/x'\ndiff <(sums35 d50-35a) <(sums35 d50-35b)"
         },
         {
           "type": "text",
@@ -1985,7 +2198,13 @@
         "Не удаляй файлы и ресурсы, необходимые для следующих заданий серии."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/36. Создай его, если он ещё не существует."
+        "Образ: postgres:17-alpine",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: db",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/36",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"\ndocker pull postgres:17-alpine",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Статус healthy, запрос возвращает lab и postgres. В модели Compose виден путь к секрету. Значение пароля туда не подставлено."
@@ -1997,7 +2216,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/36\" && cd \"$HOME/docker-50/36\"\n(umask 077; openssl rand -hex 24 > db.pass)\nprintf 'db.pass\\n*.dump\\n' > .gitignore\ncat > compose.yaml <<'EOF'\nname: d50-pg\nservices:\n  db:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_DB: lab\n      POSTGRES_PASSWORD_FILE: /run/secrets/dbpass\n    secrets: [dbpass]\n    volumes: [\"pgdata:/var/lib/postgresql/data\"]\n    healthcheck:\n      test: [\"CMD-SHELL\",\"pg_isready -h 127.0.0.1 -U postgres -d lab\"]\n      interval: 2s\n      timeout: 3s\n      retries: 30\nvolumes:\n  pgdata: {}\nsecrets:\n  dbpass:\n    file: ./db.pass\nEOF\ndocker compose config\ndocker compose up -d --wait --wait-timeout 120 db\ndocker compose ps\ndocker compose exec -T db psql -U postgres -d lab -c 'SELECT current_database(), current_user'"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"\n(umask 077; openssl rand -hex 24 > db.pass)\nprintf 'db.pass\\n*.dump\\n' > .gitignore\ncat > compose.yaml <<'EOF'\nname: d50-pg\nservices:\n  db:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_DB: lab\n      POSTGRES_PASSWORD_FILE: /run/secrets/dbpass\n    secrets: [dbpass]\n    volumes: [\"pgdata:/var/lib/postgresql/data\"]\n    healthcheck:\n      test: [\"CMD-SHELL\",\"pg_isready -h 127.0.0.1 -U postgres -d lab\"]\n      interval: 2s\n      timeout: 3s\n      retries: 30\nvolumes:\n  pgdata: {}\nsecrets:\n  dbpass:\n    file: ./db.pass\nEOF\ndocker compose config\ndocker compose up -d --wait --wait-timeout 120 db\ndocker compose ps\ndocker compose exec -T db psql -U postgres -d lab -c 'SELECT current_database(), current_user'"
         },
         {
           "type": "text",
@@ -2043,7 +2262,14 @@
         "Не удаляй файлы и ресурсы, необходимые для следующих заданий серии."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/36. Создай его, если он ещё не существует."
+        "Образ: postgres:17-alpine",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: db, migrate",
+        "Режим запуска: Фоновый и одноразовый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/36",
+        "Зависимости: Сохрани работающий стенд №36.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"\ndocker pull postgres:17-alpine",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Оба запуска успешны. В таблице две записи, сумма 150. Проверка выполняется по TCP с паролем."
@@ -2055,7 +2281,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/36\" && cd \"$HOME/docker-50/36\"\ncat > init.sql <<'EOF'\nBEGIN;\nCREATE TABLE IF NOT EXISTS scores(id int PRIMARY KEY, points int NOT NULL);\nINSERT INTO scores VALUES (1,70),(2,80) ON CONFLICT (id) DO NOTHING;\nCOMMIT;\nSELECT count(*),sum(points) FROM scores;\nEOF\ncat > jobs.yaml <<'EOF'\nservices:\n  migrate:\n    image: postgres:17-alpine\n    depends_on:\n      db:\n        condition: service_healthy\n    secrets: [dbpass]\n    volumes: [\"./init.sql:/init.sql:ro\"]\n    entrypoint: [\"/bin/sh\",\"-ec\"]\n    command:\n      - |\n        export PGPASSWORD=\"$$(cat /run/secrets/dbpass)\"\n        exec psql -h db -U postgres -d lab -v ON_ERROR_STOP=1 -f /init.sql\nEOF\nfor pass in 1 2; do\n  docker compose -f compose.yaml -f jobs.yaml run --rm migrate\ndone"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"\ncat > init.sql <<'EOF'\nBEGIN;\nCREATE TABLE IF NOT EXISTS scores(id int PRIMARY KEY, points int NOT NULL);\nINSERT INTO scores VALUES (1,70),(2,80) ON CONFLICT (id) DO NOTHING;\nCOMMIT;\nSELECT count(*),sum(points) FROM scores;\nEOF\ncat > jobs.yaml <<'EOF'\nservices:\n  migrate:\n    image: postgres:17-alpine\n    depends_on:\n      db:\n        condition: service_healthy\n    secrets: [dbpass]\n    volumes: [\"./init.sql:/init.sql:ro\"]\n    entrypoint: [\"/bin/sh\",\"-ec\"]\n    command:\n      - |\n        export PGPASSWORD=\"$$(cat /run/secrets/dbpass)\"\n        exec psql -h db -U postgres -d lab -v ON_ERROR_STOP=1 -f /init.sql\nEOF\nfor pass in 1 2; do\n  docker compose -f compose.yaml -f jobs.yaml run --rm migrate\ndone"
         },
         {
           "type": "text",
@@ -2101,7 +2327,14 @@
         "Не удаляй файлы и ресурсы, необходимые для следующих заданий серии."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/36. Создай его, если он ещё не существует."
+        "Образ: postgres:17-alpine (существующий стенд)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: db",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/36",
+        "Зависимости: Нужен стенд №36–37 с таблицей scores.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"",
+        "Не удаляй и не пересоздавай существующий стенд на этапе подготовки."
       ],
       "criteria": [
         "Три разных ID, одно имя тома. Сумма баллов после обоих переходов равна 150."
@@ -2113,7 +2346,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/36\" && cd \"$HOME/docker-50/36\"\nreport38() {\n  docker inspect -f '{{.Id}} {{range .Mounts}}{{if eq .Type \"volume\"}}{{.Name}}{{end}}{{end}}' \"$(docker compose ps -q db)\"\n  docker compose exec -T db psql -U postgres -d lab -Atc 'SELECT sum(points) FROM scores'\n}\nreport38\ndocker compose up -d --force-recreate --wait db\nreport38\ndocker compose down\ndocker compose up -d --wait db\nreport38"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"\nreport38() {\n  docker inspect -f '{{.Id}} {{range .Mounts}}{{if eq .Type \"volume\"}}{{.Name}}{{end}}{{end}}' \"$(docker compose ps -q db)\"\n  docker compose exec -T db psql -U postgres -d lab -Atc 'SELECT sum(points) FROM scores'\n}\nreport38\ndocker compose up -d --force-recreate --wait db\nreport38\ndocker compose down\ndocker compose up -d --wait db\nreport38"
         },
         {
           "type": "text",
@@ -2159,7 +2392,14 @@
         "Не удаляй файлы и ресурсы, необходимые для следующих заданий серии."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/36. Создай его, если он ещё не существует."
+        "Образ: postgres:17-alpine (существующий стенд)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: db",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/36",
+        "Зависимости: Нужен стенд №36–38 с данными scores.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"",
+        "Не удаляй и не пересоздавай существующий стенд на этапе подготовки."
       ],
       "criteria": [
         "Первая проверка даёт MATCH, после удаления виден diff. В конце снова MATCH. Дамп остаётся на хосте."
@@ -2171,7 +2411,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/36\" && cd \"$HOME/docker-50/36\"\ndocker compose exec -T db pg_dump -U postgres -Fc lab > lab.dump\ntest -s lab.dump && docker compose exec -T db pg_restore -l < lab.dump | head\ndocker compose exec -T db createdb -U postgres rehearsal\nrestore39() { docker compose exec -T db pg_restore -U postgres --clean --if-exists -e -d rehearsal < lab.dump; }\nread39() { docker compose exec -T db psql -U postgres -d \"$1\" -Atc 'SELECT * FROM scores ORDER BY id'; }\nrestore39\ndiff <(read39 lab) <(read39 rehearsal) && echo MATCH\ndocker compose exec -T db psql -U postgres -d rehearsal -c 'DELETE FROM scores WHERE id=2'\ndiff <(read39 lab) <(read39 rehearsal)\nrestore39\nread39 rehearsal\ndiff <(read39 lab) <(read39 rehearsal) && echo MATCH"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"\ndocker compose exec -T db pg_dump -U postgres -Fc lab > lab.dump\ntest -s lab.dump && docker compose exec -T db pg_restore -l < lab.dump | head\ndocker compose exec -T db createdb -U postgres rehearsal\nrestore39() { docker compose exec -T db pg_restore -U postgres --clean --if-exists -e -d rehearsal < lab.dump; }\nread39() { docker compose exec -T db psql -U postgres -d \"$1\" -Atc 'SELECT * FROM scores ORDER BY id'; }\nrestore39\ndiff <(read39 lab) <(read39 rehearsal) && echo MATCH\ndocker compose exec -T db psql -U postgres -d rehearsal -c 'DELETE FROM scores WHERE id=2'\ndiff <(read39 lab) <(read39 rehearsal)\nrestore39\nread39 rehearsal\ndiff <(read39 lab) <(read39 rehearsal) && echo MATCH"
         },
         {
           "type": "text",
@@ -2217,7 +2457,14 @@
         "Не удаляй файлы и ресурсы, необходимые для следующих заданий серии."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/36. Создай его, если он ещё не существует."
+        "Образ: postgres:17-alpine (существующий стенд)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: db (два проекта)",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/36",
+        "Зависимости: Нужен стенд №36 и дамп lab.dump из №39.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"",
+        "Не удаляй и не пересоздавай существующий стенд на этапе подготовки."
       ],
       "criteria": [
         "До восстановления to_regclass возвращает NULL. После правки сумма в копии 151, в оригинале 150. Перечисли оба тома."
@@ -2229,7 +2476,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/36\" && cd \"$HOME/docker-50/36\"\ndocker compose -p d50-copy up -d --wait db\ndocker compose -p d50-copy exec -T db psql -U postgres -d lab -c \"SELECT to_regclass('public.scores') IS NULL\"\ndocker compose -p d50-copy exec -T db pg_restore -U postgres -e -d lab < lab.dump\ndocker compose -p d50-copy exec -T db psql -U postgres -d lab -c 'UPDATE scores SET points=71 WHERE id=1'\nfor p in d50-pg d50-copy; do\n  docker volume ls --filter \"label=com.docker.compose.project=$p\"\n  docker compose -p \"$p\" exec -T db psql -U postgres -d lab -Atc 'SELECT sum(points) FROM scores'\ndone"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"\ndocker compose -p d50-copy up -d --wait db\ndocker compose -p d50-copy exec -T db psql -U postgres -d lab -c \"SELECT to_regclass('public.scores') IS NULL\"\ndocker compose -p d50-copy exec -T db pg_restore -U postgres -e -d lab < lab.dump\ndocker compose -p d50-copy exec -T db psql -U postgres -d lab -c 'UPDATE scores SET points=71 WHERE id=1'\nfor p in d50-pg d50-copy; do\n  docker volume ls --filter \"label=com.docker.compose.project=$p\"\n  docker compose -p \"$p\" exec -T db psql -U postgres -d lab -Atc 'SELECT sum(points) FROM scores'\ndone"
         },
         {
           "type": "text",
@@ -2274,7 +2521,14 @@
         "Предварительно выполни docker-037, docker-040. Сохрани необходимые файлы и образы."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/36. Создай его, если он ещё не существует."
+        "Образ: postgres:17-alpine (существующий стенд)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: db, migrate",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/36",
+        "Зависимости: Нужен стенд №36–37 и jobs.yaml.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"",
+        "Не удаляй и не пересоздавай существующий стенд на этапе подготовки."
       ],
       "criteria": [
         "При новом файле db healthy, клиент получает ошибку аутентификации. При исходном снова видны 2 и 150. Сформулируй, какой шаг потребовался бы для настоящей ротации."
@@ -2286,7 +2540,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/36\" && cd \"$HOME/docker-50/36\"\ncp -n db.pass original.pass\nchmod 600 original.pass\necho original.pass >> .gitignore\nopenssl rand -hex 24 > db.pass\ndocker compose up -d --wait --force-recreate db\ndocker compose ps\ndocker compose -f compose.yaml -f jobs.yaml run --rm migrate\n# Восстановление исходного пароля клиента\nmv original.pass db.pass\ndocker compose up -d --wait --force-recreate db\ndocker compose -f compose.yaml -f jobs.yaml run --rm migrate"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/36\" && cd \"$PRACTICE_DIR/docker-50/36\"\ncp -n db.pass original.pass\nchmod 600 original.pass\necho original.pass >> .gitignore\nopenssl rand -hex 24 > db.pass\ndocker compose up -d --wait --force-recreate db\ndocker compose ps\ndocker compose -f compose.yaml -f jobs.yaml run --rm migrate\n# Восстановление исходного пароля клиента\nmv original.pass db.pass\ndocker compose up -d --wait --force-recreate db\ndocker compose -f compose.yaml -f jobs.yaml run --rm migrate"
         },
         {
           "type": "text",
@@ -2332,7 +2586,14 @@
         "Не удаляй файлы и ресурсы, необходимые для следующих заданий серии."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/42. Создай его, если он ещё не существует."
+        "Образ: nginx:alpine; alpine:3.22; d50-api:v1 (локальный)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: api, edge, client",
+        "Режим запуска: Фоновый и одноразовый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/42",
+        "Зависимости: Нужен локальный образ d50-api:v1 из №28.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/42\" && cd \"$PRACTICE_DIR/docker-50/42\"\ndocker pull nginx:alpine\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Прямой запрос из client завершается ошибкой разрешения имени, через edge приходит v1. Снаружи нет опубликованных портов."
@@ -2344,7 +2605,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/42\" && cd \"$HOME/docker-50/42\"\ncat > default.conf <<'EOF'\nserver {\n  listen 80;\n  location / { proxy_pass http://api:8080; }\n}\nEOF\ncat > compose.yaml <<'EOF'\nname: d50-42\nservices:\n  api:\n    image: d50-api:v1\n    networks: [back]\n  edge:\n    image: nginx:alpine\n    depends_on: [api]\n    networks: [front, back]\n    volumes: [\"./default.conf:/etc/nginx/conf.d/default.conf:ro\"]\n  client:\n    image: alpine:3.22\n    networks: [front]\nnetworks:\n  front: {}\n  back:\n    internal: true\nEOF\ndocker compose up -d edge\ndocker compose run --rm client wget -T 3 -O- http://api:8080/\ndocker compose run --rm client wget -qO- http://edge/\ndocker compose ps"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/42\" && cd \"$PRACTICE_DIR/docker-50/42\"\ncat > default.conf <<'EOF'\nserver {\n  listen 80;\n  location / { proxy_pass http://api:8080; }\n}\nEOF\ncat > compose.yaml <<'EOF'\nname: d50-42\nservices:\n  api:\n    image: d50-api:v1\n    networks: [back]\n  edge:\n    image: nginx:alpine\n    depends_on: [api]\n    networks: [front, back]\n    volumes: [\"./default.conf:/etc/nginx/conf.d/default.conf:ro\"]\n  client:\n    image: alpine:3.22\n    networks: [front]\nnetworks:\n  front: {}\n  back:\n    internal: true\nEOF\ndocker compose up -d edge\ndocker compose run --rm client wget -T 3 -O- http://api:8080/\ndocker compose run --rm client wget -qO- http://edge/\ndocker compose ps"
         },
         {
           "type": "text",
@@ -2389,7 +2650,14 @@
         "Предварительно выполни docker-042. Сохрани необходимые файлы и образы."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/43. Создай его, если он ещё не существует."
+        "Образ: nginx:alpine; alpine:3.22; d50-api:v1 (локальный)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: api, edge, client",
+        "Режим запуска: Фоновый и одноразовый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/43",
+        "Зависимости: Нужны файлы №42 и образ d50-api:v1 из №28.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/43\" && cd \"$PRACTICE_DIR/docker-50/43\"\ndocker pull nginx:alpine\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "В журнале edge есть ошибка upstream и код 502. Из edge порт 8080 отвечает ok. После правки клиент получает v1, ID API прежний."
@@ -2401,7 +2669,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/43\" && cd \"$HOME/docker-50/43\"\nsed 's/d50-42/d50-43/' ../42/compose.yaml > compose.yaml\nsed 's/8080/8081/' ../42/default.conf > default.conf\ndocker compose up -d edge\ndocker compose ps -q api\ndocker compose run --rm client wget -S -O- http://edge/\ndocker compose logs --tail 12 edge\ndocker compose exec -T edge wget -qO- http://api:8080/healthz\nsed -i 's/8081/8080/' default.conf\ndocker compose up -d --no-deps --force-recreate edge\ndocker compose run --rm client wget -qO- http://edge/\ndocker compose ps -q api"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/43\" && cd \"$PRACTICE_DIR/docker-50/43\"\nsed 's/d50-42/d50-43/' ../42/compose.yaml > compose.yaml\nsed 's/8080/8081/' ../42/default.conf > default.conf\ndocker compose up -d edge\ndocker compose ps -q api\ndocker compose run --rm client wget -S -O- http://edge/\ndocker compose logs --tail 12 edge\ndocker compose exec -T edge wget -qO- http://api:8080/healthz\nsed -i 's/8081/8080/' default.conf\ndocker compose up -d --no-deps --force-recreate edge\ndocker compose run --rm client wget -qO- http://edge/\ndocker compose ps -q api"
         },
         {
           "type": "text",
@@ -2446,7 +2714,14 @@
         "Предварительно выполни docker-028. Сохрани необходимые файлы и образы."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/44. Создай его, если он ещё не существует."
+        "Образ: nginx:alpine; d50-api:v1 (локальный)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: api, edge",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/44",
+        "Зависимости: Нужен локальный образ d50-api:v1 из №28.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/44\" && cd \"$PRACTICE_DIR/docker-50/44\"\ndocker pull nginx:alpine",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "При трёх репликах видны три адреса, после уменьшения один. Все запросы успешны. Объясни, почему здесь нет container_name."
@@ -2458,7 +2733,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/44\" && cd \"$HOME/docker-50/44\"\ncat > nginx.conf <<'EOF'\nworker_processes 1;\nevents {}\nhttp {\n  upstream pool { server api:8080; }\n  server {\n    listen 80;\n    location / {\n      add_header X-Backend $upstream_addr;\n      proxy_pass http://pool;\n    }\n  }\n}\nEOF\ncat > compose.yaml <<'EOF'\nname: d50-44\nservices:\n  api:\n    image: d50-api:v1\n  edge:\n    image: nginx:alpine\n    ports: [\"127.0.0.1:18044:80\"]\n    volumes: [\"./nginx.conf:/etc/nginx/nginx.conf:ro\"]\nEOF\ndocker compose up -d --scale api=3 api\ndocker compose up -d --no-deps edge\nsample44() {\n  for i in {1..12}; do curl -fsSI --retry 3 --retry-connrefused http://127.0.0.1:18044/; done | grep -i '^X-Backend:' | sort | uniq -c\n}\nsample44\ndocker compose up -d --scale api=1 api\ndocker compose exec -T edge nginx -t && docker compose exec -T edge nginx -s reload\nsleep 1\nsample44"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/44\" && cd \"$PRACTICE_DIR/docker-50/44\"\ncat > nginx.conf <<'EOF'\nworker_processes 1;\nevents {}\nhttp {\n  upstream pool { server api:8080; }\n  server {\n    listen 80;\n    location / {\n      add_header X-Backend $upstream_addr;\n      proxy_pass http://pool;\n    }\n  }\n}\nEOF\ncat > compose.yaml <<'EOF'\nname: d50-44\nservices:\n  api:\n    image: d50-api:v1\n  edge:\n    image: nginx:alpine\n    ports: [\"127.0.0.1:18044:80\"]\n    volumes: [\"./nginx.conf:/etc/nginx/nginx.conf:ro\"]\nEOF\ndocker compose up -d --scale api=3 api\ndocker compose up -d --no-deps edge\nsample44() {\n  for i in {1..12}; do curl -fsSI --retry 3 --retry-connrefused http://127.0.0.1:18044/; done | grep -i '^X-Backend:' | sort | uniq -c\n}\nsample44\ndocker compose up -d --scale api=1 api\ndocker compose exec -T edge nginx -t && docker compose exec -T edge nginx -s reload\nsleep 1\nsample44"
         },
         {
           "type": "text",
@@ -2503,7 +2778,14 @@
         "Предварительно выполни docker-028. Сохрани необходимые файлы и образы."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/45. Создай его, если он ещё не существует."
+        "Образ: golang:1.25-alpine; scratch (финальный этап; не скачивается)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя (ID сохраняется в скрипте)",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/45",
+        "Зависимости: Нужны исходники и Dockerfile №28.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/45\" && cd \"$PRACTICE_DIR/docker-50/45\"\ndocker pull golang:1.25-alpine",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Для v1 результат 0, для wrong результат 1. После каждого запуска список контейнеров с меткой пуст. Логи печатаются при сбое."
@@ -2515,7 +2797,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/45\" && cd \"$HOME/docker-50/45\"\ncat > verify.sh <<'EOF'\n#!/usr/bin/env bash\nset -euo pipefail\ndocker build -t d50-45:ci ../28\ncid=$(docker run -d --label job=d50-45 -p 127.0.0.1::8080 d50-45:ci)\ncleanup() {\n  rc=$?\n  if ((rc)); then docker logs \"$cid\" || true; fi\n  docker rm -f \"$cid\" >/dev/null || true\n  exit \"$rc\"\n}\ntrap cleanup EXIT\nurl=\"http://$(docker port \"$cid\" 8080/tcp)\"\nfor i in {1..15}; do\n  if [[ $(curl -fsS --max-time 2 \"$url/healthz\") == ok ]]; then\n    actual=$(curl -fsS --max-time 2 \"$url/\")\n    echo \"expected=$1 actual=$actual\"\n    [[ $actual == \"$1\" ]] || exit 1\n    exit 0\n  fi\n  sleep 1\ndone\nexit 2\nEOF\nbash verify.sh v1; echo \"$?\"\nbash verify.sh wrong; echo \"$?\"\ndocker ps -a --filter label=job=d50-45"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/45\" && cd \"$PRACTICE_DIR/docker-50/45\"\ncat > verify.sh <<'EOF'\n#!/usr/bin/env bash\nset -euo pipefail\ndocker build -t d50-45:ci ../28\ncid=$(docker run -d --label job=d50-45 -p 127.0.0.1::8080 d50-45:ci)\ncleanup() {\n  rc=$?\n  if ((rc)); then docker logs \"$cid\" || true; fi\n  docker rm -f \"$cid\" >/dev/null || true\n  exit \"$rc\"\n}\ntrap cleanup EXIT\nurl=\"http://$(docker port \"$cid\" 8080/tcp)\"\nfor i in {1..15}; do\n  if [[ $(curl -fsS --max-time 2 \"$url/healthz\") == ok ]]; then\n    actual=$(curl -fsS --max-time 2 \"$url/\")\n    echo \"expected=$1 actual=$actual\"\n    [[ $actual == \"$1\" ]] || exit 1\n    exit 0\n  fi\n  sleep 1\ndone\nexit 2\nEOF\nbash verify.sh v1; echo \"$?\"\nbash verify.sh wrong; echo \"$?\"\ndocker ps -a --filter label=job=d50-45"
         },
         {
           "type": "text",
@@ -2560,7 +2842,14 @@
         "Предварительно выполни docker-028. Сохрани необходимые файлы и образы."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/46. Создай его, если он ещё не существует."
+        "Образ: golang:1.25-alpine; alpine:3.22; scratch (финальный этап; не скачивается)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-46",
+        "Режим запуска: Фоновый и одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/46",
+        "Зависимости: Нужны исходники №28.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/46\" && cd \"$PRACTICE_DIR/docker-50/46\"\ndocker pull golang:1.25-alpine\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "file показывает x86-64 и ARM aarch64. Для нативной архитектуры приходит ok. Объясни назначение BUILDPLATFORM и TARGETARCH."
@@ -2572,7 +2861,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/46\" && cd \"$HOME/docker-50/46\"\ncp ../28/main.go .\ncat > Dockerfile <<'EOF'\nFROM --platform=$BUILDPLATFORM golang:1.25-alpine AS build\nARG TARGETARCH\nWORKDIR /src\nCOPY main.go .\nRUN CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -o /api main.go\nFROM scratch\nCOPY --from=build /api /api\nUSER 65532:65532\nENTRYPOINT [\"/api\"]\nEOF\nfor arch in amd64 arm64; do\n  docker buildx build --platform \"linux/$arch\" --output \"type=local,dest=out/$arch\" .\ndone\nfile out/*/api\ndocker buildx build --load -t d50-46:native .\ndocker run -d --name d50-46 --network none d50-46:native\ndocker run --rm --network container:d50-46 alpine:3.22 wget -qO- http://127.0.0.1:8080/healthz"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/46\" && cd \"$PRACTICE_DIR/docker-50/46\"\ncp ../28/main.go .\ncat > Dockerfile <<'EOF'\nFROM --platform=$BUILDPLATFORM golang:1.25-alpine AS build\nARG TARGETARCH\nWORKDIR /src\nCOPY main.go .\nRUN CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -o /api main.go\nFROM scratch\nCOPY --from=build /api /api\nUSER 65532:65532\nENTRYPOINT [\"/api\"]\nEOF\nfor arch in amd64 arm64; do\n  docker buildx build --platform \"linux/$arch\" --output \"type=local,dest=out/$arch\" .\ndone\nfile out/*/api\ndocker buildx build --load -t d50-46:native .\ndocker run -d --name d50-46 --network none d50-46:native\ndocker run --rm --network container:d50-46 alpine:3.22 wget -qO- http://127.0.0.1:8080/healthz"
         },
         {
           "type": "text",
@@ -2616,7 +2905,13 @@
         "Проверь docker context show и docker context inspect: не используй производственный демон. Имена d50-* и учебные порты должны быть свободны."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/47. Создай его, если он ещё не существует."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d50-47",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/47",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/47\" && cd \"$PRACTICE_DIR/docker-50/47\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "ps --size отражает запись в слой. В томе и на хосте после удаления контейнера всё ещё около 8 МиБ. Объясни расхождение с system df."
@@ -2628,7 +2923,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/47\" && cd \"$HOME/docker-50/47\"\nmkdir -p disk\ndocker volume create d50-47\ndocker run --name d50-47 -v d50-47:/vol -v \"$PWD/disk:/host\" alpine:3.22 sh -ec '\nfor p in /tmp /vol /host; do dd if=/dev/zero of=\"$p/blob\" bs=1M count=8; done'\ndocker ps -as --filter name=d50-47\ndocker inspect -f '{{json .Mounts}}' d50-47\ndocker system df -v\ndocker rm d50-47\ndu -h disk/blob\ndocker run --rm -v d50-47:/v:ro alpine:3.22 du -h /v/blob\ndocker system df"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/47\" && cd \"$PRACTICE_DIR/docker-50/47\"\nmkdir -p disk\ndocker volume create d50-47\ndocker run --name d50-47 -v d50-47:/vol -v \"$PWD/disk:/host\" alpine:3.22 sh -ec '\nfor p in /tmp /vol /host; do dd if=/dev/zero of=\"$p/blob\" bs=1M count=8; done'\ndocker ps -as --filter name=d50-47\ndocker inspect -f '{{json .Mounts}}' d50-47\ndocker system df -v\ndocker rm d50-47\ndu -h disk/blob\ndocker run --rm -v d50-47:/v:ro alpine:3.22 du -h /v/blob\ndocker system df"
         },
         {
           "type": "text",
@@ -2674,7 +2969,14 @@
         "Не удаляй файлы и ресурсы, необходимые для следующих заданий серии."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/48. Создай его, если он ещё не существует."
+        "Образ: golang:1.25-alpine; nginx:alpine; d50-api:v1 (локальный)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: blue, green, edge",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/48",
+        "Зависимости: Нужны исходники №28 и локальный образ d50-api:v1.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/48\" && cd \"$PRACTICE_DIR/docker-50/48\"\ndocker pull golang:1.25-alpine\ndocker pull nginx:alpine",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Внешний адрес выдаёт v1, затем v2 и снова v1. ID Nginx одинаковый. Ни один API не публикует порт."
@@ -2686,7 +2988,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/48\" && cd \"$HOME/docker-50/48\"\ndocker build --build-arg VERSION=v2 -t d50-api:v2 ../28\nmkdir -p conf\ncat > compose.yaml <<'EOF'\nname: d50-release\nservices:\n  blue:\n    image: d50-api:v1\n  green:\n    image: d50-api:v2\n  edge:\n    image: nginx:alpine\n    depends_on: [blue, green]\n    ports: [\"127.0.0.1:18048:80\"]\n    volumes: [\"./conf:/etc/nginx/conf.d:ro\"]\nEOF\ncat > switch.sh <<'EOF'\n#!/usr/bin/env bash\nset -eu\ncase \"$1\" in blue|green) ;; *) exit 2 ;; esac\nf=conf/default.conf\ncp \"$f\" conf/previous.bak\nprintf 'server { listen 80; location / { proxy_pass http://%s:8080; } }\\n' \"$1\" > conf/next.tmp\nmv conf/next.tmp \"$f\"\nif ! docker compose exec -T edge nginx -t || ! docker compose exec -T edge nginx -s reload; then\n  mv conf/previous.bak \"$f\"\n  exit 1\nfi\nEOF\necho 'server { listen 80; location / { proxy_pass http://blue:8080; } }' > conf/default.conf\ndocker compose up -d\ndocker compose ps -q edge\ncurl -fsS --retry 5 --retry-connrefused http://127.0.0.1:18048/\ndocker compose exec -T edge wget -qO- http://green:8080/\nbash switch.sh green && sleep 1 && curl -fsS http://127.0.0.1:18048/\nbash switch.sh blue && sleep 1 && curl -fsS http://127.0.0.1:18048/\ndocker compose ps -q edge"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/48\" && cd \"$PRACTICE_DIR/docker-50/48\"\ndocker build --build-arg VERSION=v2 -t d50-api:v2 ../28\nmkdir -p conf\ncat > compose.yaml <<'EOF'\nname: d50-release\nservices:\n  blue:\n    image: d50-api:v1\n  green:\n    image: d50-api:v2\n  edge:\n    image: nginx:alpine\n    depends_on: [blue, green]\n    ports: [\"127.0.0.1:18048:80\"]\n    volumes: [\"./conf:/etc/nginx/conf.d:ro\"]\nEOF\ncat > switch.sh <<'EOF'\n#!/usr/bin/env bash\nset -eu\ncase \"$1\" in blue|green) ;; *) exit 2 ;; esac\nf=conf/default.conf\ncp \"$f\" conf/previous.bak\nprintf 'server { listen 80; location / { proxy_pass http://%s:8080; } }\\n' \"$1\" > conf/next.tmp\nmv conf/next.tmp \"$f\"\nif ! docker compose exec -T edge nginx -t || ! docker compose exec -T edge nginx -s reload; then\n  mv conf/previous.bak \"$f\"\n  exit 1\nfi\nEOF\necho 'server { listen 80; location / { proxy_pass http://blue:8080; } }' > conf/default.conf\ndocker compose up -d\ndocker compose ps -q edge\ncurl -fsS --retry 5 --retry-connrefused http://127.0.0.1:18048/\ndocker compose exec -T edge wget -qO- http://green:8080/\nbash switch.sh green && sleep 1 && curl -fsS http://127.0.0.1:18048/\nbash switch.sh blue && sleep 1 && curl -fsS http://127.0.0.1:18048/\ndocker compose ps -q edge"
         },
         {
           "type": "text",
@@ -2732,7 +3034,14 @@
         "Не удаляй файлы и ресурсы, необходимые для следующих заданий серии."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/48. Создай его, если он ещё не существует."
+        "Образ: golang:1.25-alpine; d50-api:v1 (локальный); d50-api:v2 (из №48)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: blue, green, edge",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/48",
+        "Зависимости: Нужен работающий стенд №48 и исходники №28.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/48\" && cd \"$PRACTICE_DIR/docker-50/48\"\ndocker pull golang:1.25-alpine",
+        "Не удаляй и не пересоздавай существующий стенд на этапе подготовки."
       ],
       "criteria": [
         "При broken проверка отдаёт 1, внешний ответ остаётся v1. После возврата проверка успешна, внешний ответ всё ещё v1. ID blue прежний."
@@ -2744,7 +3053,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/48\" && cd \"$HOME/docker-50/48\"\ndocker build --build-arg VERSION=broken -t d50-api:bad ../28\ncat > bad.yaml <<'EOF'\nservices:\n  green:\n    image: d50-api:bad\nEOF\ncat > gate.sh <<'EOF'\n#!/usr/bin/env bash\nset -eu\nprobe() { docker compose exec -T edge wget -T 3 -t 1 -qO- \"http://green:8080/$1\"; }\nhealth=$(probe healthz)\nversion=$(probe \"\")\necho \"health=$health version=$version\"\n[[ $health == ok && $version == v2 ]]\nEOF\ndocker compose ps -q blue\ndocker compose -f compose.yaml -f bad.yaml up -d --no-deps green\nbash gate.sh; echo \"$?\"\ncurl -fsS http://127.0.0.1:18048/\ndocker compose up -d --no-deps --force-recreate green\nbash gate.sh && curl -fsS http://127.0.0.1:18048/\ndocker compose ps -q blue"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/48\" && cd \"$PRACTICE_DIR/docker-50/48\"\ndocker build --build-arg VERSION=broken -t d50-api:bad ../28\ncat > bad.yaml <<'EOF'\nservices:\n  green:\n    image: d50-api:bad\nEOF\ncat > gate.sh <<'EOF'\n#!/usr/bin/env bash\nset -eu\nprobe() { docker compose exec -T edge wget -T 3 -t 1 -qO- \"http://green:8080/$1\"; }\nhealth=$(probe healthz)\nversion=$(probe \"\")\necho \"health=$health version=$version\"\n[[ $health == ok && $version == v2 ]]\nEOF\ndocker compose ps -q blue\ndocker compose -f compose.yaml -f bad.yaml up -d --no-deps green\nbash gate.sh; echo \"$?\"\ncurl -fsS http://127.0.0.1:18048/\ndocker compose up -d --no-deps --force-recreate green\nbash gate.sh && curl -fsS http://127.0.0.1:18048/\ndocker compose ps -q blue"
         },
         {
           "type": "text",
@@ -2789,7 +3098,14 @@
         "Предварительно выполни docker-049. Сохрани необходимые файлы и образы."
       ],
       "initial": [
-        "Рабочий каталог: ~/docker-50/48. Создай его, если он ещё не существует."
+        "Образ: d50-api:v1 (локальный); d50-api:v2 (из №48); nginx:alpine (существующий стенд)",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: blue, green, edge",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-50/48",
+        "Зависимости: Нужен стенд №48–49, включая gate.sh и switch.sh.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-50/48\" && cd \"$PRACTICE_DIR/docker-50/48\"",
+        "Не удаляй и не пересоздавай существующий стенд на этапе подготовки."
       ],
       "criteria": [
         "С ожидаемой v9 выход 1 и снова v1, с v2 выход 0 и снаружи v2. Отдельный код сигнализирует о провале отката. В журнале есть время, ожидаемый и фактический ответы. Повтори без подсказок."
@@ -2801,7 +3117,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-50/48\" && cd \"$HOME/docker-50/48\"\ncat > release.sh <<'EOF'\n#!/usr/bin/env bash\nset -eu\ncheck() {\n  for i in {1..6}; do\n    got=$(curl -fsS --max-time 2 http://127.0.0.1:18048/ || echo unavailable)\n    echo \"$(date -Is) expected=$1 actual=$got\"\n    if [[ $got == \"$1\" ]]; then return 0; fi\n    sleep 1\n  done\n  return 1\n}\ncheck v1 || exit 3\nbash gate.sh || exit 4\nif bash switch.sh green && check \"$1\"; then\n  echo RELEASED\n  exit 0\nfi\necho ROLLBACK\nbash switch.sh blue && check v1 || exit 5\necho RESTORED\nexit 1\nEOF\nbash release.sh v9 2>&1 | tee failed.log\necho \"${PIPESTATUS[0]}\"\ncurl -fsS http://127.0.0.1:18048/\nbash release.sh v2 2>&1 | tee success.log\necho \"${PIPESTATUS[0]}\"\ncurl -fsS http://127.0.0.1:18048/\ndocker compose logs --tail 20 edge"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-50/48\" && cd \"$PRACTICE_DIR/docker-50/48\"\ncat > release.sh <<'EOF'\n#!/usr/bin/env bash\nset -eu\ncheck() {\n  for i in {1..6}; do\n    got=$(curl -fsS --max-time 2 http://127.0.0.1:18048/ || echo unavailable)\n    echo \"$(date -Is) expected=$1 actual=$got\"\n    if [[ $got == \"$1\" ]]; then return 0; fi\n    sleep 1\n  done\n  return 1\n}\ncheck v1 || exit 3\nbash gate.sh || exit 4\nif bash switch.sh green && check \"$1\"; then\n  echo RELEASED\n  exit 0\nfi\necho ROLLBACK\nbash switch.sh blue && check v1 || exit 5\necho RESTORED\nexit 1\nEOF\nbash release.sh v9 2>&1 | tee failed.log\necho \"${PIPESTATUS[0]}\"\ncurl -fsS http://127.0.0.1:18048/\nbash release.sh v2 2>&1 | tee success.log\necho \"${PIPESTATUS[0]}\"\ncurl -fsS http://127.0.0.1:18048/\ndocker compose logs --tail 20 edge"
         },
         {
           "type": "text",
@@ -2846,7 +3162,13 @@
         "Порт 18551 должен быть свободен; реестр доступен только на loopback. Не меняй глобальную конфигурацию insecure registries."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/51; предыдущие задания не требуются."
+        "Образ: registry:2; alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d75-51",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/51",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/51\" && cd \"$PRACTICE_DIR/docker-75/51\"\ndocker pull registry:2\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "В списке тегов есть v1; pull успешен."
@@ -2859,7 +3181,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/51\" && cd \"$HOME/docker-75/51\"\ndocker run -d --name d75-51 -p 127.0.0.1:18551:5000 registry:2\ndocker pull alpine:3.22\ndocker tag alpine:3.22 localhost:18551/demo:v1\ndocker push localhost:18551/demo:v1\ndocker image rm localhost:18551/demo:v1\ndocker pull localhost:18551/demo:v1\ncurl -fsS http://127.0.0.1:18551/v2/demo/tags/list"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/51\" && cd \"$PRACTICE_DIR/docker-75/51\"\ndocker run -d --name d75-51 -p 127.0.0.1:18551:5000 registry:2\ndocker pull alpine:3.22\ndocker tag alpine:3.22 localhost:18551/demo:v1\ndocker push localhost:18551/demo:v1\ndocker image rm localhost:18551/demo:v1\ndocker pull localhost:18551/demo:v1\ncurl -fsS http://127.0.0.1:18551/v2/demo/tags/list"
         },
         {
           "type": "text",
@@ -2900,7 +3222,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/52; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/52",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/52\" && cd \"$PRACTICE_DIR/docker-75/52\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Ссылка содержит @sha256:; контейнер успешно запускается."
@@ -2913,7 +3241,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/52\" && cd \"$HOME/docker-75/52\"\ndocker pull alpine:3.22\nref=$(docker image inspect -f '{{index .RepoDigests 0}}' alpine:3.22)\nprintf '%s\\n' \"$ref\"\ndocker run --rm \"$ref\" cat /etc/alpine-release"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/52\" && cd \"$PRACTICE_DIR/docker-75/52\"\ndocker pull alpine:3.22\nref=$(docker image inspect -f '{{index .RepoDigests 0}}' alpine:3.22)\nprintf '%s\\n' \"$ref\"\ndocker run --rm \"$ref\" cat /etc/alpine-release"
         },
         {
           "type": "text",
@@ -2955,7 +3283,13 @@
         "На хосте нужен Python 3; для архива требуется tar."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/53; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Не требуется",
+        "Режим запуска: Не требуется",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/53",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/53\" && cd \"$PRACTICE_DIR/docker-75/53\"",
+        "Запуск контейнера на этапе подготовки не требуется."
       ],
       "criteria": [
         "В индексе присутствуют linux/amd64 и linux/arm64 с digest."
@@ -2968,7 +3302,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/53\" && cd \"$HOME/docker-75/53\"\ndocker buildx imagetools inspect alpine:3.22\ndocker buildx imagetools inspect --raw alpine:3.22 > index.json\npython3 -c 'import json; d=json.load(open(\"index.json\")); print([(m.get(\"platform\"),m[\"digest\"]) for m in d[\"manifests\"]])'"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/53\" && cd \"$PRACTICE_DIR/docker-75/53\"\ndocker buildx imagetools inspect alpine:3.22\ndocker buildx imagetools inspect --raw alpine:3.22 > index.json\npython3 -c 'import json; d=json.load(open(\"index.json\")); print([(m.get(\"platform\"),m[\"digest\"]) for m in d[\"manifests\"]])'"
         },
         {
           "type": "text",
@@ -3010,7 +3344,13 @@
         "На хосте нужен Python 3; для архива требуется tar."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/54; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/54",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/54\" && cd \"$PRACTICE_DIR/docker-75/54\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "В конечной FS файла нет, в архиве слоя есть marker."
@@ -3023,7 +3363,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/54\" && cd \"$HOME/docker-75/54\"\nprintf 'FROM alpine:3.22\\nRUN echo demo-marker >/marker\\nRUN rm /marker\\n' > Dockerfile\ndocker build -t d75-54:demo .\ndocker run --rm d75-54:demo test ! -e /marker\ndocker history --no-trunc d75-54:demo\ndocker save d75-54:demo -o image.tar\nmkdir -p unpack; tar -xf image.tar -C unpack\npython3 -c 'import json,tarfile,pathlib; p=pathlib.Path(\"unpack\"); m=json.loads((p/\"manifest.json\").read_text())[0]; print([(x,[n for n in tarfile.open(p/x).getnames() if \"marker\" in n]) for x in m[\"Layers\"]])'"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/54\" && cd \"$PRACTICE_DIR/docker-75/54\"\nprintf 'FROM alpine:3.22\\nRUN echo demo-marker >/marker\\nRUN rm /marker\\n' > Dockerfile\ndocker build -t d75-54:demo .\ndocker run --rm d75-54:demo test ! -e /marker\ndocker history --no-trunc d75-54:demo\ndocker save d75-54:demo -o image.tar\nmkdir -p unpack; tar -xf image.tar -C unpack\npython3 -c 'import json,tarfile,pathlib; p=pathlib.Path(\"unpack\"); m=json.loads((p/\"manifest.json\").read_text())[0]; print([(x,[n for n in tarfile.open(p/x).getnames() if \"marker\" in n]) for x in m[\"Layers\"]])'"
         },
         {
           "type": "text",
@@ -3065,7 +3405,14 @@
         "Аккаунт Docker Hub, приватный репозиторий devops-lab-docker и право push."
       ],
       "initial": [
-        "Отдельный рабочий каталог ~/docker-75/55. Начни с чистого учебного стенда."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/55",
+        "Зависимости: Нужен личный приватный репозиторий Docker Hub и доступ к нему.",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/55\" && cd \"$PRACTICE_DIR/docker-75/55\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Push и pull успешны; запуск загруженного digest выводит release-v1."
@@ -3077,7 +3424,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/55\" && cd \"$HOME/docker-75/55\"\nread -rp 'Docker Hub username: ' HUB_USER\nref=\"docker.io/$HUB_USER/devops-lab-docker:v1\"\ndocker login -u \"$HUB_USER\"\nprintf 'FROM alpine:3.22\\nCMD [\"echo\",\"release-v1\"]\\n' > Dockerfile\ndocker build -t \"$ref\" .\ndocker push \"$ref\"\ndigest=$(docker image inspect -f '{{index .RepoDigests 0}}' \"$ref\")\nprintf '%s\\n' \"$digest\"\ndocker image rm \"$ref\"\ndocker pull \"$digest\"\ndocker run --rm \"$digest\""
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/55\" && cd \"$PRACTICE_DIR/docker-75/55\"\nread -rp 'Docker Hub username: ' HUB_USER\nref=\"docker.io/$HUB_USER/devops-lab-docker:v1\"\ndocker login -u \"$HUB_USER\"\nprintf 'FROM alpine:3.22\\nCMD [\"echo\",\"release-v1\"]\\n' > Dockerfile\ndocker build -t \"$ref\" .\ndocker push \"$ref\"\ndigest=$(docker image inspect -f '{{index .RepoDigests 0}}' \"$ref\")\nprintf '%s\\n' \"$digest\"\ndocker image rm \"$ref\"\ndocker pull \"$digest\"\ndocker run --rm \"$digest\""
         },
         {
           "type": "text",
@@ -3117,7 +3464,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/56; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/56",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/56\" && cd \"$PRACTICE_DIR/docker-75/56\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Во втором запуске NoNewPrivs равен 1."
@@ -3130,7 +3483,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/56\" && cd \"$HOME/docker-75/56\"\ndocker run --rm alpine:3.22 grep NoNewPrivs /proc/self/status\ndocker run --rm --security-opt no-new-privileges=true alpine:3.22 grep NoNewPrivs /proc/self/status"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/56\" && cd \"$PRACTICE_DIR/docker-75/56\"\ndocker run --rm alpine:3.22 grep NoNewPrivs /proc/self/status\ndocker run --rm --security-opt no-new-privileges=true alpine:3.22 grep NoNewPrivs /proc/self/status"
         },
         {
           "type": "text",
@@ -3171,7 +3524,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/57; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/57",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/57\" && cd \"$PRACTICE_DIR/docker-75/57\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Первый chown отклонён, второй показывает UID 1234."
@@ -3184,7 +3543,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/57\" && cd \"$HOME/docker-75/57\"\ndocker run --rm --cap-drop ALL alpine:3.22 sh -c 'touch /tmp/a; chown 1234 /tmp/a'\ndocker run --rm --cap-drop ALL --cap-add CHOWN alpine:3.22 sh -c 'touch /tmp/a; chown 1234 /tmp/a; ls -ln /tmp/a'"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/57\" && cd \"$PRACTICE_DIR/docker-75/57\"\ndocker run --rm --cap-drop ALL alpine:3.22 sh -c 'touch /tmp/a; chown 1234 /tmp/a'\ndocker run --rm --cap-drop ALL --cap-add CHOWN alpine:3.22 sh -c 'touch /tmp/a; chown 1234 /tmp/a; ls -ln /tmp/a'"
         },
         {
           "type": "text",
@@ -3225,7 +3584,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/58; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/58",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/58\" && cd \"$PRACTICE_DIR/docker-75/58\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "На стандартном Linux Engine Seccomp равен 2; объясни возможные отличия окружения."
@@ -3238,7 +3603,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/58\" && cd \"$HOME/docker-75/58\"\ndocker run --rm alpine:3.22 sh -c 'grep -E \"^(Seccomp|Seccomp_filters):\" /proc/self/status'\ndocker info --format '{{json .SecurityOptions}}'"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/58\" && cd \"$PRACTICE_DIR/docker-75/58\"\ndocker run --rm alpine:3.22 sh -c 'grep -E \"^(Seccomp|Seccomp_filters):\" /proc/self/status'\ndocker info --format '{{json .SecurityOptions}}'"
         },
         {
           "type": "text",
@@ -3279,7 +3644,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/59; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/59",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/59\" && cd \"$PRACTICE_DIR/docker-75/59\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Запись в /tmp успешна, запись в корень отклонена."
@@ -3292,7 +3663,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/59\" && cd \"$HOME/docker-75/59\"\ndocker run --rm --read-only --user 65532:65532 --tmpfs /tmp:rw,size=8m,mode=1777 alpine:3.22 sh -c 'id; touch /tmp/ok; ls -l /tmp/ok; touch /forbidden'"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/59\" && cd \"$PRACTICE_DIR/docker-75/59\"\ndocker run --rm --read-only --user 65532:65532 --tmpfs /tmp:rw,size=8m,mode=1777 alpine:3.22 sh -c 'id; touch /tmp/ok; ls -l /tmp/ok; touch /forbidden'"
         },
         {
           "type": "text",
@@ -3333,7 +3704,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/60; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: app",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/60",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/60\" && cd \"$PRACTICE_DIR/docker-75/60\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Файл доступен, demo-secret отсутствует в Config.Env."
@@ -3346,7 +3723,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/60\" && cd \"$HOME/docker-75/60\"\nprintf demo-secret > token; chmod 600 token\ncat > compose.yaml <<'EOF'\nname: d75-60\nservices:\n  app:\n    image: alpine:3.22\n    command: [\"sleep\",\"300\"]\n    secrets: [token]\nsecrets:\n  token:\n    file: ./token\nEOF\ndocker compose up -d\ndocker compose exec -T app test -s /run/secrets/token\ndocker inspect -f '{{json .Config.Env}}' \"$(docker compose ps -q app)\""
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/60\" && cd \"$PRACTICE_DIR/docker-75/60\"\nprintf demo-secret > token; chmod 600 token\ncat > compose.yaml <<'EOF'\nname: d75-60\nservices:\n  app:\n    image: alpine:3.22\n    command: [\"sleep\",\"300\"]\n    secrets: [token]\nsecrets:\n  token:\n    file: ./token\nEOF\ndocker compose up -d\ndocker compose exec -T app test -s /run/secrets/token\ndocker inspect -f '{{json .Config.Env}}' \"$(docker compose ps -q app)\""
         },
         {
           "type": "text",
@@ -3388,7 +3765,13 @@
         "Демон должен работать непосредственно на локальном Linux; sudo нужен только для чтения ссылки namespace."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/61; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d75-61",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/61",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/61\" && cd \"$PRACTICE_DIR/docker-75/61\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "sleep имеет PID 1 внутри и другой PID на хосте."
@@ -3401,7 +3784,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/61\" && cd \"$HOME/docker-75/61\"\ndocker run -d --name d75-61 alpine:3.22 sleep 300\npid=$(docker inspect -f '{{.State.Pid}}' d75-61)\nps -p \"$pid\" -o pid,comm\ndocker exec d75-61 ps\nreadlink /proc/self/ns/pid\nsudo readlink \"/proc/$pid/ns/pid\""
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/61\" && cd \"$PRACTICE_DIR/docker-75/61\"\ndocker run -d --name d75-61 alpine:3.22 sleep 300\npid=$(docker inspect -f '{{.State.Pid}}' d75-61)\nps -p \"$pid\" -o pid,comm\ndocker exec d75-61 ps\nreadlink /proc/self/ns/pid\nsudo readlink \"/proc/$pid/ns/pid\""
         },
         {
           "type": "text",
@@ -3443,7 +3826,13 @@
         "Требуется cgroup v2 и действующие контроллеры памяти; проверь docker info перед запуском. При предупреждении об отсутствии лимита остановись."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/62; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/62",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/62\" && cd \"$PRACTICE_DIR/docker-75/62\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "memory.max равен 100663296, отношение CPU quota/period равно 0.25, pids.max равно 32."
@@ -3456,7 +3845,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/62\" && cd \"$HOME/docker-75/62\"\ndocker run --rm --memory 96m --cpus 0.25 --pids-limit 32 alpine:3.22 sh -c 'cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max /sys/fs/cgroup/pids.max'"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/62\" && cd \"$PRACTICE_DIR/docker-75/62\"\ndocker run --rm --memory 96m --cpus 0.25 --pids-limit 32 alpine:3.22 sh -c 'cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max /sys/fs/cgroup/pids.max'"
         },
         {
           "type": "text",
@@ -3498,7 +3887,13 @@
         "Требуется cgroup v2 и действующие контроллеры памяти; проверь docker info перед запуском. При предупреждении об отсутствии лимита остановись."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/63; предыдущие задания не требуются."
+        "Образ: python:3.12-alpine",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d75-63",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/63",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/63\" && cd \"$PRACTICE_DIR/docker-75/63\"\ndocker pull python:3.12-alpine",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Ожидается 137 и true при поддержке memory cgroup; не запускай без лимита."
@@ -3511,7 +3906,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/63\" && cd \"$HOME/docker-75/63\"\ndocker run --name d75-63 --memory 32m --memory-swap 32m python:3.12-alpine python -c 'x=bytearray(128*1024*1024); print(len(x))'\ndocker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' d75-63"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/63\" && cd \"$PRACTICE_DIR/docker-75/63\"\ndocker run --name d75-63 --memory 32m --memory-swap 32m python:3.12-alpine python -c 'x=bytearray(128*1024*1024); print(len(x))'\ndocker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' d75-63"
         },
         {
           "type": "text",
@@ -3552,7 +3947,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/64; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d75-64",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/64",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/64\" && cd \"$PRACTICE_DIR/docker-75/64\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "В истории видны create, start, die и destroy."
@@ -3565,7 +3966,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/64\" && cd \"$HOME/docker-75/64\"\nstart=$(date -u +%Y-%m-%dT%H:%M:%SZ)\ndocker run --name d75-64 alpine:3.22 true\ndocker rm d75-64\nsleep 1\nend=$(date -u +%Y-%m-%dT%H:%M:%SZ)\ndocker events --since \"$start\" --until \"$end\" --filter type=container --filter container=d75-64 --format '{{.Action}}'"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/64\" && cd \"$PRACTICE_DIR/docker-75/64\"\nstart=$(date -u +%Y-%m-%dT%H:%M:%SZ)\ndocker run --name d75-64 alpine:3.22 true\ndocker rm d75-64\nsleep 1\nend=$(date -u +%Y-%m-%dT%H:%M:%SZ)\ndocker events --since \"$start\" --until \"$end\" --filter type=container --filter container=d75-64 --format '{{.Action}}'"
         },
         {
           "type": "text",
@@ -3607,7 +4008,13 @@
         "Обычный rootful Docker Engine на Linux для сравнения с namespace хоста."
       ],
       "initial": [
-        "Отдельный рабочий каталог ~/docker-75/65. Начни с чистого учебного стенда."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/65",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/65\" && cd \"$PRACTICE_DIR/docker-75/65\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "bridge и none имеют отдельные сетевые namespaces; host совпадает с namespace хоста на обычном rootful Linux Engine. В none нет default route."
@@ -3619,7 +4026,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/65\" && cd \"$HOME/docker-75/65\"\nreadlink /proc/self/ns/net\nfor mode in bridge host none; do\n  echo \"=== $mode ===\"\n  docker run --rm --network \"$mode\" alpine:3.22 sh -c 'readlink /proc/self/ns/net; ip addr; ip route'\ndone"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/65\" && cd \"$PRACTICE_DIR/docker-75/65\"\nreadlink /proc/self/ns/net\nfor mode in bridge host none; do\n  echo \"=== $mode ===\"\n  docker run --rm --network \"$mode\" alpine:3.22 sh -c 'readlink /proc/self/ns/net; ip addr; ip route'\ndone"
         },
         {
           "type": "text",
@@ -3659,7 +4066,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/66; предыдущие задания не требуются."
+        "Образ: nginx:alpine; alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: web, debug",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/66",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/66\" && cd \"$PRACTICE_DIR/docker-75/66\"\ndocker pull nginx:alpine\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Сначала работает только web, затем debug получает HTML."
@@ -3672,7 +4085,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/66\" && cd \"$HOME/docker-75/66\"\ncat > compose.yaml <<'EOF'\nname: d75-66\nservices:\n  web:\n    image: nginx:alpine\n  debug:\n    image: alpine:3.22\n    profiles: [debug]\n    command: [\"sleep\",\"300\"]\nEOF\ndocker compose up -d\ndocker compose ps\ndocker compose --profile debug up -d\ndocker compose exec -T debug wget -qO- http://web/"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/66\" && cd \"$PRACTICE_DIR/docker-75/66\"\ncat > compose.yaml <<'EOF'\nname: d75-66\nservices:\n  web:\n    image: nginx:alpine\n  debug:\n    image: alpine:3.22\n    profiles: [debug]\n    command: [\"sleep\",\"300\"]\nEOF\ndocker compose up -d\ndocker compose ps\ndocker compose --profile debug up -d\ndocker compose exec -T debug wget -qO- http://web/"
         },
         {
           "type": "text",
@@ -3713,7 +4126,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/67; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: app",
+        "Режим запуска: Одноразовый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/67",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/67\" && cd \"$PRACTICE_DIR/docker-75/67\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "MODE=dev, KEEP=yes-value, DEBUG=1."
@@ -3726,7 +4145,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/67\" && cd \"$HOME/docker-75/67\"\ncat > compose.yaml <<'EOF'\nname: d75-67\nservices:\n  app:\n    image: alpine:3.22\n    environment:\n      MODE: prod\n      KEEP: yes-value\nEOF\ncat > dev.yaml <<'EOF'\nservices:\n  app:\n    environment:\n      MODE: dev\n      DEBUG: '1'\nEOF\ndocker compose -f compose.yaml -f dev.yaml config\ndocker compose -f compose.yaml -f dev.yaml run --rm app env"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/67\" && cd \"$PRACTICE_DIR/docker-75/67\"\ncat > compose.yaml <<'EOF'\nname: d75-67\nservices:\n  app:\n    image: alpine:3.22\n    environment:\n      MODE: prod\n      KEEP: yes-value\nEOF\ncat > dev.yaml <<'EOF'\nservices:\n  app:\n    environment:\n      MODE: dev\n      DEBUG: '1'\nEOF\ndocker compose -f compose.yaml -f dev.yaml config\ndocker compose -f compose.yaml -f dev.yaml run --rm app env"
         },
         {
           "type": "text",
@@ -3767,7 +4186,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/68; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: migrate, app",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/68",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/68\" && cd \"$PRACTICE_DIR/docker-75/68\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "При exit 7 приложение не работает; после исправления app running."
@@ -3780,7 +4205,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/68\" && cd \"$HOME/docker-75/68\"\ncat > compose.yaml <<'EOF'\nname: d75-68\nservices:\n  migrate:\n    image: alpine:3.22\n    command: [\"sh\",\"-c\",\"exit 7\"]\n  app:\n    image: alpine:3.22\n    command: [\"sleep\",\"300\"]\n    depends_on:\n      migrate:\n        condition: service_completed_successfully\nEOF\ndocker compose up -d app\ndocker compose ps -a\nsed -i 's/exit 7/exit 0/' compose.yaml\ndocker compose up -d app\ndocker compose ps -a"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/68\" && cd \"$PRACTICE_DIR/docker-75/68\"\ncat > compose.yaml <<'EOF'\nname: d75-68\nservices:\n  migrate:\n    image: alpine:3.22\n    command: [\"sh\",\"-c\",\"exit 7\"]\n  app:\n    image: alpine:3.22\n    command: [\"sleep\",\"300\"]\n    depends_on:\n      migrate:\n        condition: service_completed_successfully\nEOF\ndocker compose up -d app\ndocker compose ps -a\nsed -i 's/exit 7/exit 0/' compose.yaml\ndocker compose up -d app\ndocker compose ps -a"
         },
         {
           "type": "text",
@@ -3822,7 +4247,13 @@
         "Нужны свободные имена двух Buildx builders и несколько сотен МиБ свободного места."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/69; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Не требуется",
+        "Режим запуска: Не требуется",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/69",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/69\" && cd \"$PRACTICE_DIR/docker-75/69\"\ndocker pull alpine:3.22",
+        "Запуск контейнера на этапе подготовки не требуется."
       ],
       "criteria": [
         "Во второй сборке RUN отмечен CACHED."
@@ -3835,7 +4266,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/69\" && cd \"$HOME/docker-75/69\"\nprintf 'FROM alpine:3.22\\nRUN sleep 3 && echo built >/result\\n' > Dockerfile\ndocker buildx create --name d75-69a --driver docker-container\ndocker buildx create --name d75-69b --driver docker-container\ndocker buildx build --builder d75-69a --cache-to type=local,dest=cache,mode=max --load -t d75-69:demo .\ndocker buildx build --builder d75-69b --cache-from type=local,src=cache --progress=plain --load -t d75-69:demo ."
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/69\" && cd \"$PRACTICE_DIR/docker-75/69\"\nprintf 'FROM alpine:3.22\\nRUN sleep 3 && echo built >/result\\n' > Dockerfile\ndocker buildx create --name d75-69a --driver docker-container\ndocker buildx create --name d75-69b --driver docker-container\ndocker buildx build --builder d75-69a --cache-to type=local,dest=cache,mode=max --load -t d75-69:demo .\ndocker buildx build --builder d75-69b --cache-from type=local,src=cache --progress=plain --load -t d75-69:demo ."
         },
         {
           "type": "text",
@@ -3877,7 +4308,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Отдельный рабочий каталог ~/docker-75/70. Начни с чистого учебного стенда."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: web",
+        "Режим запуска: Фоновый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/70",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/70\" && cd \"$PRACTICE_DIR/docker-75/70\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Compose запускается с --no-build; HTTP возвращает v1; сервис healthy; restart policy unless-stopped; память ограничена 64 MiB."
@@ -3889,7 +4326,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/70\" && cd \"$HOME/docker-75/70\"\ncat > Dockerfile <<'EOF'\nFROM alpine:3.22\nRUN mkdir /site && echo v1 >/site/index.html\nUSER 65532:65532\nEXPOSE 8080\nCMD [\"httpd\",\"-f\",\"-p\",\"8080\",\"-h\",\"/site\"]\nEOF\ndocker build -t d75-70:v1 .\ncat > compose.prod.yaml <<'EOF'\nname: d75-70\nservices:\n  web:\n    image: d75-70:v1\n    pull_policy: never\n    ports: [\"127.0.0.1:18570:8080\"]\n    restart: unless-stopped\n    read_only: true\n    cap_drop: [ALL]\n    security_opt: [\"no-new-privileges:true\"]\n    mem_limit: 64m\n    pids_limit: 32\n    healthcheck:\n      test: [\"CMD\", \"wget\", \"-qO-\", \"http://127.0.0.1:8080/\"]\n      interval: 2s\n      timeout: 2s\n      retries: 10\n    logging:\n      driver: json-file\n      options:\n        max-size: \"10m\"\n        max-file: \"3\"\nEOF\ndocker compose -f compose.prod.yaml config\ndocker compose -f compose.prod.yaml up -d --no-build --wait --wait-timeout 60\ncurl -fsS http://127.0.0.1:18570/\nid=$(docker compose -f compose.prod.yaml ps -q web)\ndocker inspect -f '{{.State.Health.Status}} {{.HostConfig.RestartPolicy.Name}} {{.HostConfig.Memory}}' \"$id\""
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/70\" && cd \"$PRACTICE_DIR/docker-75/70\"\ncat > Dockerfile <<'EOF'\nFROM alpine:3.22\nRUN mkdir /site && echo v1 >/site/index.html\nUSER 65532:65532\nEXPOSE 8080\nCMD [\"httpd\",\"-f\",\"-p\",\"8080\",\"-h\",\"/site\"]\nEOF\ndocker build -t d75-70:v1 .\ncat > compose.prod.yaml <<'EOF'\nname: d75-70\nservices:\n  web:\n    image: d75-70:v1\n    pull_policy: never\n    ports: [\"127.0.0.1:18570:8080\"]\n    restart: unless-stopped\n    read_only: true\n    cap_drop: [ALL]\n    security_opt: [\"no-new-privileges:true\"]\n    mem_limit: 64m\n    pids_limit: 32\n    healthcheck:\n      test: [\"CMD\", \"wget\", \"-qO-\", \"http://127.0.0.1:8080/\"]\n      interval: 2s\n      timeout: 2s\n      retries: 10\n    logging:\n      driver: json-file\n      options:\n        max-size: \"10m\"\n        max-file: \"3\"\nEOF\ndocker compose -f compose.prod.yaml config\ndocker compose -f compose.prod.yaml up -d --no-build --wait --wait-timeout 60\ncurl -fsS http://127.0.0.1:18570/\nid=$(docker compose -f compose.prod.yaml ps -q web)\ndocker inspect -f '{{.State.Health.Status}} {{.HostConfig.RestartPolicy.Name}} {{.HostConfig.Memory}}' \"$id\""
         },
         {
           "type": "text",
@@ -3930,7 +4367,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/71; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/71",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/71\" && cd \"$PRACTICE_DIR/docker-75/71\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Контрольная сумма верна, восстановленный том содержит release-71."
@@ -3943,7 +4386,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/71\" && cd \"$HOME/docker-75/71\"\ndocker volume create d75-71-src\ndocker run --rm -v d75-71-src:/data alpine:3.22 sh -c 'echo release-71 >/data/state'\ndocker run --rm -v d75-71-src:/data:ro alpine:3.22 tar -C /data -cf - . > backup.tar\nsha256sum backup.tar > backup.sha256\ndocker volume create d75-71-dst\nsha256sum -c backup.sha256 && docker run --rm -i -v d75-71-dst:/data alpine:3.22 tar -C /data -xf - < backup.tar\ndocker run --rm -v d75-71-dst:/data:ro alpine:3.22 cat /data/state"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/71\" && cd \"$PRACTICE_DIR/docker-75/71\"\ndocker volume create d75-71-src\ndocker run --rm -v d75-71-src:/data alpine:3.22 sh -c 'echo release-71 >/data/state'\ndocker run --rm -v d75-71-src:/data:ro alpine:3.22 tar -C /data -cf - . > backup.tar\nsha256sum backup.tar > backup.sha256\ndocker volume create d75-71-dst\nsha256sum -c backup.sha256 && docker run --rm -i -v d75-71-dst:/data alpine:3.22 tar -C /data -xf - < backup.tar\ndocker run --rm -v d75-71-dst:/data:ro alpine:3.22 cat /data/state"
         },
         {
           "type": "text",
@@ -3984,7 +4427,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/72; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Автоматическое имя",
+        "Режим запуска: Одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/72",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/72\" && cd \"$PRACTICE_DIR/docker-75/72\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Изменённый тег отклонён, запуск одобренного ID выдаёт v1."
@@ -3997,7 +4446,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/72\" && cd \"$HOME/docker-75/72\"\nprintf 'FROM alpine:3.22\\nCMD [\"echo\",\"v1\"]\\n' > Dockerfile\ndocker build -t d75-72:current .\ndocker image inspect -f '{{.Id}}' d75-72:current > approved.id\nprintf 'FROM alpine:3.22\\nCMD [\"echo\",\"v2\"]\\n' > Dockerfile\ndocker build -t d75-72:current .\nif [ \"$(cat approved.id)\" = \"$(docker image inspect -f '{{.Id}}' d75-72:current)\" ]; then echo approved; else echo rejected; fi\ndocker run --rm \"$(cat approved.id)\""
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/72\" && cd \"$PRACTICE_DIR/docker-75/72\"\nprintf 'FROM alpine:3.22\\nCMD [\"echo\",\"v1\"]\\n' > Dockerfile\ndocker build -t d75-72:current .\ndocker image inspect -f '{{.Id}}' d75-72:current > approved.id\nprintf 'FROM alpine:3.22\\nCMD [\"echo\",\"v2\"]\\n' > Dockerfile\ndocker build -t d75-72:current .\nif [ \"$(cat approved.id)\" = \"$(docker image inspect -f '{{.Id}}' d75-72:current)\" ]; then echo approved; else echo rejected; fi\ndocker run --rm \"$(cat approved.id)\""
         },
         {
           "type": "text",
@@ -4038,7 +4487,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/73; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d75-73",
+        "Режим запуска: Фоновый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/73",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/73\" && cd \"$PRACTICE_DIR/docker-75/73\"\ndocker pull alpine:3.22\ndocker run --name d75-73 alpine:3.22 sh -ec 'test -s /config/app.conf || { echo missing-config >&2; exit 42; }; sleep 300'",
+        "Ожидается ненулевой код завершения стартовой команды; контейнер оставь для диагностики."
       ],
       "criteria": [
         "Исходный код 42 и missing-config; исправленный контейнер running."
@@ -4051,7 +4506,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/73\" && cd \"$HOME/docker-75/73\"\ndocker run --name d75-73 alpine:3.22 sh -ec 'test -s /config/app.conf || { echo missing-config >&2; exit 42; }; sleep 300'\ndocker inspect -f '{{.State.Status}} {{.State.ExitCode}}' d75-73\ndocker logs d75-73\nmkdir -p config; echo enabled > config/app.conf\ndocker rm d75-73\ndocker run -d --name d75-73 -v \"$PWD/config:/config:ro\" alpine:3.22 sh -ec 'test -s /config/app.conf || exit 42; exec sleep 300'\ndocker inspect -f '{{.State.Running}}' d75-73"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/73\" && cd \"$PRACTICE_DIR/docker-75/73\"\ndocker run --name d75-73 alpine:3.22 sh -ec 'test -s /config/app.conf || { echo missing-config >&2; exit 42; }; sleep 300'\ndocker inspect -f '{{.State.Status}} {{.State.ExitCode}}' d75-73\ndocker logs d75-73\nmkdir -p config; echo enabled > config/app.conf\ndocker rm d75-73\ndocker run -d --name d75-73 -v \"$PWD/config:/config:ro\" alpine:3.22 sh -ec 'test -s /config/app.conf || exit 42; exec sleep 300'\ndocker inspect -f '{{.State.Running}}' d75-73"
         },
         {
           "type": "text",
@@ -4092,7 +4547,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/74; предыдущие задания не требуются."
+        "Образ: nginx:alpine; alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: Compose: web, test",
+        "Режим запуска: Фоновый и одноразовый через Compose",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/74",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/74\" && cd \"$PRACTICE_DIR/docker-75/74\"\ndocker pull nginx:alpine\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Первый запуск 0, второй ненулевой, после обоих нет контейнеров проекта."
@@ -4105,7 +4566,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/74\" && cd \"$HOME/docker-75/74\"\ncat > compose.yaml <<'EOF'\nname: d75-74\nservices:\n  web:\n    image: nginx:alpine\n    healthcheck:\n      test: [\"CMD\",\"wget\",\"-qO-\",\"http://127.0.0.1/\"]\n      interval: 2s\n      timeout: 2s\n      retries: 15\n  test:\n    image: alpine:3.22\n    depends_on:\n      web:\n        condition: service_healthy\n    command: [\"sh\",\"-ec\",\"wget -qO- http://web/ | grep -q nginx\"]\nEOF\ncat > verify.sh <<'EOF'\n#!/usr/bin/env bash\nset -eu\ntrap 'docker compose down' EXIT\ndocker compose up -d --wait web\ndocker compose run --rm test\nEOF\nbash verify.sh; echo \"$?\"\nsed -i 's/grep -q nginx/grep -q impossible-marker/' compose.yaml\nbash verify.sh; echo \"$?\"\ndocker compose ps -a"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/74\" && cd \"$PRACTICE_DIR/docker-75/74\"\ncat > compose.yaml <<'EOF'\nname: d75-74\nservices:\n  web:\n    image: nginx:alpine\n    healthcheck:\n      test: [\"CMD\",\"wget\",\"-qO-\",\"http://127.0.0.1/\"]\n      interval: 2s\n      timeout: 2s\n      retries: 15\n  test:\n    image: alpine:3.22\n    depends_on:\n      web:\n        condition: service_healthy\n    command: [\"sh\",\"-ec\",\"wget -qO- http://web/ | grep -q nginx\"]\nEOF\ncat > verify.sh <<'EOF'\n#!/usr/bin/env bash\nset -eu\ntrap 'docker compose down' EXIT\ndocker compose up -d --wait web\ndocker compose run --rm test\nEOF\nbash verify.sh; echo \"$?\"\nsed -i 's/grep -q nginx/grep -q impossible-marker/' compose.yaml\nbash verify.sh; echo \"$?\"\ndocker compose ps -a"
         },
         {
           "type": "text",
@@ -4146,7 +4607,13 @@
         "Выполняй блоки по шагам; ожидаемые ошибки не должны прерывать дальнейшую диагностику."
       ],
       "initial": [
-        "Свежий каталог ~/docker-75/75; предыдущие задания не требуются."
+        "Образ: alpine:3.22",
+        "Среда выполнения: Хост (Docker CLI)",
+        "Имя контейнера: d75-75-stable, d75-75-candidate",
+        "Режим запуска: Фоновый и одноразовый",
+        "Рабочий каталог: $PRACTICE_DIR/docker-75/75",
+        "Подготовка:\nmkdir -p \"$PRACTICE_DIR/docker-75/75\" && cd \"$PRACTICE_DIR/docker-75/75\"\ndocker pull alpine:3.22",
+        "Контейнеры и остальные ресурсы создай самостоятельно в процессе задания."
       ],
       "criteria": [
         "Кандидат bad отклонён; stable дважды возвращает v1; ограничения подтверждены."
@@ -4159,7 +4626,7 @@
         {
           "type": "code",
           "language": "bash",
-          "content": "mkdir -p \"$HOME/docker-75/75\" && cd \"$HOME/docker-75/75\"\ncat > Dockerfile <<'EOF'\nFROM alpine:3.22\nARG VERSION=v1\nRUN mkdir /site && echo \"$VERSION\" >/site/index.html\nUSER 65532:65532\nEXPOSE 8080\nCMD [\"httpd\",\"-f\",\"-p\",\"8080\",\"-h\",\"/site\"]\nEOF\ndocker build -t d75-75:stable .\ndocker build --build-arg VERSION=bad -t d75-75:candidate .\ndocker network create d75-75\nfor role in stable candidate; do docker run -d --name \"d75-75-$role\" --network d75-75 --read-only --cap-drop ALL --security-opt no-new-privileges=true --memory 64m --pids-limit 32 \"d75-75:$role\"; done\nprobe() { docker run --rm --network d75-75 alpine:3.22 wget -T 3 -qO- \"http://d75-75-$1:8080/\"; }\nprobe stable\nif [ \"$(probe candidate)\" = v2 ]; then echo approved; else echo rejected; fi\ndocker inspect -f '{{.Config.User}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}}' d75-75-stable\nprobe stable"
+          "content": "mkdir -p \"$PRACTICE_DIR/docker-75/75\" && cd \"$PRACTICE_DIR/docker-75/75\"\ncat > Dockerfile <<'EOF'\nFROM alpine:3.22\nARG VERSION=v1\nRUN mkdir /site && echo \"$VERSION\" >/site/index.html\nUSER 65532:65532\nEXPOSE 8080\nCMD [\"httpd\",\"-f\",\"-p\",\"8080\",\"-h\",\"/site\"]\nEOF\ndocker build -t d75-75:stable .\ndocker build --build-arg VERSION=bad -t d75-75:candidate .\ndocker network create d75-75\nfor role in stable candidate; do docker run -d --name \"d75-75-$role\" --network d75-75 --read-only --cap-drop ALL --security-opt no-new-privileges=true --memory 64m --pids-limit 32 \"d75-75:$role\"; done\nprobe() { docker run --rm --network d75-75 alpine:3.22 wget -T 3 -qO- \"http://d75-75-$1:8080/\"; }\nprobe stable\nif [ \"$(probe candidate)\" = v2 ]; then echo approved; else echo rejected; fi\ndocker inspect -f '{{.Config.User}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}}' d75-75-stable\nprobe stable"
         },
         {
           "type": "text",

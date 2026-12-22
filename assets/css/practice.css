@@ -1,4 +1,3 @@
-
 .filters {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 190px 190px;
@@ -202,9 +201,7 @@
     .task-card {
         padding: 16px;
     }
-
 }
-
 
 .task-status {
     padding: 3px 9px;
@@ -278,3 +275,26 @@
     }
 }
 
+.task-params {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.task-params td {
+    padding: 12px 0;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid currentColor;
+    border-bottom-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.task-params td:first-child {
+    width: 45%;
+    padding-right: 16px;
+    opacity: 0.85;
+}
+
+.task-params tr:last-child td {
+    border-bottom: none;
+}
