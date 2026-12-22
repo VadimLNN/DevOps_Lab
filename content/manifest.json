@@ -1,12 +1,12 @@
 {
   "version": 1,
   "topics": [
-    {"id": "linux", "title": "Linux", "icon": "🐧", "target": 100},
+    {"id": "linux", "title": "Linux", "icon": "🐧", "target": 100, "published": true},
     {"id": "git", "title": "Git", "icon": "🌿", "target": 50, "published": true},
     {"id": "docker", "title": "Docker", "icon": "🐳", "target": 75, "published": true},
     {"id": "kubernetes", "title": "Kubernetes", "icon": "☸", "target": 75},
-    {"id": "shell", "title": "Bash / Shell", "icon": "💻", "target": 50},
-    {"id": "networks", "title": "Networks", "icon": "🌐", "target": 50},
+    {"id": "shell", "title": "Bash / Shell", "icon": "💻", "target": 50, "published": true},
+    {"id": "networks", "title": "Networks", "icon": "🌐", "target": 50, "published": true},
     {"id": "ansible", "title": "Ansible", "icon": "Ⓐ", "target": 50},
     {"id": "terraform", "title": "Terraform", "icon": "◆", "target": 50},
     {"id": "cicd", "title": "CI/CD", "icon": "⚙", "target": 50},

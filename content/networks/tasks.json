@@ -1,0 +1,2367 @@
+{
+  "version": 1,
+  "topic": "networks",
+  "tasks": [
+    {
+      "id": "networks-001",
+      "title": "Уровни сетевого стека",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "fundamentals"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Сопоставь интерфейс, IP, TCP и HTTP с уровнями TCP/IP.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Объясни четыре уровня и соответствующие поля вывода."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; начни с ip link и ip addr."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ip -br link; ip -br addr; ss -tn; sudo ip netns exec \"$A\" curl -I http://10.77.0.2:18080"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Объясни четыре уровня и соответствующие поля вывода."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-002",
+      "title": "Интерфейсы",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "fundamentals"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Найди физические и виртуальные интерфейсы, их состояние и MTU.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Назови интерфейс, MTU и флаги UP/LOWER_UP."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; начни с ip link и ip addr."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ip -details link show"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Назови интерфейс, MTU и флаги UP/LOWER_UP."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-003",
+      "title": "MAC-адрес",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "fundamentals"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Определи MAC интерфейсов и различие между MAC и IP.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Сопоставь MAC и IP одного интерфейса."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; начни с ip link и ip addr."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ip -br link; ip -br addr"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Сопоставь MAC и IP одного интерфейса."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-004",
+      "title": "Таблица соседей ARP",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "fundamentals"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Изучи соседей после обмена пакетами в стенде.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "В таблице есть 10.77.0.2 и MAC соседа."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; начни с ip link и ip addr."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" ping -c 1 10.77.0.2; sudo ip -n \"$A\" neigh show"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "В таблице есть 10.77.0.2 и MAC соседа."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-005",
+      "title": "Loopback",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "fundamentals"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Проверь доступность loopback внутри namespace.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Два ответа от 127.0.0.1."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; начни с ip link и ip addr."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" ping -c 2 127.0.0.1"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Два ответа от 127.0.0.1."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-006",
+      "title": "Инкапсуляция",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "fundamentals"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Запиши Ethernet, IP и ICMP заголовки одного обмена.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "В захвате видны MAC, IP и ICMP request/reply."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; начни с ip link и ip addr."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" timeout 5 tcpdump -ni va -e -c 2 icmp & p=$!; sleep 1; sudo ip netns exec \"$A\" ping -c 1 10.77.0.2; wait \"$p\""
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "В захвате видны MAC, IP и ICMP request/reply."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-007",
+      "title": "Адресация интерфейсов IPv4",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "addressing"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Определи IPv4-адреса и длины сетевых префиксов интерфейсов учебного стенда.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "На va указан 10.77.0.1/24."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь длину префикса и границы сети."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip -n \"$A\" -4 addr show"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "На va указан 10.77.0.1/24."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-008",
+      "title": "CIDR /24",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "addressing"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Вычисли сеть, broadcast и диапазон хостов для 192.0.2.42/24.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "192.0.2.0/24, .255, .1–.254."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь длину префикса и границы сети."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "python3 -c 'import ipaddress as i; n=i.ip_interface(\"192.0.2.42/24\").network; print(n,n.broadcast_address,n[1],n[-2])'"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "192.0.2.0/24, .255, .1–.254."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-009",
+      "title": "Расчёт подсети CIDR /27",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "addressing"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Вычисли адрес сети, широковещательный адрес и число доступных хостов для 192.0.2.77/27.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "192.0.2.64/27, .95, 30 хостов."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь длину префикса и границы сети."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "python3 -c 'import ipaddress as i; n=i.ip_interface(\"192.0.2.77/27\").network; print(n,n.broadcast_address,n.num_addresses-2)'"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "192.0.2.64/27, .95, 30 хостов."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-010",
+      "title": "Разбиение подсети",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "addressing"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Раздели 10.20.0.0/24 на четыре равные подсети.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Четыре /26 с началами .0, .64, .128, .192."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь длину префикса и границы сети."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "python3 -c 'import ipaddress as i; print(*i.ip_network(\"10.20.0.0/24\").subnets(new_prefix=26),sep=\"\\n\")'"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Четыре /26 с началами .0, .64, .128, .192."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-011",
+      "title": "Проверка принадлежности",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "addressing"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Определи, находятся ли 10.0.0.62 и 10.0.0.65 в одной /26.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Разные сети: .0/26 и .64/26."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь длину префикса и границы сети."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "python3 -c 'import ipaddress as i; print(i.ip_interface(\"10.0.0.62/26\").network,i.ip_interface(\"10.0.0.65/26\").network)'"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Разные сети: .0/26 и .64/26."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-012",
+      "title": "Частные адреса",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "addressing"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Классифицируй 10.1.2.3, 172.31.0.1, 172.32.0.1, 192.168.1.1 по RFC1918.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Только 172.32.0.1 не относится к RFC1918."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь длину префикса и границы сети."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "python3 -c 'import ipaddress as i; nets=list(map(i.ip_network,[\"10.0.0.0/8\",\"172.16.0.0/12\",\"192.168.0.0/16\"])); print([(a,any(i.ip_address(a) in n for n in nets)) for a in [\"10.1.2.3\",\"172.31.0.1\",\"172.32.0.1\",\"192.168.1.1\"]])'"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Только 172.32.0.1 не относится к RFC1918."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-013",
+      "title": "Локальная адресация IPv6",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "addressing"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Назначь два локальных IPv6-адреса ULA интерфейсам стенда и проверь связь между узлами.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Два IPv6-ответа."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь длину префикса и границы сети."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip -n \"$A\" -6 addr add fd77::1/64 dev va nodad; sudo ip -n \"$B\" -6 addr add fd77::2/64 dev vb nodad; sudo ip netns exec \"$A\" ping -6 -c 2 fd77::2"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Два IPv6-ответа."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-014",
+      "title": "Несовпадающие подсети",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "addressing"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Перенеси адрес B в другую подсеть, проверь отказ и восстанови.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Первый ping не проходит, второй проходит."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь длину префикса и границы сети."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip -n \"$B\" addr del 10.77.0.2/24 dev vb; sudo ip -n \"$B\" addr add 10.78.0.2/24 dev vb; sudo ip netns exec \"$A\" ping -c 1 -W 1 10.77.0.2; sudo ip -n \"$B\" addr del 10.78.0.2/24 dev vb; sudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb; sudo ip netns exec \"$A\" ping -c 1 10.77.0.2"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Первый ping не проходит, второй проходит."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-015",
+      "title": "Таблица маршрутов",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "routing"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Найди непосредственно подключённый маршрут и исходный IP-адрес для связи между узлами стенда.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Маршрут через va, src 10.77.0.1."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; используй ip route get для проверки выбранного пути."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip -n \"$A\" route show; sudo ip -n \"$A\" route get 10.77.0.2"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Маршрут через va, src 10.77.0.1."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-016",
+      "title": "Шлюз по умолчанию",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "routing"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Добавь default route через B только в A.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "via 10.77.0.2 dev va."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; используй ip route get для проверки выбранного пути."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip -n \"$A\" route add default via 10.77.0.2; sudo ip -n \"$A\" route get 203.0.113.1"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "via 10.77.0.2 dev va."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-017",
+      "title": "Longest prefix match",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "routing"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Добавь более специфичный маршрут и сравни выбор.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Первый напрямую через va, второй через шлюз."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; используй ip route get для проверки выбранного пути."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip -n \"$A\" route add default via 10.77.0.2; sudo ip -n \"$A\" route add 203.0.113.0/24 dev va; sudo ip -n \"$A\" route get 203.0.113.5; sudo ip -n \"$A\" route get 198.51.100.5"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Первый напрямую через va, второй через шлюз."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-018",
+      "title": "Статический маршрут",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "routing"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Назначь B дополнительный адрес и обеспечь доступ к нему через шлюз.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Два ответа от 192.0.2.9."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; используй ip route get для проверки выбранного пути."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip -n \"$B\" addr add 192.0.2.9/32 dev lo; sudo ip -n \"$A\" route add 192.0.2.9/32 via 10.77.0.2; sudo ip netns exec \"$A\" ping -c 2 192.0.2.9"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Два ответа от 192.0.2.9."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-019",
+      "title": "Метрики маршрутов",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "routing"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Создай два default route с разными метриками.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Выбран шлюз .2 с меньшей метрикой."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; используй ip route get для проверки выбранного пути."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip -n \"$A\" route add default via 10.77.0.2 metric 100; sudo ip -n \"$A\" route add default via 10.77.0.3 metric 200; sudo ip -n \"$A\" route get 203.0.113.5"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Выбран шлюз .2 с меньшей метрикой."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-020",
+      "title": "Трансляция исходного адреса SNAT",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "routing"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Настрой SNAT исходящего ICMP из A на дополнительный адрес.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "B видит ICMP с источником 10.77.0.9."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; используй ip route get для проверки выбранного пути."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip -n \"$A\" addr add 10.77.0.9/24 dev va; sudo ip netns exec \"$A\" nft add table ip lab; sudo ip netns exec \"$A\" nft 'add chain ip lab post { type nat hook postrouting priority srcnat; }'; sudo ip netns exec \"$A\" nft add rule ip lab post ip protocol icmp snat to 10.77.0.9; sudo ip netns exec \"$B\" timeout 5 tcpdump -ni vb -c 1 icmp & p=$!; sleep 1; sudo ip netns exec \"$A\" ping -c 1 10.77.0.2; wait \"$p\""
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "B видит ICMP с источником 10.77.0.9."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-021",
+      "title": "TCP listener",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "transport"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Запусти HTTP listener и найди его TCP-сокет.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "LISTEN на 10.77.0.2:18080."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; сравни адрес привязки, протокол и порт."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$B\" ss -ltnp"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "LISTEN на 10.77.0.2:18080."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-022",
+      "title": "TCP соединение",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "transport"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Установи TCP-соединение с HTTP-сервером.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Успешное соединение."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; сравни адрес привязки, протокол и порт."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" nc -zv -w 2 10.77.0.2 18080"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Успешное соединение."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-023",
+      "title": "TCP handshake",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "transport"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Захвати пакеты TCP-рукопожатия и выдели последовательность SYN, SYN-ACK и ACK.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Видны флаги S, S., ACK."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; сравни адрес привязки, протокол и порт."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" timeout 5 tcpdump -ni va -c 3 'tcp port 18080' & p=$!; sleep 1; sudo ip netns exec \"$A\" nc -z -w 2 10.77.0.2 18080; wait \"$p\""
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Видны флаги S, S., ACK."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-024",
+      "title": "Передача датаграмм UDP",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "transport"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Передай строку по UDP между узлами A и B и проверь содержимое принятой датаграммы.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Получено b'lab' от A."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; сравни адрес привязки, протокол и порт."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$B\" timeout 5 python3 -c 'import socket; s=socket.socket(2,2); s.bind((\"10.77.0.2\",19000)); print(s.recvfrom(1024))' & p=$!; sleep 1; sudo ip netns exec \"$A\" python3 -c 'import socket; socket.socket(2,2).sendto(b\"lab\",(\"10.77.0.2\",19000))'; wait \"$p\""
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Получено b'lab' от A."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-025",
+      "title": "Закрытый порт",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "transport"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Сравни результат подключения к открытому и закрытому TCP-порту в учебном стенде.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Первый успешен, второй connection refused."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; сравни адрес привязки, протокол и порт."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" nc -zv -w 2 10.77.0.2 18080; sudo ip netns exec \"$A\" nc -zv -w 2 10.77.0.2 18081"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Первый успешен, второй connection refused."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-026",
+      "title": "Адрес привязки",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "transport"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Запусти listener на loopback B и сравни доступность.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Локально HTTP 200, из A отказ."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; сравни адрес привязки, протокол и порт."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$B\" python3 -m http.server 18081 --bind 127.0.0.1 > /dev/null 2>&1 & sleep 1; sudo ip netns exec \"$B\" curl -sI http://127.0.0.1:18081; sudo ip netns exec \"$A\" nc -zv -w 2 10.77.0.2 18081"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Локально HTTP 200, из A отказ."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-027",
+      "title": "DNS resolver",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "dns"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Посмотри настройки системного resolver и NSS.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Определены источники разрешения имён и localhost."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь сервер, порт и тип записи."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cat /etc/resolv.conf; grep '^hosts:' /etc/nsswitch.conf; getent hosts localhost"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Определены источники разрешения имён и localhost."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-028",
+      "title": "A и AAAA",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "dns"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Запроси записи двух типов у учебного DNS.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1",
+        "sudo ip netns exec \"$B\" dnsmasq --no-daemon --no-resolv --no-hosts --bind-interfaces --listen-address=10.77.0.2 --port=1053 --local=/lab.test/ --host-record=app.lab.test,10.77.0.2,fd77::2 --cname=www.lab.test,app.lab.test > \"$LAB/dns.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "10.77.0.2 и fd77::2."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь сервер, порт и тип записи."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" dig @10.77.0.2 -p 1053 app.lab.test A +short; sudo ip netns exec \"$A\" dig @10.77.0.2 -p 1053 app.lab.test AAAA +short"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "10.77.0.2 и fd77::2."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-029",
+      "title": "Разрешение DNS-записи CNAME",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "dns"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Найди DNS-псевдоним, его каноническое имя и соответствующий IPv4-адрес.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1",
+        "sudo ip netns exec \"$B\" dnsmasq --no-daemon --no-resolv --no-hosts --bind-interfaces --listen-address=10.77.0.2 --port=1053 --local=/lab.test/ --host-record=app.lab.test,10.77.0.2,fd77::2 --cname=www.lab.test,app.lab.test > \"$LAB/dns.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "CNAME app.lab.test и A 10.77.0.2."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь сервер, порт и тип записи."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" dig @10.77.0.2 -p 1053 www.lab.test A +noall +answer"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "CNAME app.lab.test и A 10.77.0.2."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-030",
+      "title": "Обратное разрешение DNS PTR",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "dns"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Выполни обратное DNS-разрешение IP-адреса и определи соответствующее доменное имя.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1",
+        "sudo ip netns exec \"$B\" dnsmasq --no-daemon --no-resolv --no-hosts --bind-interfaces --listen-address=10.77.0.2 --port=1053 --local=/lab.test/ --host-record=app.lab.test,10.77.0.2,fd77::2 --cname=www.lab.test,app.lab.test > \"$LAB/dns.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "app.lab.test."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь сервер, порт и тип записи."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" dig @10.77.0.2 -p 1053 -x 10.77.0.2 +short"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "app.lab.test."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-031",
+      "title": "NXDOMAIN",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "dns"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Отличи отсутствующее имя от недоступного DNS.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1",
+        "sudo ip netns exec \"$B\" dnsmasq --no-daemon --no-resolv --no-hosts --bind-interfaces --listen-address=10.77.0.2 --port=1053 --local=/lab.test/ --host-record=app.lab.test,10.77.0.2,fd77::2 --cname=www.lab.test,app.lab.test > \"$LAB/dns.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "NXDOMAIN в первом случае, ошибка связи во втором."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь сервер, порт и тип записи."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" dig @10.77.0.2 -p 1053 missing.lab.test +time=1 +tries=1; sudo ip netns exec \"$A\" dig @10.77.0.2 -p 1054 app.lab.test +time=1 +tries=1"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "NXDOMAIN в первом случае, ошибка связи во втором."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-032",
+      "title": "DNS по TCP",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "dns"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Сравни ответы DNS на одинаковые запросы, отправленные по транспортным протоколам UDP и TCP.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1",
+        "sudo ip netns exec \"$B\" dnsmasq --no-daemon --no-resolv --no-hosts --bind-interfaces --listen-address=10.77.0.2 --port=1053 --local=/lab.test/ --host-record=app.lab.test,10.77.0.2,fd77::2 --cname=www.lab.test,app.lab.test > \"$LAB/dns.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Оба возвращают 10.77.0.2."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверь сервер, порт и тип записи."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" dig @10.77.0.2 -p 1053 app.lab.test +short; sudo ip netns exec \"$A\" dig @10.77.0.2 -p 1053 app.lab.test +tcp +short"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Оба возвращают 10.77.0.2."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-033",
+      "title": "Измерение RTT через ping",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "diagnostics"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Измерь RTT и долю потерянных ICMP-пакетов между узлами A и B с помощью ping.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "5 ответов, 0% потерь; зафиксирован RTT."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; ограничь время ожидания и число пакетов."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" ping -c 5 10.77.0.2"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "5 ответов, 0% потерь; зафиксирован RTT."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-034",
+      "title": "Traceroute",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "diagnostics"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Определи число сетевых переходов до узла B с помощью traceroute в учебном стенде.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Один переход до B."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; ограничь время ожидания и число пакетов."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" traceroute -n -q 1 -w 1 10.77.0.2"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Один переход до B."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-035",
+      "title": "Диагностика маршрута через MTR",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "diagnostics"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Собери отчёт MTR о потерях пакетов и задержке на пути до узла B.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Один узел, без потерь в исправном стенде."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; ограничь время ожидания и число пакетов."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" mtr -n -r -c 5 10.77.0.2"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Один узел, без потерь в исправном стенде."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-036",
+      "title": "Прослушиваемые сокеты через ss",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "diagnostics"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Раздели прослушиваемые TCP-сокеты и UDP-сокеты, используя соответствующие фильтры ss.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1",
+        "sudo ip netns exec \"$B\" dnsmasq --no-daemon --no-resolv --no-hosts --bind-interfaces --listen-address=10.77.0.2 --port=1053 --local=/lab.test/ --host-record=app.lab.test,10.77.0.2,fd77::2 --cname=www.lab.test,app.lab.test > \"$LAB/dns.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "TCP 18080, DNS TCP и UDP 1053."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; ограничь время ожидания и число пакетов."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$B\" ss -ltnp; sudo ip netns exec \"$B\" ss -lunp"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "TCP 18080, DNS TCP и UDP 1053."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-037",
+      "title": "Netcat HTTP",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "diagnostics"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Отправь HTTP-запрос вручную через TCP-соединение с помощью netcat и изучи ответ сервера.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "HTTP 200 и тело ответа."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; ограничь время ожидания и число пакетов."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "printf 'GET / HTTP/1.0\\r\\nHost: app.lab.test\\r\\n\\r\\n' | sudo ip netns exec \"$A\" nc -w 2 10.77.0.2 18080"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "HTTP 200 и тело ответа."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-038",
+      "title": "Потери и задержка",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "diagnostics"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Эмулируй сетевую задержку на интерфейсе va, измерь RTT и удали созданное ограничение.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "RTT около 100 мс; qdisc удалён."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; ограничь время ожидания и число пакетов."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" tc qdisc add dev va root netem delay 100ms; sudo ip netns exec \"$A\" ping -c 3 10.77.0.2; sudo ip netns exec \"$A\" tc qdisc del dev va root"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "RTT около 100 мс; qdisc удалён."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-039",
+      "title": "HTTP статус",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "http-tls"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Сравни HTTP-коды ответа при запросе существующего и отсутствующего ресурса учебного сервера.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "200 и 404."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; раздели TCP, TLS и HTTP."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" curl -s -o /dev/null -w '%{http_code}\\n' http://10.77.0.2:18080/; sudo ip netns exec \"$A\" curl -s -o /dev/null -w '%{http_code}\\n' http://10.77.0.2:18080/missing"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "200 и 404."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-040",
+      "title": "HTTP заголовки",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "http-tls"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Отдели HTTP-заголовки от тела ответа и изучи тип содержимого и полезную нагрузку.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Видны Content-Type и тело lab."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; раздели TCP, TLS и HTTP."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" curl -sI http://10.77.0.2:18080/; sudo ip netns exec \"$A\" curl -s http://10.77.0.2:18080/"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Видны Content-Type и тело lab."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-041",
+      "title": "Curl timings",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "http-tls"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Измерь время соединения и получения первого байта.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Три значения времени в секундах."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; раздели TCP, TLS и HTTP."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" curl -s -o /dev/null -w 'connect=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total}\\n' http://10.77.0.2:18080/"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Три значения времени в секундах."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-042",
+      "title": "TLS сертификат",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "http-tls"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Изучи subject, SAN и срок действия локального сертификата.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1",
+        "openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=app.lab.test -addext subjectAltName=DNS:app.lab.test -keyout \"$LAB/key.pem\" -out \"$LAB/cert.pem\"\nsudo ip netns exec \"$B\" openssl s_server -accept 10.77.0.2:18443 -cert \"$LAB/cert.pem\" -key \"$LAB/key.pem\" -www > \"$LAB/tls.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "SAN DNS:app.lab.test, даты действия."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; раздели TCP, TLS и HTTP."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" openssl s_client -connect 10.77.0.2:18443 -servername app.lab.test </dev/null 2>/dev/null | openssl x509 -noout -subject -dates -ext subjectAltName"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "SAN DNS:app.lab.test, даты действия."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-043",
+      "title": "HTTPS и доверие",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "http-tls"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Проверь HTTPS с доверенным учебным сертификатом и правильным именем.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1",
+        "openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=app.lab.test -addext subjectAltName=DNS:app.lab.test -keyout \"$LAB/key.pem\" -out \"$LAB/cert.pem\"\nsudo ip netns exec \"$B\" openssl s_server -accept 10.77.0.2:18443 -cert \"$LAB/cert.pem\" -key \"$LAB/key.pem\" -www > \"$LAB/tls.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "TLS проходит без -k, HTTP-ответ получен."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; раздели TCP, TLS и HTTP."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" curl --noproxy '*' --cacert \"$LAB/cert.pem\" --resolve app.lab.test:18443:10.77.0.2 https://app.lab.test:18443/"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "TLS проходит без -k, HTTP-ответ получен."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-044",
+      "title": "Tcpdump фильтры",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "namespaces"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Захвати только DNS-трафик на интерфейсе va с помощью фильтра захвата tcpdump.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1",
+        "sudo ip netns exec \"$B\" dnsmasq --no-daemon --no-resolv --no-hosts --bind-interfaces --listen-address=10.77.0.2 --port=1053 --local=/lab.test/ --host-record=app.lab.test,10.77.0.2,fd77::2 --cname=www.lab.test,app.lab.test > \"$LAB/dns.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Два UDP-пакета DNS."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; выполняй команды в нужном namespace."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" timeout 5 tcpdump -ni va -c 2 'udp port 1053' & p=$!; sleep 1; sudo ip netns exec \"$A\" dig @10.77.0.2 -p 1053 app.lab.test +short; wait \"$p\""
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Два UDP-пакета DNS."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-045",
+      "title": "Запись ICMP-трафика в PCAP",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "namespaces"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Сохрани обмен ICMP-пакетами в файл pcap и прочитай его для анализа запросов и ответов.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Файл содержит request и reply."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; выполняй команды в нужном namespace."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" timeout 5 tcpdump -ni va -c 2 -w \"$LAB/icmp.pcap\" icmp & p=$!; sleep 1; sudo ip netns exec \"$A\" ping -c 1 10.77.0.2; wait \"$p\"; sudo tcpdump -nr \"$LAB/icmp.pcap\""
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Файл содержит request и reply."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-046",
+      "title": "Network namespaces",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "namespaces"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Сравни интерфейсы и маршруты A, B и хоста.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "A и B имеют независимые интерфейсы и маршруты."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; выполняй команды в нужном namespace."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "ip -br addr; sudo ip -n \"$A\" -br addr; sudo ip -n \"$B\" -br addr; sudo ip -n \"$A\" route"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "A и B имеют независимые интерфейсы и маршруты."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-047",
+      "title": "Диагностика отказа интерфейса veth",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "namespaces"
+      ],
+      "estimatedMinutes": 20,
+      "description": "Отключи va, проверь связь и восстанови интерфейс.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Отказ до восстановления и успех после."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; выполняй команды в нужном namespace."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip -n \"$A\" link set va down; sudo ip netns exec \"$A\" ping -c 1 -W 1 10.77.0.2; sudo ip -n \"$A\" link set va up; sudo ip netns exec \"$A\" ping -c 1 10.77.0.2"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Отказ до восстановления и успех после."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-048",
+      "title": "Инцидент DNS",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "troubleshooting"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Найди причину отказа разрешения имени и восстанови корректный адрес DNS.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1",
+        "sudo ip netns exec \"$B\" dnsmasq --no-daemon --no-resolv --no-hosts --bind-interfaces --listen-address=10.77.0.2 --port=1053 --local=/lab.test/ --host-record=app.lab.test,10.77.0.2,fd77::2 --cname=www.lab.test,app.lab.test > \"$LAB/dns.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "HTTP по IP работает; корректный DNS возвращает адрес."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверяй уровни последовательно, от IP к приложению."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" dig @10.77.0.3 -p 1053 app.lab.test +time=1 +tries=1; sudo ip netns exec \"$A\" curl -s http://10.77.0.2:18080/; sudo ip netns exec \"$A\" dig @10.77.0.2 -p 1053 app.lab.test +short"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "HTTP по IP работает; корректный DNS возвращает адрес."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-049",
+      "title": "Инцидент маршрутизации",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "troubleshooting"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Диагностируй отсутствующий маршрут к дополнительному адресу B и добавь его.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "До исправления нет маршрута, после два ответа."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверяй уровни последовательно, от IP к приложению."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip -n \"$B\" addr add 192.0.2.9/32 dev lo; sudo ip -n \"$A\" route get 192.0.2.9; sudo ip -n \"$A\" route add 192.0.2.9/32 via 10.77.0.2; sudo ip netns exec \"$A\" ping -c 2 192.0.2.9"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "До исправления нет маршрута, после два ответа."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    },
+    {
+      "id": "networks-050",
+      "title": "Инцидент приложения",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "networks",
+        "troubleshooting"
+      ],
+      "estimatedMinutes": 30,
+      "description": "Проверь последовательно L3, DNS, TCP и HTTP; найди правильный порт вместо 18081.",
+      "requirements": [
+        "Linux, Bash (в fish сначала запусти bash), sudo, iproute2, Python 3, iputils, curl. Для соответствующих заданий: tcpdump, openbsd netcat, traceroute, mtr, dnsmasq, dig, nftables, openssl.",
+        "Выполняй в отдельной Bash-сессии; не изменяй сетевые настройки хоста."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-net-XXXXXX)\nA=na-${LAB##*-}; B=nb-${LAB##*-}\nsudo ip netns add \"$A\"; sudo ip netns add \"$B\"\nsudo ip link add va netns \"$A\" type veth peer name vb netns \"$B\"\nsudo ip -n \"$A\" addr add 10.77.0.1/24 dev va\nsudo ip -n \"$B\" addr add 10.77.0.2/24 dev vb\nfor n in \"$A\" \"$B\"; do sudo ip -n \"$n\" link set lo up; done\nsudo ip -n \"$A\" link set va up; sudo ip -n \"$B\" link set vb up\nprintf 'lab\\n' > \"$LAB/index.html\"\nsudo ip netns exec \"$B\" python3 -m http.server 18080 --bind 10.77.0.2 --directory \"$LAB\" > \"$LAB/http.log\" 2>&1 &\nsleep 1",
+        "sudo ip netns exec \"$B\" dnsmasq --no-daemon --no-resolv --no-hosts --bind-interfaces --listen-address=10.77.0.2 --port=1053 --local=/lab.test/ --host-record=app.lab.test,10.77.0.2,fd77::2 --cname=www.lab.test,app.lab.test > \"$LAB/dns.log\" 2>&1 &\nsleep 1"
+      ],
+      "criteria": [
+        "Сеть и DNS исправны; правильный порт 18080, тело lab."
+      ],
+      "hints": [
+        "Сравни наблюдаемое состояние с условием; проверяй уровни последовательно, от IP к приложению."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sudo ip netns exec \"$A\" ping -c 1 10.77.0.2; sudo ip netns exec \"$A\" dig @10.77.0.2 -p 1053 app.lab.test +short; sudo ip netns exec \"$A\" nc -zv -w 2 10.77.0.2 18081; sudo ip netns exec \"$B\" ss -ltn; sudo ip netns exec \"$A\" curl -fsS http://10.77.0.2:18080/"
+        }
+      ],
+      "verification": [
+        "Повтори диагностическую часть решения без повторного создания объектов; сравни вывод с ожидаемым результатом."
+      ],
+      "expected": [
+        "Сеть и DNS исправны; правильный порт 18080, тело lab."
+      ],
+      "cleanup": [
+        "for n in \"$A\" \"$B\"; do\n  for pid in $(sudo ip netns pids \"$n\"); do sudo kill \"$pid\"; done\n  sudo ip netns del \"$n\"\ndone\n[[ $LAB == /tmp/devops-net-* ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "iproute2 manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip.8.html"
+        }
+      ]
+    }
+  ]
+}

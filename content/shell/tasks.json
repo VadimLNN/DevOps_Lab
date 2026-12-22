@@ -1,0 +1,2406 @@
+{
+  "version": 1,
+  "topic": "shell",
+  "tasks": [
+    {
+      "id": "shell-001",
+      "title": "Переменные",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "variables"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Запиши значение порта 8080 в переменную и сохрани его в result.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Запиши значение порта 8080 в переменную и сохрани его в result.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Используй присваивание без пробелов."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "port=8080; printf \"%s\\n\" \"$port\" > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx 8080 result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-002",
+      "title": "Кавычки и границы аргументов",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "quoting"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Сохрани имя файла с пробелами без разбиения на слова.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\ntouch \"app config\""
+      ],
+      "criteria": [
+        "Сохрани имя файла с пробелами без разбиения на слова.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Заключи расширение переменной в двойные кавычки."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "name=\"app config\"; printf \"%s\\n\" \"$name\" > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx \"app config\" result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-003",
+      "title": "Подстановка команды",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "expansion"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Сохрани число строк входного файла в переменную с помощью подстановки команды.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nprintf \"a\\nb\\nc\\n\" > input"
+      ],
+      "criteria": [
+        "Сохрани число строк входного файла.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Используй $(...)."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "n=$(wc -l < input); echo \"$n\" > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx 3 result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-004",
+      "title": "Значение по умолчанию",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "expansion"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Используй порт 8080, если PORT не задан.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nunset PORT"
+      ],
+      "criteria": [
+        "Используй порт 8080, если PORT не задан.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Оператор :- учитывает пустую переменную."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "echo \"${PORT:-8080}\" > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx 8080 result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-005",
+      "title": "Арифметика",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "arithmetic"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Вычисли процент заполнения 45 из 60 целочисленно.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Вычисли процент заполнения 45 из 60 целочисленно.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Арифметическое расширение $((...))."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "echo \"$((45*100/60))\" > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx 75 result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-006",
+      "title": "Аргументы",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "arguments"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Напиши скрипт, сохраняющий первый аргумент в result.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Напиши скрипт, сохраняющий первый аргумент в result.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Первый аргумент доступен как $1."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "printf '#!/bin/bash\\nprintf \"%%s\\\\n\" \"$1\" > result\\n' > run.sh; bash run.sh staging"
+        }
+      ],
+      "verification": [
+        "if ( bash run.sh staging && grep -qx staging result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-007",
+      "title": "Все аргументы",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "arguments"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Напиши скрипт, выводящий каждый аргумент отдельной строкой, сохраняя пробелы.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Напиши скрипт, выводящий каждый аргумент отдельной строкой, сохраняя пробелы.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Используй \"$@\", а не $*."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cat > run.sh <<'EOF'\nprintf \"%s\\n\" \"$@\"\nEOF\nbash run.sh \"a b\" c > result"
+        }
+      ],
+      "verification": [
+        "if ( diff -u <(printf \"a b\\nc\\n\") result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-008",
+      "title": "Разделение потоков",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "redirection"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Раздели стандартный вывод и поток ошибок команды, направив их в разные файлы.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nprintf 'echo OK; echo ERROR >&2\\n' > producer.sh"
+      ],
+      "criteria": [
+        "Раздели стандартный вывод и ошибки.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Дескриптор 2 — stderr."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "bash producer.sh > out 2> err"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx OK out && grep -qx ERROR err ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-009",
+      "title": "Чтение stdin",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "stdin"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Прочитай строку с обратным слешем без потерь.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nprintf \"a\\\\b\\n\" > input"
+      ],
+      "criteria": [
+        "Прочитай строку с обратным слешем без потерь.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "read -r отключает интерпретацию слешей."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "IFS= read -r line < input; printf \"%s\\n\" \"$line\" > result"
+        }
+      ],
+      "verification": [
+        "if ( cmp input result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-010",
+      "title": "Конвейер обработки журнала",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "pipes"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Посчитай строки ERROR в журнале, используя конвейер команд фильтрации и подсчёта.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nprintf \"INFO a\\nERROR b\\nERROR c\\n\" > app.log"
+      ],
+      "criteria": [
+        "Посчитай строки ERROR в журнале.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Передай stdout grep в wc."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "grep ERROR app.log | wc -l > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx 2 result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-011",
+      "title": "Проверка файла",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "conditions"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Запиши present, если конфигурационный файл существует, используя условную проверку в Bash.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\ntouch app.conf"
+      ],
+      "criteria": [
+        "Запиши present, если конфиг существует.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Используй -f."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "if [[ -f app.conf ]]; then echo present; else echo missing; fi > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx present result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-012",
+      "title": "Числовое сравнение",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "conditions"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Определи, превышает ли нагрузка 80 при значении 92.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Определи, превышает ли нагрузка 80 при значении 92.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Для чисел удобно ((...))."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "if ((92 > 80)); then echo alert; fi > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx alert result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-013",
+      "title": "Ветвление case",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "case"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Напиши диспетчер start/stop с отказом для неизвестной команды.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Напиши диспетчер start/stop с отказом для неизвестной команды.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Используй case и ветку *."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cat > run.sh <<'EOF'\ncase \"$1\" in start|stop) echo \"$1\";; *) exit 2;; esac\nEOF"
+        }
+      ],
+      "verification": [
+        "if ( [[ $(bash run.sh start) == start ]] && [[ $(bash run.sh stop) == stop ]] && (bash run.sh bad; [[ $? == 2 ]]) ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-014",
+      "title": "Код возврата",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "exit-status"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Напиши скрипт проверки существования файла с кодом 1 при отсутствии.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Напиши скрипт проверки существования файла с кодом 1 при отсутствии.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Последняя команда определяет статус скрипта."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "echo '[[ -f \"$1\" ]]' > run.sh; touch ok"
+        }
+      ],
+      "verification": [
+        "if ( bash run.sh ok && ! bash run.sh missing ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-015",
+      "title": "Логические операторы",
+      "difficulty": "beginner",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "conditions"
+      ],
+      "estimatedMinutes": 10,
+      "description": "Запиши ready только если оба файла существуют.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\ntouch config secret"
+      ],
+      "criteria": [
+        "Запиши ready только если оба файла существуют.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Объедини проверки через &&."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "[[ -f config && -f secret ]] && echo ready > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx ready result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-016",
+      "title": "Цикл for",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "loops"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Создай три файла node-1, node-2, node-3.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Создай три файла node-1, node-2, node-3.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Brace expansion создаёт последовательность."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "for i in {1..3}; do touch \"node-$i\"; done"
+        }
+      ],
+      "verification": [
+        "if ( [[ -f node-1 && -f node-2 && -f node-3 ]] ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-017",
+      "title": "Цикл while read",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "loops"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Добавь префикс host: к каждой строке, включая пробелы.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nprintf \"alpha beta\\ngamma\\n\" > input"
+      ],
+      "criteria": [
+        "Добавь префикс host: к каждой строке, включая пробелы.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Не используй for по выводу cat."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "while IFS= read -r line; do printf \"host:%s\\n\" \"$line\"; done < input > result"
+        }
+      ],
+      "verification": [
+        "if ( diff -u <(printf \"host:alpha beta\\nhost:gamma\\n\") result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-018",
+      "title": "Массив имён сервисов",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "arrays"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Сохрани список трёх сервисов, один содержит пробел.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Сохрани список трёх сервисов, один содержит пробел.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Расширяй массив в кавычках."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "services=(api \"worker one\" db); printf \"%s\\n\" \"${services[@]}\" > result"
+        }
+      ],
+      "verification": [
+        "if ( diff -u <(printf \"api\\nworker one\\ndb\\n\") result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-019",
+      "title": "Ассоциативный массив",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "arrays"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Сопоставь api с 8080 и db с 5432, выведи порт db.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Сопоставь api с 8080 и db с 5432, выведи порт db.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "declare -A."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "declare -A ports=([api]=8080 [db]=5432); echo \"${ports[db]}\" > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx 5432 result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-020",
+      "title": "Безопасный glob",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "glob"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Собери список .log, корректно обработай отсутствие совпадений.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\ntouch \"a b.log\" c.log"
+      ],
+      "criteria": [
+        "Собери список .log, корректно обработай отсутствие совпадений.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "nullglob убирает несовпавший шаблон."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "shopt -s nullglob; files=(*.log); printf \"%s\\n\" \"${files[@]}\" > result; shopt -u nullglob"
+        }
+      ],
+      "verification": [
+        "if ( diff -u <(printf \"a b.log\\nc.log\\n\") result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-021",
+      "title": "Фильтрация grep",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "grep"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Отфильтруй входной HTTP-журнал через grep, оставив только строки с кодом ответа 500.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nprintf \"GET 200\\nPOST 500\\nGET 404\\n\" > access.log"
+      ],
+      "criteria": [
+        "Выбери только строки с кодом HTTP 500.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Привяжи выражение к концу строки."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "grep -E \" 500$\" access.log > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx \"POST 500\" result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-022",
+      "title": "Замена sed в Bash",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "sed"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Измени только строку port=8080 на port=9000.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nprintf \"port=8080\\nother=8080\\n\" > config"
+      ],
+      "criteria": [
+        "Измени только строку port=8080 на port=9000.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Используй якоря ^ и $."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sed -i \"s/^port=8080$/port=9000/\" config"
+        }
+      ],
+      "verification": [
+        "if ( diff -u <(printf \"port=9000\\nother=8080\\n\") config ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-023",
+      "title": "Агрегация метрик через awk",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "awk"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Суммируй числовые значения второго столбца файла метрик с помощью awk.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nprintf \"api 12\\ndb 8\\n\" > metrics"
+      ],
+      "criteria": [
+        "Суммируй второй столбец метрик.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "END выполняется после чтения."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "awk '{s+=$2} END {print s}' metrics > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx 20 result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-024",
+      "title": "Сортировка и частоты",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "text"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Посчитай частоту кодов и отсортируй по убыванию.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nprintf \"200\\n500\\n200\\n\" > codes"
+      ],
+      "criteria": [
+        "Посчитай частоту кодов и отсортируй по убыванию.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "uniq требует соседних одинаковых строк."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sort codes | uniq -c | sort -nr > result"
+        }
+      ],
+      "verification": [
+        "if ( [[ $(awk 'NR==1 {print $1,$2}' result) == \"2 200\" ]] ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-025",
+      "title": "Имена файлов с пробелами",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "find"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Посчитай байты файлов .txt, включая имя с пробелом.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nprintf abc > \"a b.txt\"; printf de > c.txt"
+      ],
+      "criteria": [
+        "Посчитай байты файлов .txt, включая имя с пробелом.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Используй NUL-разделители."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "find . -maxdepth 1 -name \"*.txt\" -print0 | xargs -0 -r wc -c > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -Eq \"^[[:space:]]*5 total$\" result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-026",
+      "title": "Функция логирования INFO",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "functions"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Напиши функцию log, добавляющую INFO к сообщению.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Напиши функцию log, добавляющую INFO к сообщению.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Функция принимает собственные позиционные параметры."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "log(){ printf \"INFO %s\\n\" \"$*\"; }; log \"service ready\" > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx \"INFO service ready\" result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-027",
+      "title": "Локальные переменные",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "functions"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Покажи, что local не меняет внешнее значение.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Покажи, что local не меняет внешнее значение.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Объяви local внутри функции."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "x=outer; f(){ local x=inner; echo \"$x\"; }; { f; echo \"$x\"; } > result"
+        }
+      ],
+      "verification": [
+        "if ( diff -u <(printf \"inner\\nouter\\n\") result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-028",
+      "title": "Подключение модуля",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "modules"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Вынеси функцию проверки в отдельный файл и подключи её.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Вынеси функцию проверки в отдельный файл и подключи её.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "source выполняет файл в текущем shell."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "echo 'ready(){ [[ -f \"$1\" ]]; }' > lib.sh; echo 'source ./lib.sh; ready \"$1\"' > run.sh; touch ok"
+        }
+      ],
+      "verification": [
+        "if ( bash run.sh ok && ! bash run.sh absent ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-029",
+      "title": "Опции getopts",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "getopts"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Реализуй опцию -p PORT и отказ при неизвестной опции.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Реализуй опцию -p PORT и отказ при неизвестной опции.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Двоеточие после p требует аргумент."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cat > run.sh <<'EOF'\nport=8080\nwhile getopts \":p:\" opt; do case \"$opt\" in p) port=$OPTARG;; *) exit 2;; esac; done\necho \"$port\"\nEOF"
+        }
+      ],
+      "verification": [
+        "if ( [[ $(bash run.sh -p 9000) == 9000 ]] && [[ $(bash run.sh) == 8080 ]] && ! bash run.sh -z ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-030",
+      "title": "Валидация параметров",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "validation"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Проверь, что аргумент — целое число от 1 до 65535.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Проверь, что аргумент — целое число от 1 до 65535.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Сначала regex, затем арифметика с основанием 10."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cat > run.sh <<'EOF'\n[[ ${1-} =~ ^[0-9]{1,5}$ ]] || exit 2\n(( 10#$1 >= 1 && 10#$1 <= 65535 ))\nEOF"
+        }
+      ],
+      "verification": [
+        "if ( bash run.sh 8080 && ! bash run.sh 0 && ! bash run.sh abc && ! bash run.sh 65536 ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-031",
+      "title": "Режим errexit в Bash",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "errors"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Останови скрипт после неуспешной команды.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Останови скрипт после неуспешной команды.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "set -e имеет исключения в условиях."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "printf \"set -e\\nfalse\\ntouch unexpected\\n\" > run.sh"
+        }
+      ],
+      "verification": [
+        "if ( ! bash run.sh && [[ ! -e unexpected ]] ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-032",
+      "title": "Режим nounset в Bash",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "errors"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Обеспечь отказ при отсутствии обязательной переменной.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Обеспечь отказ при отсутствии обязательной переменной.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Используй ${VAR:?message}."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "echo 'echo \"${DEPLOY_ENV:?required}\"' > run.sh"
+        }
+      ],
+      "verification": [
+        "if ( ! env -u DEPLOY_ENV bash run.sh && [[ $(DEPLOY_ENV=test bash run.sh) == test ]] ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-033",
+      "title": "Pipefail",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "errors"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Обнаружь ошибку первой команды конвейера.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Обнаружь ошибку первой команды конвейера.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Без pipefail статус определяется последней командой."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "echo \"set -o pipefail; false | cat\" > run.sh"
+        }
+      ],
+      "verification": [
+        "if ( ! bash run.sh ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-034",
+      "title": "Trap EXIT",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "trap"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Настрой обработчик trap EXIT, чтобы временный файл удалялся даже при ошибочном завершении скрипта.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Удаляй временный файл даже при ошибке.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Установи trap сразу после mktemp."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cat > run.sh <<'EOF'\ntmp=$(mktemp ./tmp.XXXXXX) || exit 1\ntrap 'rm -f -- \"$tmp\"' EXIT\nexit 3\nEOF"
+        }
+      ],
+      "verification": [
+        "if ( (bash run.sh; [[ $? == 3 ]]) && [[ -z $(find . -name \"tmp.*\" -print) ]] ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-035",
+      "title": "Повторные попытки",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "retry"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Повтори нестабильную операцию максимум три раза; она успешна на третьей.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Повтори нестабильную операцию максимум три раза; она успешна на третьей.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Ограничь число попыток."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "n=0; for i in {1..3}; do ((n+=1)); if ((n==3)); then echo success > result; break; fi; done; echo \"$n\" > attempts"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx success result && grep -qx 3 attempts ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-036",
+      "title": "Фоновый процесс в Bash",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "processes"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Запусти короткую работу в фоне и дождись завершения.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Запусти короткую работу в фоне и дождись завершения.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "$! хранит PID последнего фонового процесса."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(sleep 0.1; echo done > result) & pid=$!; wait \"$pid\""
+        }
+      ],
+      "verification": [
+        "if ( grep -qx done result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-037",
+      "title": "Статус wait",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "processes"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Получи код завершения фонового процесса 7.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Получи код завершения фонового процесса 7.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Сохрани статус сразу после wait."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "(exit 7) & pid=$!; if wait \"$pid\"; then echo 0; else echo \"$?\"; fi > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx 7 result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-038",
+      "title": "Ограничение времени выполнения",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "timeout"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Ограничь выполнение sleep одной секундой.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Ограничь выполнение sleep одной секундой.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "GNU timeout возвращает 124 при истечении времени."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "timeout 1 sleep 5; echo \"$?\" > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx 124 result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-039",
+      "title": "Сигнал TERM",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "signals"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Заверши только созданный учебный процесс.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Заверши только созданный учебный процесс.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Используй сохранённый PID, не killall."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sleep 30 & pid=$!; kill -TERM \"$pid\"; wait \"$pid\"; echo \"$?\" > result"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx 143 result ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-040",
+      "title": "Параллельные работы",
+      "difficulty": "intermediate",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "parallel"
+      ],
+      "estimatedMinutes": 15,
+      "description": "Запусти три фоновых задачи и дождись каждой.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Запусти три фоновых задачи и дождись каждой.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Сохрани PID каждой задачи."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "pids=(); for i in {1..3}; do (echo \"$i\" > \"job-$i\") & pids+=(\"$!\"); done; for p in \"${pids[@]}\"; do wait \"$p\" || exit 1; done"
+        }
+      ],
+      "verification": [
+        "if ( diff -u <(printf \"1\\n2\\n3\\n\") <(cat job-{1,2,3}) ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-041",
+      "title": "Резервная копия",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "backup"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Создай tar.gz с конфигурацией и проверь содержимое.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nmkdir config; echo port=8080 > config/app"
+      ],
+      "criteria": [
+        "Создай tar.gz с конфигурацией и проверь содержимое.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "tar -xO выводит файл без распаковки на диск."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "tar -czf backup.tar.gz config"
+        }
+      ],
+      "verification": [
+        "if ( [[ $(tar -xOzf backup.tar.gz config/app) == port=8080 ]] ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-042",
+      "title": "Ротация логов в Bash",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "logs"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Перемести текущий лог в .1 и создай пустой новый.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\necho old > app.log"
+      ],
+      "criteria": [
+        "Перемести текущий лог в .1 и создай пустой новый.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Это учебная ротация неактивного файла."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "mv app.log app.log.1; : > app.log"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx old app.log.1 && [[ -f app.log && ! -s app.log ]] ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-043",
+      "title": "Контроль целостности",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "checksum"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Создай SHA256-манифест двух файлов и используй его для проверки их целостности.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\necho a > a.conf; echo b > b.conf"
+      ],
+      "criteria": [
+        "Создай SHA256-манифест двух файлов.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "sha256sum -c проверяет манифест."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "sha256sum a.conf b.conf > SHA256SUMS"
+        }
+      ],
+      "verification": [
+        "if ( sha256sum -c SHA256SUMS && [[ $(wc -l < SHA256SUMS) == 2 ]] ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-044",
+      "title": "Идемпотентность в Bash",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "idempotence"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Напиши скрипт добавления строки enabled=true без дубликатов.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\ntouch config"
+      ],
+      "criteria": [
+        "Напиши скрипт добавления строки enabled=true без дубликатов.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Проверяй состояние до изменения."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "echo 'grep -Fxq enabled=true config || echo enabled=true >> config' > run.sh"
+        }
+      ],
+      "verification": [
+        "if ( bash run.sh && bash run.sh && [[ $(grep -Fxc enabled=true config) == 1 ]] ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-045",
+      "title": "Атомарная конфигурация",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "atomic"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Замени конфиг через временный файл в том же каталоге.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\necho old > config"
+      ],
+      "criteria": [
+        "Замени конфиг через временный файл в том же каталоге.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "rename в пределах одной ФС атомарен."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "tmp=$(mktemp ./config.XXXXXX); printf \"port=9000\\n\" > \"$tmp\"; grep -qx port=9000 \"$tmp\" && mv -f -- \"$tmp\" config"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx port=9000 config && [[ -z $(find . -name \"config.*\" -print) ]] ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-046",
+      "title": "Health check",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "healthcheck"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Напиши скрипт проверки статуса сервиса по локальному файлу: ready — успех, иначе ошибка.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\necho ready > status"
+      ],
+      "criteria": [
+        "Напиши скрипт проверки статуса сервиса по локальному файлу: ready — успех, иначе ошибка.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Код возврата должен отражать состояние."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "echo 'grep -qx ready \"$1\"' > run.sh"
+        }
+      ],
+      "verification": [
+        "if ( bash run.sh status && (echo down > status; ! bash run.sh status) ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-047",
+      "title": "Блокировка запуска",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "locking"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Запрети одновременное выполнение критической секции через flock.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\""
+      ],
+      "criteria": [
+        "Запрети одновременное выполнение критической секции через flock.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "flock -n не ждёт освобождения."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "echo 'flock -n ./lock -c \"echo acquired\"' > run.sh"
+        }
+      ],
+      "verification": [
+        "if ( [[ $(bash run.sh) == acquired ]] && (flock -x 9; ! bash run.sh) 9>lock ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-048",
+      "title": "Отчёт по инциденту",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "incident"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Сформируй отчёт с количеством ERROR и WARN из журнала.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\nprintf \"ERROR a\\nWARN b\\nERROR c\\nINFO d\\n\" > app.log"
+      ],
+      "criteria": [
+        "Сформируй отчёт с количеством ERROR и WARN из журнала.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Считай категории независимо."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "awk '$1==\"ERROR\"{e++} $1==\"WARN\"{w++} END{printf \"ERROR=%d\\nWARN=%d\\n\",e,w}' app.log > report"
+        }
+      ],
+      "verification": [
+        "if ( diff -u <(printf \"ERROR=2\\nWARN=1\\n\") report ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-049",
+      "title": "Проверка артефакта CI",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "ci"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Напиши проверку непустого артефакта и его контрольной суммы.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\necho build > artifact; sha256sum artifact > SHA256SUMS"
+      ],
+      "criteria": [
+        "Напиши проверку непустого артефакта и его контрольной суммы.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Проверка должна завершаться ненулевым кодом при повреждении."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "echo '[[ -s artifact ]] && sha256sum -c SHA256SUMS' > run.sh"
+        }
+      ],
+      "verification": [
+        "if ( bash run.sh && (echo broken > artifact; ! bash run.sh) ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-050",
+      "title": "Deploy и rollback",
+      "difficulty": "advanced",
+      "type": "practice",
+      "tags": [
+        "bash",
+        "deploy"
+      ],
+      "estimatedMinutes": 25,
+      "description": "Напиши локальный deploy: сохрани предыдущую версию, установи кандидат только при успешной проверке формата port=число.",
+      "requirements": [
+        "Bash 5.x, GNU coreutils, grep, sed, awk, findutils, tar, util-linux. Из fish сначала запусти bash.",
+        "Выполняй только в новом учебном каталоге, без sudo."
+      ],
+      "initial": [
+        "LAB=$(mktemp -d /tmp/devops-shell-XXXXXX) && cd \"$LAB\"\necho port=8080 > active; echo port=9000 > candidate"
+      ],
+      "criteria": [
+        "Напиши локальный deploy: сохрани предыдущую версию, установи кандидат только при успешной проверке формата port=число.",
+        "Проверка завершается сообщением PASS."
+      ],
+      "hints": [
+        "Валидация должна предшествовать изменению active; rollback — копирование previous."
+      ],
+      "solution": [
+        {
+          "type": "code",
+          "language": "bash",
+          "content": "cat > run.sh <<'EOF'\nset -e\ngrep -Eq \"^port=[0-9]+$\" candidate\ncp active previous\ntmp=$(mktemp ./deploy.XXXXXX)\ntrap 'rm -f -- \"$tmp\"' EXIT\ncp candidate \"$tmp\"\nmv \"$tmp\" active\nEOF\nbash run.sh"
+        }
+      ],
+      "verification": [
+        "if ( grep -qx port=9000 active && grep -qx port=8080 previous && (echo invalid > candidate; ! bash run.sh) && grep -qx port=9000 active ); then echo PASS; else echo FAIL; fi"
+      ],
+      "expected": [
+        "PASS"
+      ],
+      "cleanup": [
+        "cd /tmp; [[ ${LAB-} == /tmp/devops-shell-* && -d $LAB ]] && rm -rf -- \"$LAB\""
+      ],
+      "resources": [
+        {
+          "title": "GNU Bash Reference Manual",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        }
+      ]
+    }
+  ]
+}
