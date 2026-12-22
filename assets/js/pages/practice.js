@@ -1,14 +1,17 @@
-import { el, safe, notify } from '../core/dom.js';
-import { createList, createSection, createDetails, createSolution, createTaskSolution } from '../core/task-view.js';
-import { personalControls } from '../core/task-personal.js';
-import { repetition, LEVELS } from '../core/repetition.js';
+import { el, safe, notify } from "../core/dom.js";
+import {
+    createList,
+    createSection,
+    createDetails,
+    createSolution,
+    createTaskSolution,
+    createRichContenti,
+} from "../core/task-view.js";
+import { personalControls } from "../core/task-personal.js";
+import { repetition, LEVELS } from "../core/repetition.js";
 import { initTheme } from "../core/theme.js";
 
-import {
-    loadManifest,
-    loadTopic,
-    loadTasks
-} from "../core/content.js";
+import { loadManifest, loadTopic, loadTasks } from "../core/content.js";
 
 import {
     getTaskProgress,
@@ -16,7 +19,7 @@ import {
     markHintUsed,
     markSolutionUsed,
     completeTask,
-    restartTask
+    restartTask,
 } from "../core/progress.js";
 
 const DIFFICULTIES = {
@@ -24,7 +27,7 @@ const DIFFICULTIES = {
     intermediate: "Intermediate",
     advanced: "Advanced",
     expert: "Expert",
-    master: "Master"
+    master: "Master",
 };
 
 const TYPES = {
@@ -32,12 +35,10 @@ const TYPES = {
     troubleshooting: "Troubleshooting",
     project: "Проект",
     interview: "Собеседование",
-    command: "CLI Trainer"
+    command: "CLI Trainer",
 };
 
-const topicId = new URLSearchParams(
-    location.search
-).get("topic");
+const topicId = new URLSearchParams(location.search).get("topic");
 
 const elements = {
     title: document.querySelector("#topic-title"),
@@ -47,7 +48,7 @@ const elements = {
     difficulty: document.querySelector("#difficulty-filter"),
     type: document.querySelector("#type-filter"),
     count: document.querySelector("#tasks-count"),
-    list: document.querySelector("#tasks-list")
+    list: document.querySelector("#tasks-list"),
 };
 
 let tasks = [];
@@ -70,13 +71,13 @@ function createCriteria(task) {
             try {
                 setCriterion(task.id, index, checkbox.checked);
                 refreshTaskCard(task);
-            } catch (error) { checkbox.checked = !checkbox.checked; notify(error.message); }
+            } catch (error) {
+                checkbox.checked = !checkbox.checked;
+                notify(error.message);
+            }
         });
 
-        label.append(
-            checkbox,
-            el("span", "", item)
-        );
+        label.append(checkbox, el("span", "", item));
 
         list.append(label);
     });
@@ -91,7 +92,13 @@ function createResources(resources) {
         let url;
 
         try {
-            url = new URL(resource.url, new URL(`../../../content/${encodeURIComponent(topicId)}/`, import.meta.url));
+            url = new URL(
+                resource.url,
+                new URL(
+                    `../../../content/${encodeURIComponent(topicId)}/`,
+                    import.meta.url,
+                ),
+            );
         } catch {
             continue;
         }
@@ -128,7 +135,7 @@ function createTaskCard(task) {
 
     heading.append(
         el("span", "task-id", task.id.toUpperCase()),
-        el("h2", "", task.title)
+        el("h2", "", task.title),
     );
 
     const meta = el("div", "task-meta");
@@ -136,7 +143,7 @@ function createTaskCard(task) {
     const difficulty = el(
         "span",
         "task-badge",
-        DIFFICULTIES[task.difficulty] || task.difficulty
+        DIFFICULTIES[task.difficulty] || task.difficulty,
     );
 
     difficulty.dataset.difficulty = task.difficulty;
@@ -144,26 +151,22 @@ function createTaskCard(task) {
     meta.append(
         difficulty,
         el("span", "task-badge", TYPES[task.type]),
-        el("span", "muted", `~${task.estimatedMinutes} мин`)
+        el("span", "muted", `~${task.estimatedMinutes} мин`),
     );
 
     const statusLabels = {
-    not_started: "Не начато",
-    in_progress: "В процессе",
-    completed: "Выполнено"
-};
+        not_started: "Не начато",
+        in_progress: "В процессе",
+        completed: "Выполнено",
+    };
 
-const status = el(
-    "span",
-    "task-status",
-    statusLabels[progress.status]
-);
+    const status = el("span", "task-status", statusLabels[progress.status]);
 
-status.dataset.status = progress.status;
+    status.dataset.status = progress.status;
 
-meta.append(status);  
+    meta.append(status);
 
-  header.append(heading, meta);
+    header.append(heading, meta);
 
     const tags = el("div", "task-tags");
 
@@ -174,124 +177,139 @@ meta.append(status);
     card.append(
         header,
         tags,
-        createSection(
-            "Условие",
-            el("p", "", task.description)
-        )
+        createSection("Условие", el("p", "", task.description)),
     );
 
-    for (const [key,label] of [['initial','Начальные условия'],['symptoms','Симптомы'],['verification','Проверка'],['expected','Ожидаемый результат'],['cleanup','Очистка']]) {
-        if (task[key]?.length) card.append(createSection(label, createList(task[key])));
+    for (const [key, label] of [
+        ["initial", "Начальные условия"],
+        ["symptoms", "Симптомы"],
+        ["verification", "Проверка"],
+        ["expected", "Ожидаемый результат"],
+        ["cleanup", "Очистка"],
+    ]) {
+        if (task[key]?.length) {
+            card.append(
+                createSection(label, createRichContent(task[key], key)),
+            );
+        }
     }
-    for (const [key,label] of [['logs','Фрагменты логов'],['brokenConfig','Исходная конфигурация']]) {
-        if (task[key]?.length) card.append(createSection(label, createSolution(task[key])));
+
+    for (const [key, label] of [
+        ["logs", "Фрагменты логов"],
+        ["brokenConfig", "Исходная конфигурация"],
+    ]) {
+        if (task[key]?.length)
+            card.append(createSection(label, createSolution(task[key])));
     }
     if (task.requirements?.length) {
         card.append(
             createSection(
                 "Предварительные требования",
-                createList(task.requirements)
-            )
+                createRichContent(task.requirements, "requirements"),
+            ),
         );
     }
 
     if (task.criteria?.length) {
-        card.append(
-            createSection(
-                "Критерии выполнения",
-                createCriteria(task)
-            )
-        );
+        card.append(createSection("Критерии выполнения", createCriteria(task)));
     }
 
     if (task.hints?.length) {
         const details = createDetails(
-          "Подсказки",
-          createList(task.hints)
+            "Подсказки",
+            createRichContent(task.hints, "hints"),
         );
 
         details.addEventListener("toggle", () => {
-          if (details.open) {
-            try { markHintUsed(task.id); refreshTaskCard(task); }
-            catch (error) { details.open = false; notify(error.message); }
-          }
+            if (details.open) {
+                try {
+                    markHintUsed(task.id);
+                    refreshTaskCard(task);
+                } catch (error) {
+                    details.open = false;
+                    notify(error.message);
+                }
+            }
         });
 
         card.append(details);
     }
 
     if (task.solution?.length) {
-    const details = createDetails(
-        "Решение и объяснение",
-        createTaskSolution(task)
-    );
+        const details = createDetails(
+            "Решение и объяснение",
+            createTaskSolution(task),
+        );
 
-    details.addEventListener("toggle", () => {
-        if (details.open) {
-            try { markSolutionUsed(task.id); refreshTaskCard(task); }
-            catch (error) { details.open = false; notify(error.message); }
-        }
-    });
+        details.addEventListener("toggle", () => {
+            if (details.open) {
+                try {
+                    markSolutionUsed(task.id);
+                    refreshTaskCard(task);
+                } catch (error) {
+                    details.open = false;
+                    notify(error.message);
+                }
+            }
+        });
 
-    card.append(details);
+        card.append(details);
     }
 
     if (task.resources?.length) {
         card.append(
-            createDetails(
-                "Документация",
-                createResources(task.resources)
-            )
+            createDetails("Документация", createResources(task.resources)),
         );
     }
 
     const footer = el("footer", "task-footer");
 
-    const permalink = el(
-        "a",
-        "muted",
-        "Ссылка на задание"
-    );
+    const permalink = el("a", "muted", "Ссылка на задание");
 
     permalink.href = `#${encodeURIComponent(task.id)}`;
 
     footer.append(permalink);
     card.append(footer);
 
-const review = repetition(progress.attempts);
-    card.append(el('p', 'muted repetition-status', review.due ? `${LEVELS[review.level]} · Повторение: ${review.due}` : 'Повторение будет назначено после первой попытки'));
+    const review = repetition(progress.attempts);
+    card.append(
+        el(
+            "p",
+            "muted repetition-status",
+            review.due
+                ? `${LEVELS[review.level]} · Повторение: ${review.due}`
+                : "Повторение будет назначено после первой попытки",
+        ),
+    );
     card.append(createTaskActions(task), personalControls(task.id));
 
     return card;
 }
 
 function renderTasks() {
-    const query = elements.search.value
-        .trim()
-        .toLowerCase();
+    const query = elements.search.value.trim().toLowerCase();
 
     const difficulty = elements.difficulty.value;
     const type = elements.type.value;
 
-    const filtered = tasks.filter(task => {
+    const filtered = tasks.filter((task) => {
         const searchable = [
             task.id,
             task.title,
             task.description,
-            ...(task.tags || [])
-        ].join(" ").toLowerCase();
+            ...(task.tags || []),
+        ]
+            .join(" ")
+            .toLowerCase();
 
         return (
             searchable.includes(query) &&
-            (difficulty === "all" ||
-                task.difficulty === difficulty) &&
-            (type === "all" ||
-                task.type === type)
+            (difficulty === "all" || task.difficulty === difficulty) &&
+            (type === "all" || task.type === type)
         );
     });
 
-    elements.count.textContent =
-        `${filtered.length} из ${tasks.length}`;
+    elements.count.textContent = `${filtered.length} из ${tasks.length}`;
 
     if (!filtered.length) {
         elements.list.replaceChildren(
@@ -300,36 +318,43 @@ function renderTasks() {
                 "card empty-state",
                 tasks.length
                     ? "Задания не найдены."
-                    : "Практикум пока не опубликован."
-            )
+                    : "Практикум пока не опубликован.",
+            ),
         );
 
         return;
     }
 
     let selectedId;
-    try { selectedId = decodeURIComponent(location.hash.slice(1)); } catch { selectedId = ''; }
-    const selectedIndex = filtered.findIndex(task => task.id === selectedId);
+    try {
+        selectedId = decodeURIComponent(location.hash.slice(1));
+    } catch {
+        selectedId = "";
+    }
+    const selectedIndex = filtered.findIndex((task) => task.id === selectedId);
     const shown = filtered.slice(0, Math.max(visibleLimit, selectedIndex + 1));
     elements.list.replaceChildren(
-        ...shown.map(task => {
+        ...shown.map((task) => {
             if (!taskCards.has(task.id)) {
-                taskCards.set(
-                    task.id,
-                    createTaskCard(task)
-                );
+                taskCards.set(task.id, createTaskCard(task));
             }
 
             return taskCards.get(task.id);
-        })
+        }),
     );
     if (shown.length < filtered.length) {
-        const more = el('button', 'button', 'Показать ещё 25'); more.type = 'button';
-        more.addEventListener('click', safe(() => { visibleLimit = shown.length + 25; renderTasks(); }));
+        const more = el("button", "button", "Показать ещё 25");
+        more.type = "button";
+        more.addEventListener(
+            "click",
+            safe(() => {
+                visibleLimit = shown.length + 25;
+                renderTasks();
+            }),
+        );
         elements.list.append(more);
     }
 }
-
 
 function refreshTaskCard(task) {
     const card = taskCards.get(task.id);
@@ -346,7 +371,7 @@ function refreshTaskCard(task) {
         const labels = {
             not_started: "Не начато",
             in_progress: "В процессе",
-            completed: "Выполнено"
+            completed: "Выполнено",
         };
 
         status.textContent = labels[progress.status];
@@ -354,20 +379,21 @@ function refreshTaskCard(task) {
     }
 
     const review = repetition(progress.attempts);
-    const reviewLabel = card.querySelector('.repetition-status');
-    if (reviewLabel) reviewLabel.textContent = review.due ? `${LEVELS[review.level]} · Повторение: ${review.due} · Просрочка: ${review.overdueDays} дн.` : 'Повторение после первой попытки';
+    const reviewLabel = card.querySelector(".repetition-status");
+    if (reviewLabel)
+        reviewLabel.textContent = review.due
+            ? `${LEVELS[review.level]} · Повторение: ${review.due} · Просрочка: ${review.overdueDays} дн.`
+            : "Повторение после первой попытки";
     const button = card.querySelector(".complete-button");
 
     if (button) {
-        const ready = (task.criteria || [])
-            .every((_, index) =>
-                progress.criteria[index] === true
-            );
+        const ready = (task.criteria || []).every(
+            (_, index) => progress.criteria[index] === true,
+        );
 
         button.disabled = !ready;
     }
 }
-
 
 function createTaskActions(task) {
     const wrapper = el("div", "task-actions");
@@ -379,14 +405,10 @@ function createTaskActions(task) {
         const result = el(
             "span",
             "completion-result",
-            `Выполнено · Оценка ${lastAttempt.rating}/5`
+            `Выполнено · Оценка ${lastAttempt.rating}/5`,
         );
 
-        const restart = el(
-            "button",
-            "button",
-            "Пройти повторно"
-        );
+        const restart = el("button", "button", "Пройти повторно");
 
         restart.type = "button";
 
@@ -395,8 +417,12 @@ function createTaskActions(task) {
                 return;
             }
 
-            try { restartTask(task.id); replaceTaskCard(task); }
-            catch (error) { notify(error.message); }
+            try {
+                restartTask(task.id);
+                replaceTaskCard(task);
+            } catch (error) {
+                notify(error.message);
+            }
         });
 
         wrapper.append(result, restart);
@@ -412,7 +438,7 @@ function createTaskActions(task) {
         [2, "2 — Сложно"],
         [3, "3 — Нормально"],
         [4, "4 — Хорошо"],
-        [5, "5 — Уверенно"]
+        [5, "5 — Уверенно"],
     ];
 
     for (const [value, label] of options) {
@@ -424,22 +450,21 @@ function createTaskActions(task) {
 
     rating.value = "3";
 
-    const button = el(
-        "button",
-        "button complete-button",
-        "Завершить задание"
-    );
+    const button = el("button", "button complete-button", "Завершить задание");
 
     button.type = "button";
 
-    button.disabled = !(task.criteria || [])
-        .every((_, index) =>
-            progress.criteria[index] === true
-        );
+    button.disabled = !(task.criteria || []).every(
+        (_, index) => progress.criteria[index] === true,
+    );
 
     button.addEventListener("click", () => {
-        try { completeTask(task, Number(rating.value)); replaceTaskCard(task); }
-        catch (error) { notify(error.message); }
+        try {
+            completeTask(task, Number(rating.value));
+            replaceTaskCard(task);
+        } catch (error) {
+            notify(error.message);
+        }
     });
 
     wrapper.append(rating, button);
@@ -456,19 +481,13 @@ function replaceTaskCard(task) {
     oldCard?.replaceWith(newCard);
 }
 
-
 async function renderNavigation() {
     const manifest = await loadManifest();
 
     for (const topic of manifest.topics) {
-        const link = el(
-            "a",
-            "nav-link",
-            topic.title
-        );
+        const link = el("a", "nav-link", topic.title);
 
-        link.href =
-            `?topic=${encodeURIComponent(topic.id)}`;
+        link.href = `?topic=${encodeURIComponent(topic.id)}`;
 
         if (topic.id === topicId) {
             link.classList.add("active");
@@ -487,11 +506,9 @@ async function init() {
         await renderNavigation();
 
         if (!topic) {
-            elements.title.textContent =
-                "Практикум не найден";
+            elements.title.textContent = "Практикум не найден";
 
-            elements.list.textContent =
-                "Выбери технологию в каталоге.";
+            elements.list.textContent = "Выбери технологию в каталоге.";
 
             return;
         }
@@ -502,41 +519,47 @@ async function init() {
 
         elements.title.textContent = topic.title;
 
-        elements.description.textContent =
-            `Опубликовано: ${tasks.length}. Цель: ${topic.target}`;
+        elements.description.textContent = `Опубликовано: ${tasks.length}. Цель: ${topic.target}`;
 
-        elements.search.addEventListener(
-            "input",
-            renderTasks
-        );
+        elements.search.addEventListener("input", renderTasks);
 
-        elements.difficulty.addEventListener(
-            "change",
-            renderTasks
-        );
+        elements.difficulty.addEventListener("change", renderTasks);
 
-        elements.type.addEventListener(
-            "change",
-            renderTasks
-        );
+        elements.type.addEventListener("change", renderTasks);
 
         renderTasks();
-        window.addEventListener('storage', safe(event => { if (!event.key || event.key === 'devops-lab:progress') { taskCards.clear(); renderTasks(); } }));
-        setInterval(safe(() => tasks.forEach(refreshTaskCard)), 60000);
-        window.addEventListener('hashchange', safe(() => { renderTasks(); document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); }));
+        window.addEventListener(
+            "storage",
+            safe((event) => {
+                if (!event.key || event.key === "devops-lab:progress") {
+                    taskCards.clear();
+                    renderTasks();
+                }
+            }),
+        );
+        setInterval(
+            safe(() => tasks.forEach(refreshTaskCard)),
+            60000,
+        );
+        window.addEventListener(
+            "hashchange",
+            safe(() => {
+                renderTasks();
+                document
+                    .getElementById(decodeURIComponent(location.hash.slice(1)))
+                    ?.scrollIntoView();
+            }),
+        );
 
         if (location.hash) {
-            const id = decodeURIComponent(
-                location.hash.slice(1)
-            );
+            const id = decodeURIComponent(location.hash.slice(1));
 
             document.getElementById(id)?.scrollIntoView();
         }
     } catch (error) {
         notify(error.message);
 
-        elements.list.textContent =
-            "Не удалось загрузить практикум.";
+        elements.list.textContent = "Не удалось загрузить практикум.";
     }
 }
 
